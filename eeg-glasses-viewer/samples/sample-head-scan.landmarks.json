@@ -1,0 +1,18 @@
+{
+  "nasion": [
+    0.047652,
+    0.028762,
+    1.633
+  ],
+  "earTopL": [
+    0.095982,
+    0.135849,
+    1.623
+  ],
+  "earTopR": [
+    -0.047746,
+    0.097337,
+    1.623
+  ],
+  "_note": "Landmarks in the scan file coordinates (metres). Model-frame (mm): {\"nasion\": [0.0, 13, -9.07], \"earTopL\": [74.4, 3.0, -100.0], \"earTopR\": [-74.4, 3.0, -100.0]}"
+}

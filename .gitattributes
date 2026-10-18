@@ -1,0 +1,5 @@
+* text=auto
+*.stl binary
+*.glb binary
+*.ply binary
+*.png binary

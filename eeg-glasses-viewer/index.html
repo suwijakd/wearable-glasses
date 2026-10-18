@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EEG Glasses Workbench</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Engineering workbench for wearable EEG stress-monitoring glasses: 3D model, exploded views, BOM, power, embedded electronics and firmware, montage, requirements and roadmap.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 64 24" aria-hidden="true"><path d="M2 14h8l3-8 4 14 4-11 3 5h6m6 0a7 6 0 1 0 14 0a7 6 0 1 0-14 0Zm14 0h4m4 0a7 6 0 1 0 14 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><div class="brand-t">EEG Glasses</div><div class="brand-s">Engineering workbench</div></div>
+    </div>
+    <div class="seg" id="variantSeg" role="group" aria-label="Variant">
+      <button type="button" data-v="proto" aria-pressed="false">Prototype <span>Proto-A</span></button>
+      <button type="button" data-v="product" aria-pressed="true">Product <span>DVT target</span></button>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Pages">
+      <button type="button" data-page="viewer">3D model</button>
+      <button type="button" data-page="bom">BOM</button>
+      <button type="button" data-page="system">System &amp; power</button>
+      <button type="button" data-page="embedded">Embedded</button>
+      <button type="button" data-page="montage">Montage</button>
+      <button type="button" data-page="reqs">Requirements</button>
+      <button type="button" data-page="roadmap">Roadmap</button>
+    </nav>
+    <div class="sync" id="syncState">Tracker saved in this browser</div>
+  </header>
+
+  <main id="pages">
+    <section class="page page-viewer" data-page="viewer">
+      <aside class="side side-l" aria-label="Parts">
+        <div class="side-h">
+          <input id="treeSearch" type="search" placeholder="Filter parts…" aria-label="Filter parts">
+          <button type="button" class="btn btn-s" id="showAll">Show all</button>
+        </div>
+        <div class="side-b" id="treeList"></div>
+      </aside>
+
+      <div class="vp" id="vp">
+        <div class="vp-canvas"></div>
+        <svg class="vp-svg" aria-hidden="true"></svg>
+        <div class="vp-labels"></div>
+        <div class="vp-tip" hidden></div>
+        <div class="vp-msg" id="vpMsg"><b>Loading the 3D engine…</b></div>
+
+        <div class="vp-top" id="vpTop">
+          <div class="grp" role="group" aria-label="Views">
+            <button type="button" data-view="iso" title="Isometric">Iso</button>
+            <button type="button" data-view="front" title="Front">Front</button>
+            <button type="button" data-view="top" title="Top">Top</button>
+            <button type="button" data-view="left" title="Left side">Side</button>
+            <button type="button" data-view="back" title="Back">Back</button>
+            <button type="button" id="orthoBtn" aria-pressed="false" title="Orthographic projection">Ortho</button>
+            <button type="button" id="fitBtn" title="Fit to view (F)">Fit</button>
+          </div>
+          <div class="grp" role="group" aria-label="Display">
+            <button type="button" data-toggle="labels" aria-pressed="true" title="Part labels (L)"><span>Labels</span></button>
+            <button type="button" data-toggle="dims" aria-pressed="false" title="Key dimensions">Dims</button>
+            <button type="button" data-toggle="xray" aria-pressed="false" title="X-ray housings (X)">X-ray</button>
+            <button type="button" data-toggle="head" aria-pressed="false" title="Schematic head (H)">Head</button>
+            <button type="button" data-toggle="ten20" aria-pressed="false" title="10–20 positions and channels">10–20</button>
+            <button type="button" data-toggle="cog" aria-pressed="false" title="Centre of mass and supports">CoM</button>
+            <button type="button" data-toggle="cavities" aria-pressed="false" title="Internal cavities">Cavities</button>
+            <label class="sel"><span class="vh">Colour by</span>
+              <select id="colorMode" aria-label="Colour by">
+                <option value="realistic">Materials</option>
+                <option value="category">Category</option>
+                <option value="status">Design status</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="vp-legend" id="vpLegend" hidden></div>
+        <div class="vp-tool" id="toolPanel" hidden></div>
+        <input type="file" id="cadFile" accept=".stl,.glb,.gltf,.obj,.ply" hidden>
+
+        <div class="vp-bottom" id="vpBottom">
+          <div class="ctl">
+            <button type="button" class="play" id="explodePlay" title="Explode / collapse (E)" aria-label="Explode or collapse">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h4M13 10h4M10 3v4M10 13v4M5 5l2.5 2.5M15 15l-2.5-2.5M15 5l-2.5 2.5M5 15l2.5-2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </button>
+            <label for="explode">Explode</label>
+            <input type="range" id="explode" min="0" max="100" value="0">
+            <output id="explodeOut" class="mono">0 %</output>
+          </div>
+          <div class="ctl">
+            <label for="fold">Fold</label>
+            <input type="range" id="fold" min="0" max="88" value="0">
+            <output id="foldOut" class="mono">0°</output>
+          </div>
+          <div class="grp" role="group" aria-label="Tools">
+            <button type="button" id="importBtn" aria-pressed="false" title="Import CAD (STL / GLB) or a head scan (I)">Import</button>
+            <button type="button" id="measureBtn" aria-pressed="false" title="Measure distance (M)">Measure</button>
+            <button type="button" id="sectionBtn" aria-pressed="false" title="Section plane">Section</button>
+            <button type="button" id="pngBtn" title="Save image with labels">PNG</button>
+            <button type="button" id="stlBtn" title="Save each visible part as STL (zip)">STL</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="side side-r" aria-label="Inspector">
+        <div class="rtabs" id="rtabs" role="tablist">
+          <button type="button" role="tab" data-tab="inspect">Inspect</button>
+          <button type="button" role="tab" data-tab="params">Parameters</button>
+          <button type="button" role="tab" data-tab="checks">Checks</button>
+          <button type="button" role="tab" data-tab="steps">Assembly</button>
+        </div>
+        <div class="side-b" id="rbody"></div>
+      </aside>
+    </section>
+
+    <section class="page" data-page="bom" hidden></section>
+    <section class="page" data-page="system" hidden></section>
+    <section class="page" data-page="embedded" hidden></section>
+    <section class="page" data-page="montage" hidden></section>
+    <section class="page" data-page="reqs" hidden></section>
+    <section class="page" data-page="roadmap" hidden></section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
+<script src="data/specs.js"></script>
+<script src="data/program.js"></script>
+<script src="data/embedded.js"></script>
+<script src="js/util.js"></script>
+<script src="js/geometry.js"></script>
+<script src="js/viewer.js"></script>
+<script src="js/imports.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/embedded.js"></script>
+<script src="js/app.js"></script>
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { STLExporter } from 'three/addons/exporters/STLExporter.js';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+import { PLYLoader } from 'three/addons/loaders/PLYLoader.js';
+window.EEG.start(THREE, { OrbitControls, RoundedBoxGeometry, RoomEnvironment, STLExporter, STLLoader, GLTFLoader, OBJLoader, PLYLoader });
+</script>
+</body>
+</html>

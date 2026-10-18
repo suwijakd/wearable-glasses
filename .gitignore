@@ -1,0 +1,8 @@
+# Machine-local Claude Code settings (paths point at a temporary folder)
+.claude/
+
+# OS and editor clutter
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
