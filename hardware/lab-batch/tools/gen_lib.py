@@ -149,7 +149,10 @@ def footprint_rsm():
     for x in (-0.715, 0.715):
         for y in (-0.715, 0.715):
             s += '\t(pad "" smd roundrect (at %s %s) (size 1.23 1.23) (layers "F.Paste") (roundrect_rratio 0.04) (uuid "%s"))\n' % (f(x), f(y), u())
-    s += '\t(embedded_fonts no)\n)\n'
+    s += '\t(embedded_fonts no)\n'
+    # body: KiCad's generic 4 x 4 mm 0.4 mm-pitch QFN-32 (same outline as TI RSM; the exposed pad differs slightly)
+    s += '\t(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-32-1EP_4x4mm_P0.4mm_EP2.65x2.65mm.step"\n' \
+         '\t\t(offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))\n)\n'
     return name, s
 
 

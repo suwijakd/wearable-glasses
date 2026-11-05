@@ -89,224 +89,14 @@
 	)
 	(footprint "eeg_lab:FPC_Fingers_1x13_P0.3mm"
 		(layer "F.Cu")
-		(uuid "43f11838-3608-44ca-81f5-8768a47eb39c")
-		(at 170 2.25 -90)
-		(descr "13 exposed FPC contact fingers, 0.3 mm pitch, 0.17 x 1.6 mm, for Hirose FH26-13S-0.3SHW; verify against the FH26 recommended FPC dimensions")
-		(tags "FPC fingers contact flex")
-		(property "Reference" "J2"
-			(at 0 2.4 270)
-			(layer "F.Fab")
-			(uuid "afe46c07-4eac-4983-8f26-833968a3fc4b")
-			(effects
-				(font
-					(size 0.4 0.4)
-					(thickness 0.12)
-				)
-			)
-		)
-		(property "Value" "Fingers end B"
-			(at 0 3 270)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "6807c458-8a04-4f59-a228-48a838ffbe52")
-			(effects
-				(font
-					(size 0.4 0.4)
-					(thickness 0.12)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 270)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "4a9306a1-3bae-475a-ada0-5fc09cc19f3a")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Generic connector, single row, 01x13, script generated (kicad-library-utils/schlib/autogen/connector/)"
-			(at 0 0 270)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "c948b346-a00d-45c7-95c6-2438700d22f6")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Note" "Plugs into J711 (power board). Finger k at end B continues finger 14-k of end A"
-			(at 0 0 0)
-			(layer "F.SilkS")
-			(uuid "cf101fd9-bc4f-40c6-9099-22bf5783c634")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(path "/8f442ac6-5fcb-5a79-9e3a-51fd6c0ac593")
-		(sheetname "/")
-		(sheetfile "jumper.kicad_sch")
-		(attr smd exclude_from_bom)
-		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -2.1 2.1)
-			(end -2.1 -0.05)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "ec819ac7-3366-4170-8cc2-2f76fe052374")
-		)
-		(fp_line
-			(start 2.1 2.1)
-			(end -2.1 2.1)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "8923d546-b48c-46b2-a681-73375ae6d5cb")
-		)
-		(fp_line
-			(start -2.1 -0.05)
-			(end 2.1 -0.05)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "e8bc8df2-38a8-4a95-bd78-c1966190dbba")
-		)
-		(fp_line
-			(start 2.1 -0.05)
-			(end 2.1 2.1)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "5e2340d8-a1b8-4f17-8ef8-811524b2ff56")
-		)
-		(fp_text user "STIFFENER: PI to 0.20 mm total at the contacts (check FH26 FPC thickness spec)"
-			(at 0 3.8 270)
-			(layer "Dwgs.User")
-			(uuid "c7585d50-d52d-4efc-9820-f5fb17db2c91")
-			(effects
-				(font
-					(size 0.3 0.3)
-					(thickness 0.05)
-				)
-			)
-		)
-		(pad "1" smd rect
-			(at -1.8 1.1 270)
-			(size 0.17 1.6)
-			(layers "F.Cu" "F.Mask")
-			(net "/GND")
-			(uuid "102cc039-cb6b-466b-86a4-4ea5910a5bd8")
-		)
-		(pad "2" smd rect
-			(at -1.5 1.1 270)
-			(size 0.17 1.6)
-			(layers "F.Cu" "F.Mask")
-			(net "/VBAT")
-			(uuid "f0ab9e1c-0fe9-4fcf-8a0b-18668f327c99")
-		)
-		(pad "3" smd rect
-			(at -1.2 1.1 270)
-			(size 0.17 1.6)
-			(layers "F.Cu" "F.Mask")
-			(net "/VDD_1V8")
-			(uuid "311ff5d1-3db4-45b4-ac6b-1dae4201d4d2")
-		)
-		(pad "4" smd rect
-			(at -0.9 1.1 270)
-			(size 0.17 1.6)
-			(layers "F.Cu" "F.Mask")
-			(net "/I2C_SDA")
-			(uuid "87eea40e-b33f-48e4-8918-b1bc350ddcc9")
-		)
-		(pad "5" smd rect
-			(at -0.6 1.1 270)
-			(size 0.17 1.6)
-			(layers "F.Cu" "F.Mask")
-			(net "/CHG_DET")
-			(uuid "2efdc698-6d6c-4ea9-909c-c97484072db2")
-		)
-		(pad "6" smd rect
-			(at -0.3 1.1 270)
-			(size 0.17 1.6)
-			(layers "F.Cu" "F.Mask")
-			(net "/EEG_CH3")
-			(uuid "54e8277b-b4c8-4c43-9e8e-331ab15465fc")
-		)
-		(pad "7" smd rect
-			(at 0 1.1 270)
-			(size 0.17 1.6)
-			(layers "F.Cu" "F.Mask")
-			(net "/GND")
-			(uuid "1db94f54-f6ed-49f5-8ad6-f3fad0b0daab")
-		)
-		(pad "8" smd rect
-			(at 0.3 1.1 270)
-			(size 0.17 1.6)
-			(layers "F.Cu" "F.Mask")
-			(net "/EEG_BIAS")
-			(uuid "c8b9cce4-6a6c-4888-a528-cdcf07d6bb33")
-		)
-		(pad "9" smd rect
-			(at 0.6 1.1 270)
-			(size 0.17 1.6)
-			(layers "F.Cu" "F.Mask")
-			(net "/PMIC_INT")
-			(uuid "bf855df9-ac9f-4ea8-a823-b897a21cf3b2")
-		)
-		(pad "10" smd rect
-			(at 0.9 1.1 270)
-			(size 0.17 1.6)
-			(layers "F.Cu" "F.Mask")
-			(net "/I2C_SCL")
-			(uuid "06e87d3b-a3c9-4e0a-a2b8-8a1039a4b2c6")
-		)
-		(pad "11" smd rect
-			(at 1.2 1.1 270)
-			(size 0.17 1.6)
-			(layers "F.Cu" "F.Mask")
-			(net "/VDD_1V8")
-			(uuid "4c7cc5f1-7578-44bb-ac6b-60404b5a6722")
-		)
-		(pad "12" smd rect
-			(at 1.5 1.1 270)
-			(size 0.17 1.6)
-			(layers "F.Cu" "F.Mask")
-			(net "/VBAT")
-			(uuid "f2041f2b-2c06-4398-a02e-f5ad89b676a2")
-		)
-		(pad "13" smd rect
-			(at 1.8 1.1 270)
-			(size 0.17 1.6)
-			(layers "F.Cu" "F.Mask")
-			(net "/GND")
-			(uuid "2e7371e7-153e-41f6-99ed-da3a6aa4d7f4")
-		)
-		(embedded_fonts no)
-	)
-	(footprint "eeg_lab:FPC_Fingers_1x13_P0.3mm"
-		(layer "F.Cu")
-		(uuid "e7352beb-4c7f-4a47-bd56-9bcd24940ccf")
+		(uuid "96c267bc-25c2-4870-84cb-5177ce191b53")
 		(at 0 2.25 90)
 		(descr "13 exposed FPC contact fingers, 0.3 mm pitch, 0.17 x 1.6 mm, for Hirose FH26-13S-0.3SHW; verify against the FH26 recommended FPC dimensions")
 		(tags "FPC fingers contact flex")
 		(property "Reference" "J1"
 			(at 0 2.4 90)
 			(layer "F.Fab")
-			(uuid "2876ed5a-f823-41c7-9e82-93ce8f1335f8")
+			(uuid "f85204fb-1a15-4293-b9bb-e7b39b6ec684")
 			(effects
 				(font
 					(size 0.4 0.4)
@@ -318,7 +108,7 @@
 			(at 0 3 90)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "c3c1b1f1-1689-4efb-accb-03fad90cd23f")
+			(uuid "2b13b1bf-d0c0-403d-96bd-f07e25bc2c71")
 			(effects
 				(font
 					(size 0.4 0.4)
@@ -330,7 +120,7 @@
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "4f76f171-d28e-4411-95a2-2160b81f7abf")
+			(uuid "fa581558-4239-40ee-b32c-46f2e006e090")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -341,7 +131,7 @@
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "12009483-529d-4fbf-a92a-4f4e9bc974ce")
+			(uuid "9d6449c1-c1cc-4453-a262-e02484f55702")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -350,8 +140,9 @@
 		)
 		(property "Note" "Plugs into J1 (main board)"
 			(at 0 0 0)
-			(layer "F.SilkS")
-			(uuid "16478104-cf6d-42f6-bcbc-1c36999c14eb")
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "5a91a6e6-8c38-471f-a551-21e4fcb1afc4")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -371,7 +162,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "818b260b-4199-4012-8bbb-182fc5071997")
+			(uuid "89ff7618-cf9a-4998-9a7e-301c875c6c2f")
 		)
 		(fp_line
 			(start -2.1 -0.05)
@@ -381,7 +172,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "c1687a25-599b-4782-b40b-18e7059f2675")
+			(uuid "dea2427d-dc62-437b-932c-6cf04d8b6856")
 		)
 		(fp_line
 			(start 2.1 2.1)
@@ -391,7 +182,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "e6168560-750e-4b2e-bddc-e5447b3fc2aa")
+			(uuid "2ae63a1b-b153-468f-8953-5d0f2d98600b")
 		)
 		(fp_line
 			(start -2.1 2.1)
@@ -401,12 +192,12 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "d07712a9-5bc4-4f11-970d-3b749ac532dd")
+			(uuid "bfda44a1-ee42-4da8-9fac-e8b6ce606373")
 		)
 		(fp_text user "STIFFENER: PI to 0.20 mm total at the contacts (check FH26 FPC thickness spec)"
 			(at 0 3.8 90)
 			(layer "Dwgs.User")
-			(uuid "df4ba183-b96c-4ad3-84d3-191923c2aeb0")
+			(uuid "fad07198-1ca9-4dbf-b7f9-116a03dbbf71")
 			(effects
 				(font
 					(size 0.3 0.3)
@@ -419,91 +210,302 @@
 			(size 0.17 1.6)
 			(layers "F.Cu" "F.Mask")
 			(net "/GND")
-			(uuid "4577d036-6bc3-4302-a6a0-9191dd0d5262")
+			(uuid "141b5e96-c858-48b2-bd50-34f06433d53b")
 		)
 		(pad "2" smd rect
 			(at -1.5 1.1 90)
 			(size 0.17 1.6)
 			(layers "F.Cu" "F.Mask")
 			(net "/VBAT")
-			(uuid "ef399932-429c-4b90-b035-c355c0b1ed04")
+			(uuid "2af1ceca-154a-4bfc-8d15-7a782d3218ad")
 		)
 		(pad "3" smd rect
 			(at -1.2 1.1 90)
 			(size 0.17 1.6)
 			(layers "F.Cu" "F.Mask")
 			(net "/VDD_1V8")
-			(uuid "13588c8f-e1c1-47fb-9677-2477431fe82a")
+			(uuid "bf66a477-f98c-4187-b0bf-2f0c33962636")
 		)
 		(pad "4" smd rect
 			(at -0.9 1.1 90)
 			(size 0.17 1.6)
 			(layers "F.Cu" "F.Mask")
 			(net "/I2C_SCL")
-			(uuid "da9687d5-a44b-44f0-881b-7508beffd834")
+			(uuid "6b595b3e-ca40-432e-96e7-9a57f7911695")
 		)
 		(pad "5" smd rect
 			(at -0.6 1.1 90)
 			(size 0.17 1.6)
 			(layers "F.Cu" "F.Mask")
 			(net "/PMIC_INT")
-			(uuid "fe2b5888-a059-4a23-a668-e34a81a70026")
+			(uuid "78730612-57f5-4e99-b040-7333c10c4733")
 		)
 		(pad "6" smd rect
 			(at -0.3 1.1 90)
 			(size 0.17 1.6)
 			(layers "F.Cu" "F.Mask")
 			(net "/EEG_BIAS")
-			(uuid "c2d4193f-acce-4eca-9661-4e94f53aea48")
+			(uuid "8a3c2a6a-5ded-4050-a33b-ce98dfbc455b")
 		)
 		(pad "7" smd rect
 			(at 0 1.1 90)
 			(size 0.17 1.6)
 			(layers "F.Cu" "F.Mask")
 			(net "/GND")
-			(uuid "780d7daa-dbd6-4eff-9db5-343e3f3705f6")
+			(uuid "7270d40a-fcf9-4c33-b544-061b9b33a967")
 		)
 		(pad "8" smd rect
 			(at 0.3 1.1 90)
 			(size 0.17 1.6)
 			(layers "F.Cu" "F.Mask")
 			(net "/EEG_CH3")
-			(uuid "941afac3-6c5d-4996-925e-135078e1b503")
+			(uuid "beb5ffae-65bb-490f-934d-8121dbb31e5a")
 		)
 		(pad "9" smd rect
 			(at 0.6 1.1 90)
 			(size 0.17 1.6)
 			(layers "F.Cu" "F.Mask")
 			(net "/CHG_DET")
-			(uuid "86d01015-ab32-44ac-8986-c0572a903a2c")
+			(uuid "817726f0-208b-4cc7-bf33-22d60d97e5f9")
 		)
 		(pad "10" smd rect
 			(at 0.9 1.1 90)
 			(size 0.17 1.6)
 			(layers "F.Cu" "F.Mask")
 			(net "/I2C_SDA")
-			(uuid "73b00095-d9bd-44d7-ac87-c3a6cf386d2b")
+			(uuid "7db6672c-9ead-4685-a0b4-9a7e60a6a332")
 		)
 		(pad "11" smd rect
 			(at 1.2 1.1 90)
 			(size 0.17 1.6)
 			(layers "F.Cu" "F.Mask")
 			(net "/VDD_1V8")
-			(uuid "0159f059-a10a-46fc-b34a-0526825c66e5")
+			(uuid "f9094f39-d711-40ea-a4dc-987817dd31ab")
 		)
 		(pad "12" smd rect
 			(at 1.5 1.1 90)
 			(size 0.17 1.6)
 			(layers "F.Cu" "F.Mask")
 			(net "/VBAT")
-			(uuid "bb911304-1be2-4e51-89bc-0f65392e58ef")
+			(uuid "d7eeedfd-ef73-485c-aade-9c746c1c0ff3")
 		)
 		(pad "13" smd rect
 			(at 1.8 1.1 90)
 			(size 0.17 1.6)
 			(layers "F.Cu" "F.Mask")
 			(net "/GND")
-			(uuid "aa3f6bdc-6156-43a1-969b-0420eab89ed0")
+			(uuid "2ae254fd-34f5-4f0e-96f5-68893342eea7")
+		)
+		(embedded_fonts no)
+	)
+	(footprint "eeg_lab:FPC_Fingers_1x13_P0.3mm"
+		(layer "F.Cu")
+		(uuid "f89fa293-9f09-4336-aebd-47a859fbe7fa")
+		(at 170 2.25 -90)
+		(descr "13 exposed FPC contact fingers, 0.3 mm pitch, 0.17 x 1.6 mm, for Hirose FH26-13S-0.3SHW; verify against the FH26 recommended FPC dimensions")
+		(tags "FPC fingers contact flex")
+		(property "Reference" "J2"
+			(at 0 2.4 270)
+			(layer "F.Fab")
+			(uuid "bb651057-8f29-4325-8089-8d8ebc53fe80")
+			(effects
+				(font
+					(size 0.4 0.4)
+					(thickness 0.12)
+				)
+			)
+		)
+		(property "Value" "Fingers end B"
+			(at 0 3 270)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "21855c31-721c-4ca4-9269-12b82d60a954")
+			(effects
+				(font
+					(size 0.4 0.4)
+					(thickness 0.12)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 270)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "86479ac5-3d26-4396-bc1f-549c92543bdf")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Generic connector, single row, 01x13, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 0 0 270)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "6bd553aa-23bc-43b4-81c1-4bd93ab35b69")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "Plugs into J711 (power board). Finger k at end B continues finger 14-k of end A"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "22f2abb1-a29d-427f-9f38-70e1c682bfc9")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(path "/8f442ac6-5fcb-5a79-9e3a-51fd6c0ac593")
+		(sheetname "/")
+		(sheetfile "jumper.kicad_sch")
+		(attr smd exclude_from_bom)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_line
+			(start -2.1 2.1)
+			(end -2.1 -0.05)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "1da4a283-29cf-4352-8d13-0258544eb554")
+		)
+		(fp_line
+			(start 2.1 2.1)
+			(end -2.1 2.1)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "2f2cf1c9-7e38-438f-8699-ffd049983f43")
+		)
+		(fp_line
+			(start -2.1 -0.05)
+			(end 2.1 -0.05)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "22cbe866-63bf-4d21-98a1-88fbfe192447")
+		)
+		(fp_line
+			(start 2.1 -0.05)
+			(end 2.1 2.1)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "2e605cc5-79fd-4625-b276-05c15b2981ee")
+		)
+		(fp_text user "STIFFENER: PI to 0.20 mm total at the contacts (check FH26 FPC thickness spec)"
+			(at 0 3.8 270)
+			(layer "Dwgs.User")
+			(uuid "39f1e2f0-c08c-4627-b815-c8fbc428baf5")
+			(effects
+				(font
+					(size 0.3 0.3)
+					(thickness 0.05)
+				)
+			)
+		)
+		(pad "1" smd rect
+			(at -1.8 1.1 270)
+			(size 0.17 1.6)
+			(layers "F.Cu" "F.Mask")
+			(net "/GND")
+			(uuid "1378404a-b228-42ce-95f5-1da5c14ff8be")
+		)
+		(pad "2" smd rect
+			(at -1.5 1.1 270)
+			(size 0.17 1.6)
+			(layers "F.Cu" "F.Mask")
+			(net "/VBAT")
+			(uuid "97a9f960-8db6-4da0-9d0a-33c94efa726b")
+		)
+		(pad "3" smd rect
+			(at -1.2 1.1 270)
+			(size 0.17 1.6)
+			(layers "F.Cu" "F.Mask")
+			(net "/VDD_1V8")
+			(uuid "b3233cce-9718-4955-8c27-035252f5a578")
+		)
+		(pad "4" smd rect
+			(at -0.9 1.1 270)
+			(size 0.17 1.6)
+			(layers "F.Cu" "F.Mask")
+			(net "/I2C_SDA")
+			(uuid "b71c6656-d993-4acf-a1ff-27afda44f5ac")
+		)
+		(pad "5" smd rect
+			(at -0.6 1.1 270)
+			(size 0.17 1.6)
+			(layers "F.Cu" "F.Mask")
+			(net "/CHG_DET")
+			(uuid "f5f189fa-8e1a-4f33-aee3-431bc7a8bbbb")
+		)
+		(pad "6" smd rect
+			(at -0.3 1.1 270)
+			(size 0.17 1.6)
+			(layers "F.Cu" "F.Mask")
+			(net "/EEG_CH3")
+			(uuid "b74caab4-db9a-4d2a-95a9-44839597cf44")
+		)
+		(pad "7" smd rect
+			(at 0 1.1 270)
+			(size 0.17 1.6)
+			(layers "F.Cu" "F.Mask")
+			(net "/GND")
+			(uuid "3ad8a846-7ea1-402a-be21-be28c09eed9e")
+		)
+		(pad "8" smd rect
+			(at 0.3 1.1 270)
+			(size 0.17 1.6)
+			(layers "F.Cu" "F.Mask")
+			(net "/EEG_BIAS")
+			(uuid "0884fa83-87d5-4f76-9cf6-5e9c2b892bc7")
+		)
+		(pad "9" smd rect
+			(at 0.6 1.1 270)
+			(size 0.17 1.6)
+			(layers "F.Cu" "F.Mask")
+			(net "/PMIC_INT")
+			(uuid "b15a7f23-f79b-4e05-b1cf-e8fb4f3e6168")
+		)
+		(pad "10" smd rect
+			(at 0.9 1.1 270)
+			(size 0.17 1.6)
+			(layers "F.Cu" "F.Mask")
+			(net "/I2C_SCL")
+			(uuid "3e5d3e71-2e08-423a-8f20-c07395f6189b")
+		)
+		(pad "11" smd rect
+			(at 1.2 1.1 270)
+			(size 0.17 1.6)
+			(layers "F.Cu" "F.Mask")
+			(net "/VDD_1V8")
+			(uuid "db78c266-e9bb-4ede-9079-04ace9c2bbe4")
+		)
+		(pad "12" smd rect
+			(at 1.5 1.1 270)
+			(size 0.17 1.6)
+			(layers "F.Cu" "F.Mask")
+			(net "/VBAT")
+			(uuid "fc23be31-d801-4aee-9458-01e2b45c6996")
+		)
+		(pad "13" smd rect
+			(at 1.8 1.1 270)
+			(size 0.17 1.6)
+			(layers "F.Cu" "F.Mask")
+			(net "/GND")
+			(uuid "e2f8d6ca-0c29-4227-a21e-a93c55d8497e")
 		)
 		(embedded_fonts no)
 	)
@@ -515,7 +517,7 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "ac2096fd-7926-42ff-89f6-0a89ed77e3db")
+		(uuid "de69fd94-40dc-4172-a04f-2524501a93b7")
 	)
 	(gr_line
 		(start 0 4.5)
@@ -525,7 +527,7 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "c368b3bb-b3a4-49af-b8b6-cf5d9b8ac876")
+		(uuid "33ec11c9-794a-40be-a693-7ef7a5afebe8")
 	)
 	(gr_line
 		(start 170 0)
@@ -535,7 +537,7 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "a3e79944-f297-4d6c-b5f0-bffc802f1f04")
+		(uuid "284096a6-9899-4c5d-bce0-b54f5065b92b")
 	)
 	(gr_line
 		(start 170 4.5)
@@ -545,12 +547,12 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "af7fa901-077c-4f2c-8313-3aa1520e1f90")
+		(uuid "385ab4c8-4312-439b-bcc3-4044a2fb46d3")
 	)
 	(gr_text "EEG lab jumper 13x0.3 | pin 1 side"
 		(at 8 5.5 0)
 		(layer "Dwgs.User")
-		(uuid "fb91a43a-39ec-4f54-a1e6-6cea9a199860")
+		(uuid "16a82d50-d5cb-4915-825a-8a241aeb08f5")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -560,7 +562,7 @@
 	(gr_text "L = 170 mm | fold here for hinge loops"
 		(at 130 5.5 0)
 		(layer "Dwgs.User")
-		(uuid "0b8beb7e-60d8-461b-a92e-c077667257ef")
+		(uuid "38907d56-3911-4944-8ffb-1f91526e1328")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -573,7 +575,7 @@
 		(width 0.15)
 		(layer "F.Cu")
 		(net "/GND")
-		(uuid "346059e3-3412-4160-bb0a-5ead054515c2")
+		(uuid "3396d605-f67d-47bb-afe2-3bbe3b2760b5")
 	)
 	(segment
 		(start 1.1 0.45)
@@ -581,7 +583,7 @@
 		(width 0.15)
 		(layer "F.Cu")
 		(net "/GND")
-		(uuid "9dd5858f-f6e8-464a-bf40-336d1fd9521f")
+		(uuid "5ea8b9a4-3cf9-46db-9464-ae1ef3a4e037")
 	)
 	(segment
 		(start 1.1 4.05)
@@ -589,15 +591,7 @@
 		(width 0.15)
 		(layer "F.Cu")
 		(net "/GND")
-		(uuid "fe514243-24d9-4c62-83a4-1cc499267a3a")
-	)
-	(segment
-		(start 1.1 0.75)
-		(end 168.9 0.75)
-		(width 0.15)
-		(layer "F.Cu")
-		(net "/VBAT")
-		(uuid "b34166e2-dff8-4401-bf0f-0d7c293b40cf")
+		(uuid "edae4667-2837-47ed-a504-63936a17c7c8")
 	)
 	(segment
 		(start 1.1 3.75)
@@ -605,7 +599,15 @@
 		(width 0.15)
 		(layer "F.Cu")
 		(net "/VBAT")
-		(uuid "df9a683c-278c-4c2a-bd6a-0a8d9e643ad0")
+		(uuid "63473dd3-1ce0-42d1-9492-a6a4272f6a96")
+	)
+	(segment
+		(start 1.1 0.75)
+		(end 168.9 0.75)
+		(width 0.15)
+		(layer "F.Cu")
+		(net "/VBAT")
+		(uuid "b599f8eb-93ab-4aaa-9443-0c91839e0031")
 	)
 	(segment
 		(start 1.1 1.05)
@@ -613,7 +615,7 @@
 		(width 0.15)
 		(layer "F.Cu")
 		(net "/VDD_1V8")
-		(uuid "206e6172-97d9-4e80-86cf-ff20bc0da51a")
+		(uuid "4a89f141-7b2f-41b6-9194-25c9a2db1ccc")
 	)
 	(segment
 		(start 1.1 3.45)
@@ -621,7 +623,7 @@
 		(width 0.15)
 		(layer "F.Cu")
 		(net "/VDD_1V8")
-		(uuid "5e069dcb-2a09-42ff-a8a3-4e19946c8656")
+		(uuid "52bb0121-4b98-47fe-93bf-da9a1c83d421")
 	)
 	(segment
 		(start 1.1 3.15)
@@ -629,7 +631,7 @@
 		(width 0.15)
 		(layer "F.Cu")
 		(net "/I2C_SCL")
-		(uuid "20c5ac57-9e1c-4447-b7fa-7005fccec54a")
+		(uuid "62646fef-463a-45ea-97a3-664b7ed7b488")
 	)
 	(segment
 		(start 1.1 2.85)
@@ -637,7 +639,7 @@
 		(width 0.15)
 		(layer "F.Cu")
 		(net "/PMIC_INT")
-		(uuid "407f5142-a898-475b-b838-b483a521b378")
+		(uuid "6028bcfe-1c84-4d4d-aadc-9383a8e6bfcc")
 	)
 	(segment
 		(start 1.1 2.55)
@@ -645,7 +647,7 @@
 		(width 0.15)
 		(layer "F.Cu")
 		(net "/EEG_BIAS")
-		(uuid "be51511e-4851-4251-85ad-e621da881e8c")
+		(uuid "65689124-57b7-4055-b2da-ad5a9b836e2b")
 	)
 	(segment
 		(start 1.1 1.95)
@@ -653,7 +655,7 @@
 		(width 0.15)
 		(layer "F.Cu")
 		(net "/EEG_CH3")
-		(uuid "715a9172-3ec5-4400-ba3b-a32c5b1f3f55")
+		(uuid "a7ed9fc3-3804-4e54-8ea3-80ff6cf19b84")
 	)
 	(segment
 		(start 1.1 1.65)
@@ -661,7 +663,7 @@
 		(width 0.15)
 		(layer "F.Cu")
 		(net "/CHG_DET")
-		(uuid "a580abaa-b18b-4ae4-af70-fbf8678142a7")
+		(uuid "da2b200d-7263-4f06-8a4a-e58cd79a56a4")
 	)
 	(segment
 		(start 1.1 1.35)
@@ -669,7 +671,7 @@
 		(width 0.15)
 		(layer "F.Cu")
 		(net "/I2C_SDA")
-		(uuid "7d4f53b9-740c-468d-9edb-32ba8a0d42bd")
+		(uuid "59926370-22ce-453d-a434-930bc43f16f4")
 	)
 	(embedded_fonts no)
 )

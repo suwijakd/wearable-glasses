@@ -25,6 +25,35 @@ def V(x, y):
     return pcbnew.VECTOR2I(MM(x), MM(y))
 
 
+# KiCad 10 ships no 3D body for these footprints; use a same-size stand-in so renders and STEP show the part
+MODEL_SUBST = {
+    'QFN-48-1EP_6x6mm_P0.4mm_EP4.6x4.6mm': ('Package_DFN_QFN.3dshapes/Qorvo_TQFN66-48-1EP_6x6mm_P0.4mm_EP4.2x4.2mm.step', 1.0),
+    'Texas_DPY0002A_0.6x1mm_P0.65mm': ('Diode_SMD.3dshapes/D_SOD-882.step', 1.0),
+    'Texas_X2SON-4_1x1mm_P0.65mm': ('Package_DFN_QFN.3dshapes/UDFN-4-1EP_1x1mm_P0.65mm_EP0.48x0.48mm.step', 1.0),
+    'SOT-523': ('Package_TO_SOT_SMD.3dshapes/SOT-323_SC-70.step', 0.78),
+}
+
+
+def subst_model(fp):
+    name = str(fp.GetFPID().GetLibItemName())
+    if name in MODEL_SUBST:
+        path, k = MODEL_SUBST[name]
+        models = fp.Models()  # iterating yields copies; replace the list contents instead
+        models.clear()
+        m = pcbnew.FP_3DMODEL()
+        m.m_Filename = '${KICAD10_3DMODEL_DIR}/' + path
+        m.m_Scale = pcbnew.VECTOR3D(k, k, 1.0)
+        models.push_back(m)
+
+
+def hide_fields(fp, side):
+    """Fields added by script default to visible silkscreen text; keep everything but the reference off the board."""
+    for fl in fp.GetFields():
+        if fl.GetName() != 'Reference':
+            fl.SetVisible(False)
+            fl.SetLayer(pcbnew.F_Fab if side == 'F' else pcbnew.B_Fab)
+
+
 class Builder:
     def __init__(self, key):
         self.key = key
@@ -231,6 +260,8 @@ class Builder:
                 fp.SetField('MPN', p.mpn)
             if p.note:
                 fp.SetField('Note', p.note)
+            hide_fields(fp, side)
+            subst_model(fp)
             for pad in fp.Pads():
                 num = pad.GetNumber()
                 if num not in p.pins:

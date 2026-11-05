@@ -2682,7 +2682,7 @@
 		(property "Footprint" "Crystal:Crystal_SMD_2016-4Pin_2.0x1.6mm" (at 71.12 185.42 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Datasheet" "" (at 71.12 185.42 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Description" "Four pin crystal, GND on pins 2 and 4" (at 71.12 185.42 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "MPN" "2016, CL 8 pF, +-40 ppm total (e.g. Kyocera CX2016DB32000D0FLJCC)" (at 71.12 185.42 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "2016 4-pad, 32 MHz, CL 8 pF, +-40 ppm total, ESR <= 60 ohm (e.g. Kyocera CX2016DB series)" (at 71.12 185.42 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(pin "1" (uuid "140ebf46-7e11-5142-b8c8-0c9afbf14156"))
 		(pin "2" (uuid "a1749cc2-ac62-502c-b349-93a1144f0597"))
 		(pin "3" (uuid "abcbe462-5e23-5f6c-832c-45adb7a80f4c"))

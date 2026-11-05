@@ -374,7 +374,7 @@
     boards: [
       { id: 'main', name: 'Main board (right temple)', size: '37.5 × 9.0 mm + 13 mm SWD tab', stack: '4L 0.8 mm, both sides',
         content: 'nRF52832 QFN48, 2× ADS1292R VQFN 4×4, BMI270, TPS7A2030 AFE LDO, charge interlock, electrode inputs',
-        fit: '37.75 × 9.00 × 2.98 mm (bay 38.9 × 10.04 × 4.4)', open: 101 },
+        fit: '37.75 × 9.00 × 3.28 mm (bay 38.9 × 10.04 × 4.4)', open: 101 },
       { id: 'power', name: 'Power board (left temple)', size: '36.0 × 9.0 mm + 13 mm USB-C tab', stack: '4L 0.8 mm, both sides',
         content: 'nPM1300 QFN32, charge input with reverse protection, OPA2333 CH3 buffer + guard, side button, RGB status',
         fit: '36.25 × 9.00 × 3.43 mm (bay 38.9 × 10.04 × 4.4)', open: 56 },

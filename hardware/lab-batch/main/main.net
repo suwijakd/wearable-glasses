@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "D:\\biomed-projects\\wearable-glasses\\hardware\\lab-batch\\main\\main.kicad_sch")
-		(date "2026-11-05T22:29:37")
+		(date "2026-11-05T23:07:28")
 		(tool "Eeschema 10.0.5")
 		(sheet
 			(number "1")
@@ -5606,7 +5606,7 @@
 			(description "Four pin crystal, GND on pins 2 and 4")
 			(fields
 				(field
-					(name "MPN") "2016, CL 8 pF, +-40 ppm total (e.g. Kyocera CX2016DB32000D0FLJCC)")
+					(name "MPN") "2016 4-pad, 32 MHz, CL 8 pF, +-40 ppm total, ESR <= 60 ohm (e.g. Kyocera CX2016DB series)")
 				(field
 					(name "Footprint") "Crystal:Crystal_SMD_2016-4Pin_2.0x1.6mm")
 				(field
@@ -5622,7 +5622,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "2016, CL 8 pF, +-40 ppm total (e.g. Kyocera CX2016DB32000D0FLJCC)")
+				(value "2016 4-pad, 32 MHz, CL 8 pF, +-40 ppm total, ESR <= 60 ohm (e.g. Kyocera CX2016DB series)")
 			)
 			(property
 				(name "Sheetname")

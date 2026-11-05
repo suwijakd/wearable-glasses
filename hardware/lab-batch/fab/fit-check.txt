@@ -1,10 +1,10 @@
 Fit check: assembled board (PCB + KiCad 3D component models, snap-off tab excluded) vs product temple bay
 Bay (workbench product defaults): length 38.9, height 10.04, depth 4.4 mm
 
-main board: 37.75 x 9.00 x 2.98 mm (length x height x depth incl. parts), z from -0.89 to 2.09
+main board: 37.75 x 9.00 x 3.28 mm (length x height x depth incl. parts), z from -1.19 to 2.09
    length margin +1.15 mm OK
    height margin +1.04 mm OK
-   depth  margin +1.42 mm OK
+   depth  margin +1.12 mm OK
    (depth counts both faces; models missing for custom footprints: RSM VQFN, wire pads, test pads, fingers)
 power board: 36.25 x 9.00 x 3.43 mm (length x height x depth incl. parts), z from -1.28 to 2.14
    length margin +2.65 mm OK

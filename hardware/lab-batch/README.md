@@ -30,10 +30,12 @@ KiCad 10 projects for the lab-testing batch of the EEG glasses: two rigid boards
 
   | Board | Envelope incl. parts (L × H × D) | Bay 38.9 × 10.04 × 4.4 mm margin |
   |---|---|---|
-  | Main | 37.75 × 9.00 × 2.98 mm | +1.15 / +1.04 / +1.42 mm |
+  | Main | 37.75 × 9.00 × 3.28 mm | +1.15 / +1.04 / +1.12 mm |
   | Power | 36.25 × 9.00 × 3.43 mm | +2.65 / +1.04 / +0.97 mm |
 
-  Length includes ≤ 0.25 mm perforation nubs after snapping the tab (file them flush). To see the boards in the
+  Length includes ≤ 0.25 mm perforation nubs after snapping the tab (file them flush). Parts without a KiCad 3D
+  model use a same-size stand-in body (nRF52832 QFN48, TVS, LDO, SOT-523 FET); the FET stand-in is slightly
+  taller than the real part, so the depth figure is conservative. Raytraced views: `fab/<board>/renders/`. To see the boards in the
   frame, import `fab/main/main.glb` / `fab/power/power.glb` in the workbench 3D view (Import → part EC-01 / EC-08,
   Overlay). Board origin (0, 0) is the hinge end, top edge.
 

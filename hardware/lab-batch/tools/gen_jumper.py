@@ -66,6 +66,10 @@ def build():
         fp.SetField('Datasheet', props.get('Datasheet', ''))
         fp.SetField('Description', props.get('Description', ''))
         fp.SetField('Note', part.note)
+        for fl in fp.GetFields():
+            if fl.GetName() != 'Reference':
+                fl.SetVisible(False)
+                fl.SetLayer(pcbnew.F_Fab)
         for pd in fp.Pads():
             k = int(pd.GetNumber())
             n = design.JUMPER[k] if ref == 'J1' else design.JUMPER[14 - k]  # straight traces join finger k to 14-k

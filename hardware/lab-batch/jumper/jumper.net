@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "D:\\biomed-projects\\wearable-glasses\\hardware\\lab-batch\\jumper\\jumper.kicad_sch")
-		(date "2026-11-05T22:28:10")
+		(date "2026-11-05T23:02:25")
 		(tool "Eeschema 10.0.5")
 		(sheet
 			(number "1")

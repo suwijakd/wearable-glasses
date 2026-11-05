@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/drc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-11-05T22:28:14",
+    "date": "2026-11-05T23:02:29",
     "ignored_checks": [
         {
             "description": "Footprint has no courtyard defined",
@@ -69,12 +69,12 @@
             "description": "Missing connection between items",
             "items": [
                 {
-                    "description": "Track [/GND] on F.Cu, length 167.8000 mm",
+                    "description": "Pad 13 [/GND] of J1 on F.Cu",
                     "pos": {
                         "x": 1.1,
                         "y": 0.45
                     },
-                    "uuid": "9dd5858f-f6e8-464a-bf40-336d1fd9521f"
+                    "uuid": "2ae254fd-34f5-4f0e-96f5-68893342eea7"
                 },
                 {
                     "description": "Track [/GND] on F.Cu, length 167.8000 mm",
@@ -82,7 +82,7 @@
                         "x": 1.1,
                         "y": 2.25
                     },
-                    "uuid": "346059e3-3412-4160-bb0a-5ead054515c2"
+                    "uuid": "3396d605-f67d-47bb-afe2-3bbe3b2760b5"
                 }
             ],
             "severity": "error",
@@ -97,15 +97,15 @@
                         "x": 1.1,
                         "y": 2.25
                     },
-                    "uuid": "346059e3-3412-4160-bb0a-5ead054515c2"
+                    "uuid": "3396d605-f67d-47bb-afe2-3bbe3b2760b5"
                 },
                 {
-                    "description": "Track [/GND] on F.Cu, length 167.8000 mm",
+                    "description": "Pad 1 [/GND] of J1 on F.Cu",
                     "pos": {
                         "x": 1.1,
                         "y": 4.05
                     },
-                    "uuid": "fe514243-24d9-4c62-83a4-1cc499267a3a"
+                    "uuid": "141b5e96-c858-48b2-bd50-34f06433d53b"
                 }
             ],
             "severity": "error",
@@ -120,15 +120,15 @@
                         "x": 1.1,
                         "y": 0.75
                     },
-                    "uuid": "b34166e2-dff8-4401-bf0f-0d7c293b40cf"
+                    "uuid": "b599f8eb-93ab-4aaa-9443-0c91839e0031"
                 },
                 {
-                    "description": "Track [/VBAT] on F.Cu, length 167.8000 mm",
+                    "description": "Pad 2 [/VBAT] of J1 on F.Cu",
                     "pos": {
                         "x": 1.1,
                         "y": 3.75
                     },
-                    "uuid": "df9a683c-278c-4c2a-bd6a-0a8d9e643ad0"
+                    "uuid": "2af1ceca-154a-4bfc-8d15-7a782d3218ad"
                 }
             ],
             "severity": "error",
@@ -143,7 +143,7 @@
                         "x": 1.1,
                         "y": 1.05
                     },
-                    "uuid": "206e6172-97d9-4e80-86cf-ff20bc0da51a"
+                    "uuid": "4a89f141-7b2f-41b6-9194-25c9a2db1ccc"
                 },
                 {
                     "description": "Track [/VDD_1V8] on F.Cu, length 167.8000 mm",
@@ -151,7 +151,7 @@
                         "x": 1.1,
                         "y": 3.45
                     },
-                    "uuid": "5e069dcb-2a09-42ff-a8a3-4e19946c8656"
+                    "uuid": "52bb0121-4b98-47fe-93bf-da9a1c83d421"
                 }
             ],
             "severity": "error",
