@@ -20,8 +20,8 @@ the document pages work offline.
 | `js/geometry.js` | change the shape or placement of a part (procedural, mm) |
 | `js/viewer.js` | change 3D behaviour: explode, labels, section, measure, analysis (mass/CoG, packaging, clash, contact) |
 | `js/imports.js` | change CAD / head-scan import: file parsing, units, alignment, landmark fit, scan raycasting |
-| `data/embedded.js` | change the embedded section: MCU and AFE per variant, electrical block diagram, pin map, PPI / IRQ plan, nets and netclasses, stackups, AFE register fields, firmware modules, GATT, build targets, bring-up checklist |
-| `js/embedded.js` | change the Embedded page: calculators (AFE, BLE throughput, CPU, memory), register images, generated code pack |
+| `data/embedded.js` | change the embedded section: MCU and AFE per variant, electrical block diagram, pin map, PPI / IRQ plan, nets and netclasses, stackups, AFE register fields, firmware modules, GATT, build targets, bring-up checklist; `labBatch.fw` holds the extra **lab-b** firmware target (lab batch Rev A boards in `hardware/lab-batch`: QFN48 pin map, 2× ADS1292R clocking, nPM1300 start-up writes, LDO regulator mode) |
+| `js/embedded.js` | change the Embedded page: calculators (AFE, BLE throughput, CPU, memory), register images, generated code pack (`board_proto_a.h`, `board_product.h`, or `board_lab_b.h` + `pmic_init.c` for lab-b) |
 | `js/ui.js`, `js/app.js` | change panels, pages and wiring |
 | `css/app.css` | change the look (light and dark tokens at the top) |
 
@@ -98,6 +98,13 @@ packet and UUID headers, a `main.c` skeleton, `CMakeLists.txt`, the toolchain fi
 MEMORY block and the pin / net / harness CSVs. It is a starting point, not a buildable repo:
 copy `sdk_config.h` and the linker SECTIONS from the matching SDK example, and check every register
 field and the SoftDevice RAM start against the datasheets and a debug build.
+
+In the Product view the Build tab also offers the **lab-b** targets (`lab_b-debug`, `lab_b-release`,
+`lab_b-selftest`) for the lab batch Rev A boards in `hardware/lab-batch`. With one selected, the code pack is
+generated for that board: `include/board_lab_b.h` (QFN48 pin map, I²C addresses, PMIC settings; the nRF52832
+stays in LDO mode, no DC/DC), the 2× ADS1292R register image from the product's compact AFE settings,
+`src/pmic_init.c` (nPM1300 NTC, charge current, VBUS limit, LDSW1 as 3.0 V LDO) and the lab-batch netlist,
+harness and bring-up list. The product's own data and targets are unchanged.
 
 ## Where your edits are saved
 

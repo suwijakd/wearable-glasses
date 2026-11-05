@@ -389,10 +389,155 @@
       'Nose-pad leads wired to the main board; the flex carries power, I²C, interrupts, CH3 and BIAS',
       'Snap-off tabs: Tag-Connect SWD + SPI test pads (main), USB-C + I²C test pads (power); 0R current links'
     ],
-    pins: [['P0.03', 'CHG_DET'], ['P0.04', 'PMIC_INT'], ['P0.05', 'IMU_INT1'], ['P0.06', 'I2C_SCL'], ['P0.07', 'I2C_SDA'],
-           ['P0.08', 'DBG_GPIO'], ['P0.11', 'AFE_START'], ['P0.12', 'AFE_CS2'], ['P0.13', 'AFE_CS1'], ['P0.14', 'AFE_SCK'],
-           ['P0.15', 'AFE_MOSI'], ['P0.16', 'AFE_MISO'], ['P0.17', 'AFE_DRDY'], ['P0.18', 'AFE_DRDY2'], ['P0.19', 'AFE_RESET'],
-           ['P0.20', 'AFE_PWR_EN'], ['P0.21', 'NRESET']]
+    /* Firmware target "lab-b": an additional build of the product firmware for these boards (Build tab, Product
+       view). Fields mirror E.variants.*; the page overlays them on the product definition only for lab-b targets,
+       so the product's own data stays as it is. Pins and nets follow tools/design.py and main/main.net. */
+    fw: {
+      id: 'lab-b', board: 'lab_b', title: 'Lab batch Rev A (lab-b)',
+      mcu: { name: 'nRF52832 (QFN48, QFAA)', chip: 'nrf52832', core: 'Cortex-M4F @ 64 MHz', flashKB: 512, ramKB: 64, sd: 'S132 7.2.0', define: 'NRF52832_XXAA', sdDefine: 'S132', board: 'BOARD_LAB_B', boardFile: 'board_lab_b.h', part: 'EC-02',
+        regulator: 'ldo', regulatorNote: 'REG1 in LDO mode: DCC not connected, 1 µF on DEC4, no DC/DC inductors. Leave DCDCEN at 0.' },
+      afe: 'compact', channels: 4,
+      afeHw: { part: 'ADS1292R', count: 2, id: 0x73, fclkKHz: 512, regSclkMHz: 1,
+        devs: ['U2 (CH1, CH2): CLKSEL tied high (internal 512 kHz oscillator), CLK_EN = 1 drives AFE_CLK into U3; PDB_RLD = 1 (RLD master)',
+               'U3 (CH3, CH4): CLKSEL tied low (clock from U2), CLK_EN = 0; PDB_RLD = 0, RLDINV tied to U2'] },
+      i2c: [['PMIC', 0x6B, 'nPM1300, power board, over the flex jumper'], ['IMU', 0x68, 'BMI270, SDO = GND']],
+      pmic: { part: 'nPM1300', addr: 0x6B, buck1mV: 1800, ldsw1mV: 3000, chargeC: 0.5, chargeMinmA: 32, chargeMaxmA: 800, vtermMV: 4200, vbusLimitmA: 500, ntcOhm: 10000,
+        /* pmic_init() writes, in order: [16-bit register (base << 8 | offset), value or token, name, note].
+           Tokens are filled at generation: iset_msb / iset_lsb (charge current in 2 mA steps), vterm, vbus.
+           Addresses follow the nPM1300 Product Specification register map as used by Nordic's drivers;
+           verify every one against the PS revision you build with. */
+        init: [
+          [0x050A, 0x01, 'ADCNTCRSEL', '10 kΩ NTC on cell BT2 (J713.2)'],
+          [0x0305, 0x01, 'BCHGENABLECLR', 'Stop charging while the charger is configured'],
+          [0x0308, 'iset_msb', 'BCHGISETMSB', 'Charge current, upper bits'],
+          [0x0309, 'iset_lsb', 'BCHGISETLSB', 'Charge current, LSB'],
+          [0x030C, 'vterm', 'BCHGVTERM', 'Termination voltage'],
+          [0x0201, 'vbus', 'VBUSINILIM0', 'VBUS input current limit'],
+          [0x0200, 0x01, 'TASKUPDATEILIMSW', 'Apply the VBUS limit'],
+          [0x0808, 0x01, 'LDSW1LDOSEL', 'LDSW1 as LDO (not load switch)'],
+          [0x080C, 0x14, 'LDSW1VOUTSEL', '3.0 V = 1.0 V + 20 × 0.1 V'],
+          [0x0800, 0x01, 'TASKLDSW1SET', 'Enable VDD_3V0B for the CH3 buffer U801'],
+          [0x0600, 0x05, 'GPIOMODE0', 'GPIO0 = interrupt output (PMIC_INT)'],
+          [0x0018, 0x03, 'INTENEVENTSVBUSIN0SET', 'Interrupt on VBUS detected / removed (check offset)'],
+          [0x0014, 0x01, 'INTENEVENTSSHPHLDSET', 'Interrupt on SW701 press: the button reaches the MCU only through the PMIC (check offset)'],
+          [0x0304, 0x01, 'BCHGENABLESET', 'Enable charging']
+        ] },
+      pins: [
+        { pin: 'P0.14', net: 'AFE_SCK', fn: 'SPIM2 SCK', per: 'SPIM2', dir: 'out', note: 'Register access at 1 MHz (≤ 2 × fCLK = 1.024 MHz on the 512 kHz internal clock); data reads at the AFE-tab SPI clock' },
+        { pin: 'P0.15', net: 'AFE_MOSI', fn: 'SPIM2 MOSI', per: 'SPIM2', dir: 'out', note: 'DIN, both AFEs' },
+        { pin: 'P0.16', net: 'AFE_MISO', fn: 'SPIM2 MISO', per: 'SPIM2', dir: 'in', note: 'Shared DOUT; only the selected AFE drives it' },
+        { pin: 'P0.13', net: 'AFE_CS1', fn: 'GPIOTE OUT0', per: 'GPIOTE', dir: 'out', note: 'U2 CS: PPI drives it low on DRDY, high on SPIM END' },
+        { pin: 'P0.12', net: 'AFE_CS2', fn: 'GPIOTE OUT1', per: 'GPIOTE', dir: 'out', note: 'U3 CS' },
+        { pin: 'P0.17', net: 'AFE_DRDY', fn: 'GPIOTE IN0 (falling)', per: 'GPIOTE', dir: 'in', note: 'U2 DRDY → PPI: TIMER1 capture + CS1 low + SPIM2 START' },
+        { pin: 'P0.18', net: 'AFE_DRDY2', fn: 'GPIOTE IN3 (falling)', per: 'GPIOTE', dir: 'in', note: 'U3 DRDY → TIMER1 capture for the alignment check. P0.18 is also SWO: no trace output on this board' },
+        { pin: 'P0.11', net: 'AFE_START', fn: 'GPIO', per: 'GPIO', dir: 'out', note: 'START, both AFEs' },
+        { pin: 'P0.19', net: 'AFE_RESET', fn: 'GPIO', per: 'GPIO', dir: 'out', note: 'PWDN/RESET of both AFEs, active low' },
+        { pin: 'P0.20', net: 'AFE_PWR_EN', fn: 'GPIO', per: 'GPIO', dir: 'out', note: 'TPS7A2030 enable request (R601); Q601 holds it low while CHG_DET is high' },
+        { pin: 'P0.07', net: 'I2C_SDA', fn: 'TWIM0 SDA', per: 'TWIM0', dir: 'io', note: 'nPM1300 0x6B (over the flex jumper), BMI270 0x68' },
+        { pin: 'P0.06', net: 'I2C_SCL', fn: 'TWIM0 SCL', per: 'TWIM0', dir: 'out', note: '400 kHz; 2.2 kΩ pull-ups to VDD_1V8 (R603, R604)' },
+        { pin: 'P0.05', net: 'IMU_INT1', fn: 'GPIOTE IN1', per: 'GPIOTE', dir: 'in', note: 'BMI270 INT1; wake-on-motion also wakes from System OFF (SENSE)' },
+        { pin: 'P0.04', net: 'PMIC_INT', fn: 'GPIOTE IN2', per: 'GPIOTE', dir: 'in', note: 'nPM1300 GPIO0: charger, VBUS and button events' },
+        { pin: 'P0.03', net: 'CHG_DET', fn: 'GPIO (sense)', per: 'GPIO', dir: 'in', note: 'High = charger present (VBUSOUT divider) → stop acquisition; R602 1 MΩ pull-down' },
+        { pin: 'P0.08', net: 'DBG_GPIO', fn: 'GPIO', per: 'GPIO', dir: 'out', note: 'Timing pin on tab TP7 (toggle in the frame ISR)' },
+        { pin: 'P0.21', net: 'NRESET', fn: 'nRESET', per: 'SYS', dir: 'in', note: 'Pin reset (UICR PSELRESET); TC2030 pin 3' },
+        { pin: 'P0.00', net: 'XL1', fn: 'LFXO', per: 'SYS', dir: 'analog', note: '32.768 kHz (X102)' },
+        { pin: 'P0.01', net: 'XL2', fn: 'LFXO', per: 'SYS', dir: 'analog', note: '32.768 kHz (X102)' },
+        { pin: 'XC1, XC2', net: 'XC1 / XC2', fn: 'HFXO', per: 'SYS', dir: 'analog', note: '32 MHz (X101)' },
+        { pin: 'ANT', net: 'ANT_PIN', fn: 'Radio', per: 'RADIO', dir: 'analog', note: 'L103 / C112 → pi match (tune on a head phantom) → AE101' },
+        { pin: 'DEC4', net: 'DEC4', fn: 'REG1 (LDO mode)', per: 'POWER', dir: 'analog', note: '1 µF only; DCC not connected: keep the DC/DC off' },
+        { pin: 'SWDIO', net: 'SWDIO', fn: 'SWD', per: 'SYS', dir: 'io', note: 'TC2030 pin 2 (snap-off tab)' },
+        { pin: 'SWDCLK', net: 'SWDCLK', fn: 'SWD', per: 'SYS', dir: 'in', note: 'TC2030 pin 4 (snap-off tab)' }
+      ],
+      ppi: [
+        { ch: 0, eep: 'GPIOTE IN[0] (AFE_DRDY ↓)', tep: 'TIMER1 CAPTURE[0]', fork: 'GPIOTE OUT[0] CLR (CS1 low)', why: 'Timestamp + select U2' },
+        { ch: 1, eep: 'GPIOTE IN[0] (AFE_DRDY ↓)', tep: 'SPIM2 START', fork: '—', why: 'Start the U2 frame read (CS settles first)' },
+        { ch: 2, eep: 'SPIM2 END', tep: 'GPIOTE OUT[0] SET (CS1 high)', fork: 'EGU0 TRIGGER[0]', why: 'Release U2; ISR starts the U3 read with CS2' },
+        { ch: 3, eep: 'GPIOTE IN[3] (AFE_DRDY2 ↓)', tep: 'TIMER1 CAPTURE[1]', fork: '—', why: 'U3 DRDY timestamp for the alignment check' }
+      ],
+      irqs: [
+        { src: 'SoftDevice (RADIO, TIMER0, RTC0…)', prio: '0 / 1 / 4', isr: '—', note: 'Reserved' },
+        { src: 'SPIM2 END / EGU0 (AFE frames)', prio: '2', isr: 'SPIM2_IRQHandler', note: 'U3 read on the same DRDY, both frames to the ring buffer, DRDY/DRDY2 capture skew' },
+        { src: 'GPIOTE (IMU_INT1, PMIC_INT)', prio: '3', isr: 'GPIOTE_IRQHandler', note: 'Flags only; PMIC events are read over I²C in the loop' },
+        { src: 'TWIM0 (PMIC, IMU)', prio: '6', isr: 'nrfx handler', note: '' },
+        { src: 'RTC2 (1 Hz)', prio: '6', isr: 'RTC2_IRQHandler', note: 'Feature window tick; battery from the nPM1300 ADC' },
+        { src: 'SD_EVT (SoftDevice events)', prio: '6', isr: 'nrf_sdh dispatch', note: '' },
+        { src: 'SWI3 / EGU3 (DSP worker)', prio: '7', isr: 'SWI3_EGU3_IRQHandler', note: 'Band-power features off the main loop' }
+      ],
+      /* Same chip, SoftDevice and BLE services as the product. */
+      gatt: E.variants.product.gatt,
+      memory: E.variants.product.memory,
+      builds: [
+        { id: 'lab_b-debug', type: 'Debug', defs: ['DEBUG', 'NRF_LOG_ENABLED=1', 'NRF_LOG_BACKEND_RTT_ENABLED=1'], opt: '-Og -g3', what: 'Bench bring-up over the SWD tab: RTT logs, raw stream on by default, DBG_GPIO timing toggles' },
+        { id: 'lab_b-release', type: 'Release', defs: ['NDEBUG', 'NRF_LOG_ENABLED=0', 'DFU_ENABLED=1'], opt: '-Os -g', what: 'Lab-study firmware: features + raw on demand, watchdog on, signed BLE DFU (the SWD tab is snapped off before fitting)' },
+        { id: 'lab_b-selftest', type: 'Debug', defs: ['DEBUG', 'SELFTEST=1', 'NRF_LOG_ENABLED=1'], opt: '-Og -g3', what: 'Bench: AFE IDs, test signal, shorted-input noise, charge interlock, PMIC rails → RTT report' }
+      ],
+      bringup: [
+        { id: 'BU-L-01', text: 'Rails: VDD_1V8 (nPM1300 BUCK1) 1.8 V ± 3 %; AVDD 3.0 V only with AFE_PWR_EN high and no charger; VDD_3V0B 3.0 V after pmic_init()' },
+        { id: 'BU-L-02', text: 'SWD over the TC2030 tab; MBR + S132 + bootloader + app; RTT log; NRF_POWER->DCDCEN reads 0 (LDO mode)' },
+        { id: 'BU-L-03', text: 'I²C: nPM1300 ACKs at 0x6B, BMI270 at 0x68. No PMIC ACK → flex jumper missing or mirrored' },
+        { id: 'BU-L-04', text: 'Both ADS1292R IDs read 0x73 with register access at 1 MHz SCLK; register readback matches the generated table' },
+        { id: 'BU-L-05', text: 'U3 runs on U2 CLK (CLK_EN on U2); DRDY2 capture stays a constant, small offset from DRDY over 1 h (no sample slips)' },
+        { id: 'BU-L-06', text: 'Shorted-input noise per channel against REQ-SIG-02' },
+        { id: 'BU-L-07', text: 'Charge interlock: with a charger on the contacts or USB-C, AVDD stays off even with AFE_PWR_EN high; firmware stops acquisition on CHG_DET' },
+        { id: 'BU-L-08', text: 'PMIC: charge current, VBUS limit and 10 kΩ NTC applied; charging from the contacts and from USB-C; SW701 press raises PMIC_INT' },
+        { id: 'BU-L-09', text: 'CH3: U801A follows the temple-L electrode, U801B drives CH3_GUARD' },
+        { id: 'BU-L-10', text: 'Current links R606 (AFE) and R607 (MCU) against the power budget; expect ≈ +15 % MCU supply power from the LDO mode' },
+        { id: 'BU-L-11', text: 'BLE: features at 1 Hz, raw on demand at 250 SPS; tune the antenna pi network on a head phantom (BU-D-08)' },
+        { id: 'BU-L-12', text: 'Tab snapped off: BLE DFU round trip works without SWD' }
+      ],
+      nets: [
+        ['E_CH1', 'EEG_IN', 'J2.1 (nose pad L lead)', 'D401 → R401 10 kΩ → AIN_CH1 → U2.IN1P (C401 4.7 nF)', 'Wire to the main board'],
+        ['E_CH2', 'EEG_IN', 'J2.2 (nose pad R lead)', 'D402 → R402 → AIN_CH2 → U2.IN2P', 'Wire to the main board'],
+        ['E_CH3', 'EEG_IN', 'J712.1 (temple L dome)', 'D801 → R801 10 kΩ → U801A.IN+', 'Power board'],
+        ['EEG_CH3', 'EEG_IN', 'U801A.OUT (buffered)', 'J711.8 → flex → J1.8 → R403 → AIN_CH3 → U3.IN1P', 'Flex jumper pin 8'],
+        ['CH3_GUARD', 'AE_SUPPLY', 'U801B.OUT', 'J712.2 (lead shield)', 'Power board'],
+        ['E_CH4', 'EEG_IN', 'J3.1 (temple R dome)', 'D404 → R404 → AIN_CH4 → U3.IN2P', 'Main board'],
+        ['E_REF', 'EEG_IN', 'J3.2 (mastoid R)', 'D405 → R405 → AIN_REF → U2.IN1N/IN2N, U3.IN1N/IN2N', 'Main board'],
+        ['EEG_BIAS', 'BIAS', 'U2.RLDOUT → R202 100 kΩ', 'J1.6 → flex → J711.6 → J712.3 (mastoid L), D802', 'Flex jumper pin 6'],
+        ['RLD_INV', 'BIAS', 'U2.RLDINV (R201 1 MΩ ∥ C211 1.5 nF to RLDOUT)', 'U3.RLDINV', 'Main board'],
+        ['AFE_CLK', 'GPIO', 'U2.CLK (CLKSEL = 1, CLK_EN = 1)', 'U3.CLK (CLKSEL = 0)', 'Main board'],
+        ['AFE_SCK', 'SPI_FAST', 'U1.P0.14', 'U2.SCLK, U3.SCLK, TP1', 'Main board'],
+        ['AFE_MOSI', 'SPI_FAST', 'U1.P0.15', 'U2.DIN, U3.DIN, TP2', 'Main board'],
+        ['AFE_MISO', 'SPI_FAST', 'U2.DOUT, U3.DOUT', 'U1.P0.16, TP3', 'Main board'],
+        ['AFE_CS1', 'SPI_FAST', 'U1.P0.13', 'U2.CS, TP4', 'Main board'],
+        ['AFE_CS2', 'SPI_FAST', 'U1.P0.12', 'U3.CS, TP5', 'Main board'],
+        ['AFE_DRDY', 'GPIO', 'U2.DRDY', 'U1.P0.17, TP6', 'Main board'],
+        ['AFE_DRDY2', 'GPIO', 'U3.DRDY', 'U1.P0.18', 'Main board'],
+        ['AFE_START', 'GPIO', 'U1.P0.11', 'U2.START, U3.START', 'Main board'],
+        ['AFE_RESET', 'GPIO', 'U1.P0.19', 'U2.PWDN/RESET, U3.PWDN/RESET', 'Main board'],
+        ['AFE_PWR_EN', 'GPIO', 'U1.P0.20', 'R601 10 kΩ → LDO_EN', 'Main board'],
+        ['LDO_EN', 'GPIO', 'R601', 'U5.EN; Q601 pulls it low while CHG_DET is high', 'Main board'],
+        ['AVDD', 'AFE_PWR', 'U5 TPS7A2030 OUT (3.0 V) → R606 0R', 'U2/U3 AVDD', 'Main board'],
+        ['VDD_3V0B', 'AFE_PWR', 'U7 LDSW1 (3.0 V LDO, enabled by firmware)', 'U801 V+', 'Power board'],
+        ['VDD_1V8', 'POWER', 'U7 BUCK1 (VSET1 47 kΩ → 1.8 V)', 'J711.3/11 → flex → J1.3/11 → U2/U3 DVDD, U4, I²C pull-ups, R607 → VDD_NRF', 'Flex jumper pins 3, 11'],
+        ['VDD_NRF', 'POWER', 'R607 0R (current link)', 'U1 VDD (pins 13, 36, 48)', 'Main board'],
+        ['VBAT', 'POWER', 'BT1 (J4) ∥ BT2 (J713)', 'U7.VBAT, U5.IN', 'Flex jumper pins 2, 12'],
+        ['VBUS', 'POWER', 'J704 contacts → Q701, J705 USB-C (tab)', 'U7.VBUS', 'Power board'],
+        ['CHG_DET', 'GPIO', 'U7.VBUSOUT → R704 / R705 divider', 'J711.9 → flex → J1.9 → U1.P0.03, Q601.G (R602 1 MΩ)', 'Flex jumper pin 9'],
+        ['PMIC_INT', 'GPIO', 'U7.GPIO0', 'J711.5 → flex → J1.5 → U1.P0.04', 'Flex jumper pin 5'],
+        ['I2C_SCL', 'I2C', 'U1.P0.06', 'U4.SCL, R603; J1.4 → flex → U7.SCL', 'Flex jumper pin 4'],
+        ['I2C_SDA', 'I2C', 'U1.P0.07', 'U4.SDA, R604; J1.10 → flex → U7.SDA', 'Flex jumper pin 10'],
+        ['IMU_INT1', 'GPIO', 'U4.INT1', 'U1.P0.05', 'Main board'],
+        ['DBG_GPIO', 'GPIO', 'U1.P0.08', 'TP7 (tab)', 'Main board'],
+        ['RF_50 / RF_FEED', 'RF_50R', 'U1.ANT → L103 / C112', 'Pi match C113 / R101 / C114 → AE101', 'Main board'],
+        ['LED_R / LED_G / LED_B', 'GPIO', 'U7.LED0–2', 'D701–D703', 'Power board'],
+        ['NTC', 'GPIO', 'U7.NTC', 'J713.2 (cell BT2 NTC)', 'Power board'],
+        ['SHPHLD', 'GPIO', 'SW701', 'U7.SHPHLD', 'Power board'],
+        ['SWDIO', 'DEBUG', 'U1.SWDIO', 'J5.2 (TC2030, tab)', 'Main board'],
+        ['SWDCLK', 'DEBUG', 'U1.SWDCLK', 'J5.4', 'Main board'],
+        ['NRESET', 'DEBUG', 'U1.P0.21', 'J5.3', 'Main board'],
+        ['GND', 'POWER', 'All', 'Solid In1 plane per board; flex pins 1, 7, 13', 'All']
+      ],
+      harness: [
+        { name: 'J1 ↔ J711 · front flex jumper (13-way 0.3 mm, Hirose FH26)', pins: ['GND', 'VBAT', 'VDD_1V8', 'I2C_SCL', 'PMIC_INT', 'EEG_BIAS', 'GND', 'EEG_CH3', 'CHG_DET', 'I2C_SDA', 'VDD_1V8', 'VBAT', 'GND'] },
+        { name: 'J2 · front electrode pads (main board)', pins: ['E_CH1 (nose pad L)', 'E_CH2 (nose pad R)', 'GND (shield)'] },
+        { name: 'J3 · rear electrode pads (main board)', pins: ['E_CH4 (temple R dome)', 'E_REF (mastoid R)', 'GND (shield)'] },
+        { name: 'J712 · left electrode pads (power board)', pins: ['E_CH3 (temple L dome)', 'CH3_GUARD (driven shield)', 'EEG_BIAS (mastoid L)'] },
+        { name: 'J4 · cell BT1 (main board)', pins: ['VBAT', 'GND'] },
+        { name: 'J713 · cell BT2 (power board)', pins: ['VBAT', 'NTC', 'GND'] },
+        { name: 'J5 · Tag-Connect TC2030-NL (SWD, snap-off tab)', pins: ['VDD_1V8', 'SWDIO', 'NRESET', 'SWDCLK', 'GND', 'NC'] }
+      ]
+    }
   };
 
   /* ---------------- netlists (KiCad-style net names) ---------------- */

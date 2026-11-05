@@ -30,7 +30,7 @@
     if (app.v === 'proto') return 'ads1299';
     return app.p.afe || 'compact';
   }
-  const inAfe = (app, item) => !item.afe || app.v !== 'product' || item.afe.indexOf(afeKind(app)) >= 0;
+  const inAfe = (app, item, kind) => !item.afe || app.v !== 'product' || item.afe.indexOf(kind || afeKind(app)) >= 0;
   function defaultAfe(vk, kind) {
     if (kind === 'ads1299') {
       const n = vk === 'proto' ? 8 : 4;
@@ -40,12 +40,32 @@
     if (kind === 'compact') return { fs: 250, sclk: 4, refbuf: true, vref4: false, rld: true, test: false, loff: 'off', ch: Array.from({ length: 4 }, () => ({ on: true, gain: 6, mux: 'normal', rld: true, loff: true })) };
     return null;
   }
-  function afeCfg(app) {
-    const e = st(app), kind = afeKind(app), key = app.v + ':' + kind;
+  function afeCfgOf(app, kind) {
+    const e = st(app), key = app.v + ':' + kind;
     if (kind === 'asic') return null;
     if (!e.afe[key]) e.afe[key] = defaultAfe(app.v, kind);
     return e.afe[key];
   }
+  function afeCfg(app) { return afeCfgOf(app, afeKind(app)); }
+
+  /* ---------------- firmware target context ----------------
+     The variant's own board, or (Product view only) the lab batch board "lab-b": its data from
+     EEG.embedded.labBatch.fw is laid over the product definition. Lab-b always uses the compact AFE
+     (2 × ADS1292R) and shares the product's compact AFE configuration. */
+  function labDef() { const lb = D().labBatch; return lb && lb.fw ? lb.fw : null; }
+  function ctxOf(app, lab) {
+    const L = labDef();
+    lab = !!(lab && L && app.v === 'product');
+    const vd = lab ? Object.assign({}, vdef(app), L) : vdef(app);
+    const kind = lab ? L.afe : afeKind(app);
+    return { lab, vd, kind, cfg: afeCfgOf(app, kind), board: lab ? L.board : app.v === 'proto' ? 'proto_a' : 'product', name: lab ? app.vs.name + ' — ' + L.title : app.vs.name };
+  }
+  /* The context the Build tab and the code pack use: lab-b when one of its build targets is selected. */
+  function fwCtx(app) {
+    const L = labDef(), cur = st(app).build[app.v];
+    return ctxOf(app, !!(L && app.v === 'product' && L.builds.some((b) => b.id === cur)));
+  }
+  function target(app, c) { const list = c.vd.builds; return list.find((x) => x.id === st(app).build[app.v]) || list[0]; }
 
   /* ---------------- register images ---------------- */
   function adsRegs(cfg) {
@@ -109,15 +129,16 @@
     }
     return out;
   }
-  function regImage(app) {
-    const cfg = afeCfg(app);
-    if (!cfg) return null;
-    return afeKind(app) === 'ads1299' ? adsRegs(cfg) : compactRegs(cfg);
+  function regImage(app, c) {
+    c = c || ctxOf(app);
+    if (!c.cfg) return null;
+    return c.kind === 'ads1299' ? adsRegs(c.cfg) : compactRegs(c.cfg);
   }
 
   /* ---------------- derived numbers ---------------- */
-  M.calc = function (app) {
-    const kind = afeKind(app), cfg = afeCfg(app), vd = vdef(app), e = st(app);
+  M.calc = function (app, c) {
+    c = c || ctxOf(app);
+    const kind = c.kind, cfg = c.cfg, vd = c.vd, e = st(app);
     const R = kind === 'asic' ? null : D().afeRegs[kind];
     const nch = vd.channels;
     const fs = cfg ? cfg.fs : 250;
@@ -157,21 +178,26 @@
   };
 
   /* ---------------- checks ---------------- */
-  M.pinChecks = function (app) {
-    const vd = vdef(app), pins = vd.pins.filter((p) => inAfe(app, p)), issues = [];
+  M.pinChecks = function (app, ctx) {
+    ctx = ctx || ctxOf(app);
+    const vd = ctx.vd, pins = vd.pins.filter((p) => inAfe(app, p, ctx.kind)), issues = [];
     const seen = {};
     pins.forEach((p) => { if (/^P\d\.\d\d$/.test(p.pin)) { (seen[p.pin] = seen[p.pin] || []).push(p.net); } });
     Object.keys(seen).forEach((k) => { if (seen[k].length > 1) issues.push(['fail', k + ' assigned to ' + seen[k].join(', ')]); });
     const used = new Set(pins.map((p) => p.per));
     (D().sharedIds[vd.mcu.chip] || []).forEach((grp) => { const u = grp.filter((x) => used.has(x)); if (u.length > 1) issues.push(['fail', u.join(' and ') + ' share one peripheral ID']); });
     if (vd.mcu.chip === 'nrf52832' && used.has('SPIM3')) issues.push(['fail', 'SPIM3 does not exist on nRF52832']);
-    const c = afeCfg(app);
+    const c = ctx.cfg;
     if (c) {
       const maxMcu = vd.mcu.chip === 'nrf52832' ? 8 : (pins.some((p) => p.per === 'SPIM3' && /AFE/.test(p.net)) ? 32 : 8);
-      const R = D().afeRegs[afeKind(app)];
+      const R = D().afeRegs[ctx.kind];
       if (c.sclk > maxMcu) issues.push(['fail', 'AFE SCLK ' + c.sclk + ' MHz exceeds the MCU SPIM limit (' + maxMcu + ' MHz)']);
       if (c.sclk > R.maxSclkMHz) issues.push(['fail', 'AFE SCLK ' + c.sclk + ' MHz exceeds the AFE limit (' + R.maxSclkMHz + ' MHz)']);
     }
+    const hw = vd.afeHw;
+    if (hw && hw.regSclkMHz * 1000 > 2 * hw.fclkKHz) issues.push(['fail', 'AFE register access at ' + hw.regSclkMHz + ' MHz exceeds 2 × fCLK (' + 2 * hw.fclkKHz + ' kHz)']);
+    const gte = pins.filter((p) => p.per === 'GPIOTE').length;
+    if (gte > 8) issues.push(['fail', gte + ' GPIOTE channels needed; the nRF52 has 8']);
     vd.irqs.forEach((q) => { const pr = parseInt(q.prio, 10); if (!/SoftDevice/.test(q.src) && D().reservedPrio.indexOf(pr) >= 0) issues.push(['fail', q.src + ' uses reserved priority ' + pr]); });
     if (vd.mcu.chip === 'nrf52832' && pins.some((p) => p.pin === 'P0.21' && p.net !== 'NRESET')) issues.push(['tight', 'P0.21 is the reset pin on nRF52832']);
     if (vd.mcu.chip === 'nrf52840' && pins.some((p) => p.pin === 'P0.18' && p.net !== 'NRESET')) issues.push(['tight', 'P0.18 is the reset pin on nRF52840']);
@@ -211,7 +237,7 @@
     const e = st(app), vd = vdef(app);
     let h = '<div class="doc"><div class="doc-h"><div><div class="eyebrow">Embedded · ' + esc(app.vs.short) + '</div><h1>Electronics, PCB and firmware</h1>' +
       '<p class="muted">Bare-metal C on ' + esc(vd.mcu.name) + ' with ' + esc(vd.mcu.sd) + ', nRF5 SDK 17.1.0, GCC + CMake + J-Link. Net names follow KiCad conventions.</p></div>' +
-      '<div class="btns"><button class="btn btn-p" data-emb="pack">Download code pack</button></div></div>';
+      '<div class="btns"><button class="btn btn-p" data-emb="pack">Download code pack' + (fwCtx(app).lab ? ' (lab-b)' : '') + '</button></div></div>';
     h += '<div class="subnav" role="tablist" aria-label="Embedded sections">' + TABS.map(([k, l]) => '<button type="button" role="tab" data-embtab="' + k + '" aria-selected="' + (e.tab === k) + '">' + l + '</button>').join('') + '</div>';
     const fn = { overview, boards, pinout, netsView, pcb, afe: afeView, firmware, build }[e.tab === 'nets' ? 'netsView' : e.tab] || overview;
     h += '<div class="emb">' + fn(app) + '</div></div>';
@@ -251,7 +277,8 @@
     }
     h += '</div>';
     const lb = D().labBatch;
-    if (app.v === 'product' && lb) {
+    if (app.v === 'product' && lb && lb.fw) {
+      const li = M.pinChecks(app, ctxOf(app, true));
       h += '<h2 class="h2">Lab batch Rev ' + esc(lb.rev) + ' (Proto-B works-like)</h2><p class="muted">' + esc(lb.summary) +
         ' KiCad projects in <span class="mono">' + esc(lb.path) + '</span>; see its README for what to verify before ordering.</p>' +
         '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Board</th><th>Size</th><th>Build</th><th>Contents</th><th>Assembled envelope</th><th>Open links</th></tr></thead><tbody>' +
@@ -259,10 +286,12 @@
           '</td><td class="sm">' + esc(b.stack) + '</td><td class="sm">' + esc(b.content) + '</td><td class="sm">' + esc(b.fit) + '</td><td class="mono">' +
           (b.open ? b.open + ' to route' : U.pill('ok', 'Done')) + '</td></tr>').join('') + '</tbody></table></div>' +
         '<div class="split"><div><h3 class="h3">Deviations from the product design</h3><ul class="issues">' +
-        lb.deviations.map((d) => '<li>' + esc(d) + '</li>').join('') + '</ul></div><div><h3 class="h3">nRF52832 QFN48 pin map (lab batch)</h3>' +
-        '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Pin</th><th>Net</th></tr></thead><tbody>' +
-        lb.pins.map((p) => '<tr><td class="mono">' + esc(p[0]) + '</td><td class="mono"><b>' + esc(p[1]) + '</b></td></tr>').join('') +
-        '</tbody></table></div></div></div>';
+        lb.deviations.map((d) => '<li>' + esc(d) + '</li>').join('') + '</ul>' +
+        '<p class="hint">Firmware: Build → <span class="mono">lab-b</span> targets generate <span class="mono">include/' + esc(lb.fw.mcu.boardFile) + '</span> and the rest of the code pack for these boards.</p></div>' +
+        '<div><h3 class="h3">nRF52832 QFN48 pin map (lab batch)</h3>' +
+        '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Pin</th><th>Net</th><th>Function</th><th>Notes</th></tr></thead><tbody>' +
+        lb.fw.pins.map((p) => '<tr><td class="mono nowrap">' + esc(p.pin) + '</td><td class="mono nowrap"><b>' + esc(p.net) + '</b></td><td class="sm">' + esc(p.fn) + '</td><td class="sm">' + esc(p.note) + '</td></tr>').join('') +
+        '</tbody></table></div>' + pinCheckList(li) + '</div></div>';
     }
     return h;
   }
@@ -277,7 +306,7 @@
     h += '<h2 class="h2 h2-first">' + esc(vd.mcu.name) + ' pin map</h2><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Pin</th><th>Net</th><th>Function</th><th>Peripheral</th><th>Dir</th><th>Notes</th></tr></thead><tbody>' +
       pins.map((p) => '<tr' + (dup.has(p.pin) ? ' class="is-bad"' : '') + '><td class="mono nowrap">' + esc(p.pin) + '</td><td class="mono nowrap"><b>' + esc(p.net) + '</b></td><td class="sm">' + esc(p.fn) + '</td><td class="mono sm">' + esc(p.per) + '</td><td class="sm">' + esc(p.dir) + '</td><td class="sm">' + esc(p.note) + '</td></tr>').join('') +
       '</tbody></table></div></div><div>';
-    h += '<h2 class="h2 h2-first">Checks</h2>' + (issues.length ? '<ul class="issues">' + issues.map((i) => '<li>' + U.pill(i[0], i[0] === 'fail' ? 'Conflict' : 'Note') + ' ' + esc(i[1]) + '</li>').join('') + '</ul>' : '<p>' + U.pill('ok', 'No conflicts') + ' Pins unique, no shared-ID peripherals, no reserved priorities.</p>');
+    h += '<h2 class="h2 h2-first">Checks</h2>' + pinCheckList(issues);
     const per = {};
     pins.forEach((p) => { if (/SPIM|TWIM|SAADC|GPIOTE/.test(p.per)) (per[p.per] = per[p.per] || []).push(p.net); });
     h += '<h3 class="sub-h">Peripheral allocation</h3><table class="mini"><thead><tr><th>Instance</th><th>Used by</th></tr></thead><tbody>' +
@@ -288,6 +317,10 @@
       vd.ppi.map((q) => '<tr><td class="mono">' + q.ch + '</td><td class="sm">' + esc(q.eep) + ' → ' + esc(q.tep) + (q.fork !== '—' ? ' + ' + esc(q.fork) : '') + '<br><span class="muted">' + esc(q.why) + '</span></td></tr>').join('') + '</tbody></table>' +
       '<p class="hint">The SoftDevice reserves the upper PPI channels and groups; keep application channels low and check the SoftDevice Specification for your version.</p>';
     return h + '</div></div>';
+  }
+
+  function pinCheckList(issues) {
+    return issues.length ? '<ul class="issues">' + issues.map((i) => '<li>' + U.pill(i[0], i[0] === 'fail' ? 'Conflict' : 'Note') + ' ' + esc(i[1]) + '</li>').join('') + '</ul>' : '<p>' + U.pill('ok', 'No conflicts') + ' Pins unique, no shared-ID peripherals, no reserved priorities.</p>';
   }
 
   function netsView(app) {
@@ -382,14 +415,15 @@
     return s + '</span>';
   }
 
-  function memUse(app) {
-    const vd = vdef(app), mods = modules(app);
+  function memUse(app, c) {
+    c = c || ctxOf(app);
+    const vd = c.vd, mods = modules(app, c);
     const flash = mods.reduce((a, m) => a + m.flash, 0) + 6, ram = mods.reduce((a, m) => a + m.ram, 0) + (app.v === 'proto' ? 16 : 6); // + heap and stack
     const fApp = vd.memory.flash.find((r) => r[3] === 'app'), rApp = vd.memory.ram.find((r) => r[3] === 'app');
     const flashAvail = (fApp[2] - fApp[1]) / 1024, ramAvail = (rApp[2] - rApp[1]) / 1024;
     return { flash, ram, flashAvail, ramAvail, flashPct: (flash / flashAvail) * 100, ramPct: (ram / ramAvail) * 100 };
   }
-  function modules(app) { return D().fwModules.filter((m) => m.v.indexOf(app.v) >= 0 && inAfe(app, m)); }
+  function modules(app, c) { const kind = (c || ctxOf(app)).kind; return D().fwModules.filter((m) => m.v.indexOf(app.v) >= 0 && inAfe(app, m, kind)); }
 
   function firmware(app) {
     const vd = vdef(app), k = M.calc(app), e = st(app);
@@ -436,25 +470,27 @@
       D().fsm.states.map((s) => '<tr><td class="mono"><b>' + s.id + '</b></td><td class="sm">' + esc(s.desc) + '</td></tr>').join('') + '</tbody></table></div>';
     return h;
   }
-  function gattRows(app) {
-    const g = vdef(app).gatt;
+  function gattRows(app, c) {
+    const g = (c || ctxOf(app)).vd.gatt;
     return D().gatt.chars.filter((c) => c.when === 'all' || g[c.when]);
   }
 
   function build(app) {
-    const vd = vdef(app), e = st(app);
-    const cur = e.build[app.v] || vd.builds[0].id;
-    const t = vd.builds.find((x) => x.id === cur) || vd.builds[0];
-    const mem = memUse(app);
-    let h = '<div class="split"><div><h2 class="h2 h2-first">Targets</h2><div class="seg seg-s" role="group" aria-label="Build target">' +
-      vd.builds.map((x) => '<button data-buildt="' + x.id + '" aria-pressed="' + (x.id === t.id) + '">' + x.id + '</button>').join('') + '</div>' +
-      '<p class="hint">' + esc(t.what) + '</p><dl class="kv">' +
+    const c = fwCtx(app), vd = c.vd, t = target(app, c), L = labDef();
+    const mem = memUse(app, c);
+    const seg = (list, label) => '<div class="seg seg-s" role="group" aria-label="' + label + '">' +
+      list.map((x) => '<button data-buildt="' + x.id + '" aria-pressed="' + (x.id === t.id) + '">' + x.id + '</button>').join('') + '</div>';
+    let h = '<div class="split"><div><h2 class="h2 h2-first">Targets</h2>' + seg(vdef(app).builds, 'Build target');
+    if (L && app.v === 'product') h += '<p class="hint tgt-l">Lab batch Rev A boards (<span class="mono">' + esc(D().labBatch.path) + '</span>), board <span class="mono">' + esc(L.id) + '</span>:</p>' + seg(L.builds, 'Lab batch build target');
+    h += '<p class="hint">' + esc(t.what) + '</p><dl class="kv">' +
       '<div><dt>Chip / SoftDevice</dt><dd class="mono">' + vd.mcu.define + ' · ' + vd.mcu.sdDefine + '</dd></div>' +
-      '<div><dt>Board / AFE</dt><dd class="mono">' + vd.mcu.board + ' · AFE_' + afeKind(app).toUpperCase() + '</dd></div>' +
-      '<div><dt>Defines</dt><dd class="mono sm">' + esc(defines(app, t).join(' ')) + '</dd></div>' +
+      '<div><dt>Board / AFE</dt><dd class="mono">' + vd.mcu.board + ' · AFE_' + c.kind.toUpperCase() + '</dd></div>' +
+      (c.lab ? labKv(app, c) : '') +
+      '<div><dt>Defines</dt><dd class="mono sm">' + esc(defines(app, t, c).join(' ')) + '</dd></div>' +
       '<div><dt>Optimisation</dt><dd class="mono">' + esc(t.opt) + '</dd></div>' +
       '<div><dt>CPU flags</dt><dd class="mono sm">-mcpu=cortex-m4 -mthumb -mfloat-abi=hard -mfpu=fpv4-sp-d16</dd></div></dl>';
-    h += codeBlock('Configure, build, flash', commands(app, t));
+    if (c.lab) h += '<h3 class="sub-h">Pin map checks (lab-b)</h3>' + pinCheckList(M.pinChecks(app, c));
+    h += codeBlock('Configure, build, flash', commands(app, t, c));
     h += '</div><div><h2 class="h2 h2-first">Memory map</h2>' + memBar('Flash', vd.memory.flash, vd.mcu.flashKB * 1024, mem.flash) + memBar('RAM', vd.memory.ram, vd.mcu.ramKB * 1024, mem.ram, 0x20000000) +
       '<div class="tiles">' + EEG.ui.tile('App flash', num(mem.flash, 0) + ' KB', num(mem.flashPct, 0) + ' % of ' + num(mem.flashAvail, 0) + ' KB', mem.flashPct < 70 ? 'ok' : 'tight') +
       EEG.ui.tile('App RAM', num(mem.ram, 0) + ' KB', num(mem.ramPct, 0) + ' % of ' + num(mem.ramAvail, 0) + ' KB', mem.ramPct < 70 ? 'ok' : mem.ramPct < 90 ? 'tight' : 'fail') + '</div>' +
@@ -465,6 +501,21 @@
     h += '<h2 class="h2">Board bring-up</h2><div class="prog" role="progressbar" aria-valuenow="' + done + '" aria-valuemin="0" aria-valuemax="' + vd.bringup.length + '" aria-label="Bring-up progress"><i style="width:' + ((done / vd.bringup.length) * 100).toFixed(0) + '%"></i></div>' +
       '<ul class="check">' + vd.bringup.map((b) => '<li><label><input type="checkbox" data-gate="' + b.id + '"' + (gates[b.id] ? ' checked' : '') + (EEG.store.readOnly ? ' disabled' : '') + '><span><span class="mono muted">' + b.id + '</span> ' + esc(b.text) + '</span></label></li>').join('') + '</ul>';
     return h;
+  }
+  /* Lab-b PMIC settings: charge current from the product pack capacity, register tokens filled. */
+  function pmicVals(app, L) {
+    const P = L.pmic, pack = app.derived('product', null, true).packmAh;
+    const mA = Math.max(P.chargeMinmA, Math.min(P.chargeMaxmA, Math.floor((P.chargeC * pack) / 2) * 2)), idx = mA / 2;
+    const vterm = P.vtermMV <= 3650 ? Math.round((P.vtermMV - 3500) / 50) : 4 + Math.round((P.vtermMV - 4000) / 50);
+    const vbus = P.vbusLimitmA <= 100 ? 1 : Math.min(15, Math.round(P.vbusLimitmA / 100));
+    const tok = { iset_msb: idx >> 1, iset_lsb: idx & 1, vterm, vbus };
+    return { P, packmAh: pack, chargemA: mA, init: P.init.map((r) => ({ reg: r[0], val: typeof r[1] === 'string' ? tok[r[1]] : r[1], name: r[2], note: r[3] })) };
+  }
+  function labKv(app, c) {
+    const L = c.vd, hw = L.afeHw, pm = pmicVals(app, L);
+    return '<div><dt>Regulator</dt><dd>' + esc(L.mcu.regulatorNote) + '</dd></div>' +
+      '<div><dt>AFE</dt><dd>' + hw.count + ' × ' + esc(hw.part) + ', ID ' + hex(hw.id) + '; registers at ' + hw.regSclkMHz + ' MHz, data at ' + (c.cfg ? c.cfg.sclk : 4) + ' MHz. Register image from the product’s compact AFE configuration.</dd></div>' +
+      '<div><dt>PMIC</dt><dd>' + esc(pm.P.part) + ' at ' + hex(pm.P.addr) + ': charge ' + pm.chargemA + ' mA (' + pm.P.chargeC + ' C of ' + Math.round(pm.packmAh) + ' mAh, 2 mA steps), VBUS limit ' + pm.P.vbusLimitmA + ' mA, ' + num(pm.P.ntcOhm / 1000, 0) + ' kΩ NTC, LDSW1 as ' + num(pm.P.ldsw1mV / 1000, 1) + ' V LDO</dd></div>';
   }
   function memBar(label, regions, total, appUsedKB, base) {
     base = base || 0;
@@ -483,16 +534,18 @@
   function codeBlock(title, text) {
     return '<div class="code"><div class="code-h"><span>' + esc(title) + '</span><button class="btn btn-s" data-copy="1">Copy</button></div><pre>' + esc(text) + '</pre></div>';
   }
-  function defines(app, t) {
-    const vd = vdef(app);
-    return [vd.mcu.define, vd.mcu.sdDefine, 'SOFTDEVICE_PRESENT', 'NRF_SD_BLE_API_VERSION=7', 'FLOAT_ABI_HARD', 'CONFIG_GPIO_AS_PINRESET', vd.mcu.board, 'AFE_' + afeKind(app).toUpperCase()].concat(t.defs);
+  function defines(app, t, c) {
+    c = c || ctxOf(app);
+    const vd = c.vd;
+    return [vd.mcu.define, vd.mcu.sdDefine, 'SOFTDEVICE_PRESENT', 'NRF_SD_BLE_API_VERSION=7', 'FLOAT_ABI_HARD', 'CONFIG_GPIO_AS_PINRESET', vd.mcu.board, 'AFE_' + c.kind.toUpperCase()].concat(t.defs);
   }
-  function commands(app, t) {
-    const vd = vdef(app), board = app.v === 'proto' ? 'proto_a' : 'product', sd = vd.mcu.sdDefine.toLowerCase();
+  function commands(app, t, c) {
+    c = c || ctxOf(app);
+    const vd = c.vd, board = c.board, sd = vd.mcu.sdDefine.toLowerCase();
     const dir = 'build/' + t.id;
     let s = '# once per shell\nexport NRF5_SDK_ROOT=/path/to/nRF5_SDK_17.1.0\n\n' +
-      '# configure + build\ncmake -S . -B ' + dir + ' -G Ninja \\\n  -DCMAKE_TOOLCHAIN_FILE=cmake/arm-none-eabi.cmake \\\n  -DBOARD=' + board + ' -DAFE=' + afeKind(app) + ' -DCMAKE_BUILD_TYPE=' + t.type + '\ncmake --build ' + dir + '\n\n' +
-      '# first flash: erase + SoftDevice\nnrfjprog -f NRF52 --eraseall\nnrfjprog -f NRF52 --program $NRF5_SDK_ROOT/components/softdevice/' + sd + '/hex/' + sd + '_nrf52_7.2.0_softdevice.hex --verify\n\n' +
+      '# configure + build\ncmake -S . -B ' + dir + ' -G Ninja \\\n  -DCMAKE_TOOLCHAIN_FILE=cmake/arm-none-eabi.cmake \\\n  -DBOARD=' + board + ' -DAFE=' + c.kind + ' -DCMAKE_BUILD_TYPE=' + t.type + '\ncmake --build ' + dir + '\n\n' +
+      '# first flash' + (c.lab ? ' over the TC2030 SWD tab (bootloader too, before snapping the tab off)' : '') + ': erase + SoftDevice\nnrfjprog -f NRF52 --eraseall\nnrfjprog -f NRF52 --program $NRF5_SDK_ROOT/components/softdevice/' + sd + '/hex/' + sd + '_nrf52_7.2.0_softdevice.hex --verify\n\n' +
       '# application\nnrfjprog -f NRF52 --program ' + dir + '/eeg_fw.hex --sectorerase --verify --reset\n\n' +
       '# RTT log (debug builds)\nJLinkRTTViewer   # or: JLinkExe -device ' + (vd.mcu.chip === 'nrf52840' ? 'nRF52840_xxAA' : 'nRF52832_xxAA') + ' -if SWD -speed 4000 -autoconnect 1\n';
     if (app.v === 'product') s += '\n# signed DFU package (FWID of the SoftDevice from its release notes)\nnrfutil pkg generate --hw-version 52 --sd-req <SD_FWID> \\\n  --application ' + dir + '/eeg_fw.hex --application-version 1 \\\n  --key-file keys/private.pem ' + dir + '/eeg_fw_dfu.zip\n\n# production image: SoftDevice + bootloader + settings + app\nnrfutil settings generate --family NRF52 --application ' + dir + '/eeg_fw.hex \\\n  --application-version 1 --bootloader-version 1 --bl-settings-version 2 ' + dir + '/settings.hex\nmergehex -m sd.hex bootloader.hex ' + dir + '/settings.hex ' + dir + '/eeg_fw.hex -o ' + dir + '/production.hex\n';
@@ -544,31 +597,80 @@
   }
 
   /* ---------------- code pack ---------------- */
+  /* lab-b extras: board defines, nPM1300 start-up writes, README notes */
+  function labBoardDefs(L, pm) {
+    const P = pm.P, hw = L.afeHw;
+    return '#define AFE_SPI_FREQ_REG  NRF_SPIM_FREQ_' + hw.regSclkMHz + 'M   /* register access: SCLK <= 2 x fCLK (' + 2 * hw.fclkKHz + ' kHz); RDATAC reads use AFE_SPI_FREQ */\n' +
+      '\n/* Supply: ' + L.mcu.regulatorNote + '\n * main.c also calls sd_power_dcdc_mode_set(NRF_POWER_DCDC_DISABLE). Costs about +15 % MCU supply power against the product. */\n#define BOARD_REG1_LDO_MODE  1\n' +
+      '\n/* Charge interlock: Q601 holds the AFE LDO (TPS7A2030) enable low while CHG_DET is high, whatever AFE_PWR_EN does.\n * Raise PIN_AFE_PWR_EN only while PIN_CHG_DET reads low, and stop acquisition when it goes high. */\n#define CHG_DET_ACTIVE_HIGH  1\n' +
+      '\n/* I2C devices on TWIM0 (400 kHz) */\n' + L.i2c.map((d) => '#define ' + (d[0] + '_I2C_ADDR').padEnd(20) + ' ' + hex(d[1]) + '   /* ' + d[2] + ' */').join('\n') + '\n' +
+      '\n/* ' + P.part + ' settings applied by pmic_init() (src/pmic_init.c) */\n' +
+      '#define PMIC_BUCK1_MV        ' + P.buck1mV + '   /* VDD_1V8, set by VSET1 (47 kOhm) at power-up; BUCK2 off (VSET2 grounded) */\n' +
+      '#define PMIC_LDSW1_LDO_MV    ' + P.ldsw1mV + '   /* VDD_3V0B for the CH3 buffer U801 */\n' +
+      '#define PMIC_CHARGE_MA       ' + pm.chargemA + '   /* ' + P.chargeC + ' C of the ' + Math.round(pm.packmAh) + ' mAh pack (two cells in parallel), rounded down to 2 mA steps */\n' +
+      '#define PMIC_VTERM_MV        ' + P.vtermMV + '   /* match the cell datasheet */\n' +
+      '#define PMIC_VBUS_LIMIT_MA   ' + P.vbusLimitmA + '\n#define PMIC_NTC_OHMS        ' + P.ntcOhm + '\n' +
+      '\n/* Flex jumper: fitted the other way round, SCL/SDA, PMIC_INT/CHG_DET and CH3/BIAS swap. No ACK from PMIC_I2C_ADDR at boot\n * means the jumper is missing or mirrored. Mirrored, CHG_DET and the Q601 interlock see the PMIC interrupt line instead\n * of the charger divider, so keep the AFE off and report the fault. */\n#define BOARD_JUMPER_CHECK   1\n';
+  }
+  function pmicSource(head, L, pm) {
+    const P = pm.P, vb = pm.init.filter((r) => r.name === 'VBUSINILIM0' || r.name === 'TASKUPDATEILIMSW');
+    return head(P.part + ' start-up configuration (lab batch power board, I2C ' + hex(P.addr) + ')') +
+      '#include <stdint.h>\n#include <stdbool.h>\n#include "app_error.h"\n#include "board.h"\n\n' +
+      '/* Register addresses are 16-bit (base << 8 | offset), sent MSB first after the device address, then the value.\n * From the ' + P.part + ' Product Specification register map: verify each one against the PS revision you build with. */\n' +
+      'typedef struct { uint16_t reg; uint8_t value; } pmic_reg_t;\n\n' +
+      '/* Implement in drv/npm1300.c: TWIM0 write of { reg >> 8, reg & 0xFF, value } to PMIC_I2C_ADDR; false on NACK. */\nbool pmic_write(uint16_t reg, uint8_t value);\n\n' +
+      'static const pmic_reg_t pmic_init_seq[] = {\n' + pm.init.map((r) => '    { ' + hex(r.reg, 4) + ', ' + hex(r.val) + ' },   /* ' + r.name.padEnd(22) + ' ' + r.note + ' */').join('\n') + '\n};\n\n' +
+      'void pmic_init(void)\n{\n    for (uint32_t i = 0; i < sizeof(pmic_init_seq) / sizeof(pmic_init_seq[0]); i++)\n    {\n        /* No ACK: flex jumper missing or mirrored (see ' + L.mcu.boardFile + '). */\n        if (!pmic_write(pmic_init_seq[i].reg, pmic_init_seq[i].value)) APP_ERROR_CHECK(NRF_ERROR_INTERNAL);\n    }\n}\n\n' +
+      '/* If the input limit falls back to its start-up value when a charger is reconnected (check the PS),\n * call this on every VBUS-detected event. */\nvoid pmic_apply_vbus_limit(void)\n{\n' +
+      vb.map((r) => '    (void)pmic_write(' + hex(r.reg, 4) + ', ' + hex(r.val) + ');   /* ' + r.name + ' */\n').join('') + '}\n';
+  }
+  function labReadme(L, pm, cfg) {
+    const hw = L.afeHw, P = pm.P, lb = D().labBatch;
+    return '## Lab batch board notes (' + L.id + ')\n\n' +
+      '- Hardware: `' + lb.path + '` Rev ' + lb.rev + '. ' + lb.boards.map((b) => b.name + ': ' + b.content).join('. ') + '.\n' +
+      '- Supply: ' + L.mcu.regulatorNote + '\n' +
+      '- AFE: ' + hw.count + ' × ' + hw.part + ', ID ' + hex(hw.id) + '. ' + hw.devs.join('. ') + '. RLDREF_INT = 1 on both. Register access at ' + hw.regSclkMHz + ' MHz (≤ 2 × fCLK on the ' + hw.fclkKHz + ' kHz clock); RDATAC reads at ' + (cfg ? cfg.sclk : 4) + ' MHz.\n' +
+      '- Charge interlock: Q601 forces the AFE LDO off while CHG_DET is high; firmware raises AFE_PWR_EN only when CHG_DET is low.\n' +
+      '- PMIC: ' + P.part + ' at ' + hex(P.addr) + '. BUCK1 ' + num(P.buck1mV / 1000, 1) + ' V and BUCK2 off come from the VSET resistors; `pmic_init()` sets the ' + num(P.ntcOhm / 1000, 0) + ' kΩ NTC, charge current ' + pm.chargemA + ' mA (' + P.chargeC + ' C of ' + Math.round(pm.packmAh) + ' mAh, rounded down to 2 mA steps), VTERM ' + num(P.vtermMV / 1000, 2) + ' V, VBUS limit ' + P.vbusLimitmA + ' mA and LDSW1 as a ' + num(P.ldsw1mV / 1000, 1) + ' V LDO for the CH3 buffer. ' + L.i2c.filter((d) => d[0] !== 'PMIC').map((d) => d[2].split(',')[0] + ' at ' + hex(d[1])).join(', ') + '.\n' +
+      '- Flash the SoftDevice, bootloader and app over the TC2030 tab before snapping it off; afterwards update over BLE DFU.\n' +
+      '- P0.18 (SWO) carries AFE_DRDY2: log over RTT, not SWO trace.\n\n';
+  }
+
   M.codePack = function (app) {
-    const vd = vdef(app), k = M.calc(app), cfg = afeCfg(app), kind = afeKind(app);
-    const e = st(app), t = vd.builds.find((x) => x.id === (e.build[app.v] || vd.builds[0].id)) || vd.builds[0];
+    const cx = fwCtx(app), vd = cx.vd, k = M.calc(app, cx), cfg = cx.cfg, kind = cx.kind;
+    const e = st(app), t = target(app, cx), lab = cx.lab ? vd : null, pm = lab ? pmicVals(app, lab) : null;
     const stamp = new Date().toISOString().slice(0, 10);
-    const head = (what) => '/* ' + what + '\n * Generated by EEG Glasses Workbench on ' + stamp + ' for ' + app.vs.name + ' (' + vd.mcu.board + ', AFE_' + kind.toUpperCase() + ').\n * Regenerate from the workbench instead of editing by hand. Verify against current datasheets. */\n';
+    const head = (what) => '/* ' + what + '\n * Generated by EEG Glasses Workbench on ' + stamp + ' for ' + cx.name + ' (' + vd.mcu.board + ', AFE_' + kind.toUpperCase() + ').\n * Regenerate from the workbench instead of editing by hand. Verify against current datasheets. */\n';
     const files = {};
     const enc = (s) => new TextEncoder().encode(s);
     const guard = (n) => n.toUpperCase().replace(/[^A-Z0-9]/g, '_');
     // board header
-    const pins = vd.pins.filter((p) => inAfe(app, p) && /^P\d\.\d\d$/.test(p.pin));
-    let bh = head('Board pin map') + '#ifndef ' + guard(vd.mcu.boardFile) + '\n#define ' + guard(vd.mcu.boardFile) + '\n\n#include "nrf_gpio.h"\n\n#define BOARD_NAME "' + app.vs.name + '"\n\n';
+    const pins = vd.pins.filter((p) => inAfe(app, p, kind) && /^P\d\.\d\d$/.test(p.pin));
+    let bh = head('Board pin map') + '#ifndef ' + guard(vd.mcu.boardFile) + '\n#define ' + guard(vd.mcu.boardFile) + '\n\n#include "nrf_gpio.h"\n\n#define BOARD_NAME "' + cx.name + '"\n\n';
     pins.forEach((p) => { const m = p.pin.match(/^P(\d)\.(\d\d)$/); bh += '#define PIN_' + guard(p.net).padEnd(14) + ' NRF_GPIO_PIN_MAP(' + m[1] + ', ' + parseInt(m[2], 10) + ')   /* ' + p.fn + (p.note ? ' — ' + p.note : '') + ' */\n'; });
     const inst = {};
     pins.forEach((p) => { const mm = p.per.match(/^(SPIM|TWIM)(\d)$/); if (mm) inst[p.net.split('_')[0] + '_' + mm[1]] = mm[2]; });
     bh += '\n/* peripheral instances */\n' + Object.keys(inst).map((n) => '#define ' + n + '_INSTANCE ' + inst[n]).join('\n') + '\n';
     if (cfg) { const fq = { 1: '1M', 2: '2M', 4: '4M', 8: '8M', 16: '16M' }[cfg.sclk]; bh += '#define AFE_SPI_FREQ  NRF_SPIM_FREQ_' + fq + '\n#define AFE_SPI_MODE  NRF_SPIM_MODE_1\n'; }
+    if (lab) bh += labBoardDefs(lab, pm);
     bh += '\n/* interrupt priorities (SoftDevice reserves 0, 1, 4) */\n' + vd.irqs.filter((q) => !/SoftDevice/.test(q.src)).map((q) => '/* ' + q.src + ' → ' + q.prio + ' */').join('\n') + '\n';
     bh += '#define IRQ_PRIO_AFE_FRAME 2\n#define IRQ_PRIO_GPIOTE     3\n#define IRQ_PRIO_BUS        6\n#define IRQ_PRIO_HOUSEKEEP  6\n#define IRQ_PRIO_WORKER     7\n\n/* PPI channel map */\n' +
       vd.ppi.map((q) => '#define PPI_CH_' + guard(q.why.split(' ')[0] + '_' + q.ch) + ' ' + q.ch + '   /* ' + q.eep + ' -> ' + q.tep + (q.fork !== '—' ? ' + ' + q.fork : '') + ' */').join('\n') + '\n\n#endif\n';
     files['include/' + vd.mcu.boardFile] = enc(bh);
-    files['include/board.h'] = enc(head('Board selector') + '#ifndef BOARD_H\n#define BOARD_H\n#if defined(BOARD_PROTO_A)\n#include "board_proto_a.h"\n#elif defined(BOARD_PRODUCT)\n#include "board_product.h"\n#else\n#error "Define BOARD_PROTO_A or BOARD_PRODUCT"\n#endif\n#endif\n');
+    const allBoards = [D().variants.proto.mcu, D().variants.product.mcu].concat(labDef() ? [labDef().mcu] : []);
+    files['include/board.h'] = enc(head('Board selector') + '#ifndef BOARD_H\n#define BOARD_H\n' +
+      allBoards.map((b, i) => (i ? '#elif' : '#if') + ' defined(' + b.board + ')\n#include "' + b.boardFile + '"\n').join('') +
+      '#else\n#error "Define ' + allBoards.slice(0, -1).map((b) => b.board).join(', ') + ' or ' + allBoards[allBoards.length - 1].board + '"\n#endif\n#endif\n');
     // AFE config
-    const img = regImage(app);
+    const img = regImage(app, cx);
     let ah = head('AFE register image and constants') + '#ifndef AFE_CONFIG_H\n#define AFE_CONFIG_H\n\n#include <stdint.h>\n\ntypedef struct { uint8_t addr; uint8_t value; } afe_reg_t;\n\n';
     ah += '#define AFE_NUM_CHANNELS   ' + k.nch + '\n#define AFE_DATA_RATE_SPS  ' + k.fs + '\n#define AFE_FRAME_BYTES    ' + k.frameBytes + '\n#define AFE_VREF_MV        ' + Math.round(k.vref * 1000) + '\n';
+    if (lab) {
+      const hw = lab.afeHw;
+      ah += '#define AFE_NUM_DEVICES    ' + hw.count + '   /* ' + hw.part + ': afe_init_dev0 = U2, afe_init_dev1 = U3 */\n#define AFE_ID_EXPECT      ' + hex(hw.id) + '   /* ID register (0x00) on an ' + hw.part + ' */\n' +
+        '#define AFE_FCLK_HZ        ' + hw.fclkKHz * 1000 + '\n#define AFE_REG_SCLK_HZ    ' + hw.regSclkMHz * 1000000 + '   /* register access: SCLK <= 2 x fCLK; stream RDATAC at AFE_SPI_FREQ */\n' +
+        hw.devs.map((d) => '/* ' + d + ' */').join('\n') + '\n';
+    }
     if (cfg) cfg.ch.forEach((c, i) => { ah += '#define AFE_CH' + (i + 1) + '_GAIN       ' + c.gain + '   /* LSB ' + num(k.lsb[i], 5) + ' uV, FS ±' + num(k.fsr[i], 1) + ' mV */\n'; });
     if (kind !== 'asic') ah += '\n/* SPI commands */\n' + D().afeRegs[kind].commands.filter((c) => /^0x[0-9A-F]{2}$/.test(c[1])).map((c) => '#define AFE_CMD_' + c[0].padEnd(10) + ' ' + c[1]).join('\n') + '\n#define AFE_CMD_RREG(a)    (0x20u | (a))\n#define AFE_CMD_WREG(a)    (0x40u | (a))\n';
     if (img) img.forEach((dv, i) => { ah += '\nextern const afe_reg_t afe_init_' + (img.length > 1 ? 'dev' + i : 'regs') + '[];\nextern const uint32_t afe_init_' + (img.length > 1 ? 'dev' + i : 'regs') + '_count;\n'; });
@@ -588,42 +690,51 @@
       'typedef struct __attribute__((packed)) {\n  uint8_t  type;\n  uint8_t  flags;\n  uint16_t seq;\n  uint32_t t_s;\n  uint16_t band_log100[AFE_NUM_CHANNELS][5];\n  int16_t  faa_x1000;\n  uint8_t  artefact_mask;\n  uint8_t  quality[AFE_NUM_CHANNELS];\n  uint8_t  battery_pct;\n} eeg_features_t;\n\n#endif\n');
     const base = D().gatt.base.replace(/-/g, '').match(/../g).map((b) => '0x' + b).reverse();
     files['include/ble_uuids.h'] = enc(head('Custom GATT UUIDs (little-endian base for sd_ble_uuid_vs_add)') + '#ifndef BLE_UUIDS_H\n#define BLE_UUIDS_H\n\n/* ' + D().gatt.base + ' */\n#define EEG_UUID_BASE { ' + base.join(', ') + ' }\n\n' +
-      gattRows(app).filter((c) => /^0x000/.test(c.uuid)).map((c) => '#define EEG_UUID_' + guard(c.name).padEnd(14) + ' ' + c.uuid + '   /* ' + c.props + ' */').join('\n') + '\n\n#endif\n');
+      gattRows(app, cx).filter((c) => /^0x000/.test(c.uuid)).map((c) => '#define EEG_UUID_' + guard(c.name).padEnd(14) + ' ' + c.uuid + '   /* ' + c.props + ' */').join('\n') + '\n\n#endif\n');
     // main skeleton
     files['src/main.c'] = enc(head('Bare-metal super-loop skeleton (nRF5 SDK 17.1, SoftDevice)') +
-      '#include <stdint.h>\n#include <stdbool.h>\n#include "nrf.h"\n#include "app_error.h"\n#include "app_util_platform.h"\n#include "nrf_sdh.h"\n#include "nrf_pwr_mgmt.h"\n#include "board.h"\n#include "afe_config.h"\n#include "eeg_packet.h"\n\n' +
+      '#include <stdint.h>\n#include <stdbool.h>\n#include "nrf.h"\n#include "app_error.h"\n#include "app_util_platform.h"\n#include "nrf_sdh.h"\n#include "nrf_pwr_mgmt.h"\n' + (lab ? '#include "nrf_soc.h"\n' : '') + '#include "board.h"\n#include "afe_config.h"\n#include "eeg_packet.h"\n\n' +
       '/* Event flags set from interrupt context, consumed by the loop. */\n#define EVT_AFE_FRAME   (1u << 0)\n#define EVT_TRIGGER     (1u << 1)\n#define EVT_AUX_READY   (1u << 2)\n#define EVT_BLE_TX_DONE (1u << 3)\n#define EVT_HOUSEKEEP   (1u << 4)\n#define EVT_VBUS        (1u << 5)\n\nvolatile uint32_t g_events;\n\nstatic inline void evt_set(uint32_t e) { CRITICAL_REGION_ENTER(); g_events |= e; CRITICAL_REGION_EXIT(); }\n\n' +
-      '/* Implemented in svc/ and drv/ (see the Firmware section of the workbench). */\nvoid ble_stack_init(void);\nvoid acq_init(void);          /* SPIM + GPIOTE + PPI + TIMER1 chain */\nvoid acq_process(void);       /* drain ring buffer, pack notifications */\nvoid power_init(void);\nvoid power_housekeeping(void);\nvoid app_state_on_vbus(bool present);\n\n' +
-      'int main(void)\n{\n    APP_ERROR_CHECK(nrf_pwr_mgmt_init());\n    ble_stack_init();   /* nrf_sdh_enable_request + nrf_sdh_ble_enable */\n    power_init();\n    acq_init();\n\n    for (;;)\n    {\n        uint32_t ev;\n        CRITICAL_REGION_ENTER();\n        ev = g_events;\n        g_events = 0;\n        CRITICAL_REGION_EXIT();\n\n        if (ev & EVT_AFE_FRAME) acq_process();\n        if (ev & EVT_HOUSEKEEP) power_housekeeping();\n        if (ev & EVT_VBUS)      app_state_on_vbus(true);\n\n        if (ev == 0) nrf_pwr_mgmt_run();   /* sd_app_evt_wait() under the SoftDevice */\n    }\n}\n');
+      '/* Implemented in svc/ and drv/ (see the Firmware section of the workbench). */\nvoid ble_stack_init(void);\nvoid acq_init(void);          /* SPIM + GPIOTE + PPI + TIMER1 chain */\nvoid acq_process(void);       /* drain ring buffer, pack notifications */\nvoid power_init(void);\nvoid power_housekeeping(void);\nvoid app_state_on_vbus(bool present);\n' +
+      (lab ? 'void pmic_init(void);              /* src/pmic_init.c: NTC, charger, VBUS limit, LDSW1 3.0 V LDO */\nvoid pmic_apply_vbus_limit(void);  /* call on every VBUS-detected PMIC event */\n' : '') + '\n' +
+      'int main(void)\n{\n    APP_ERROR_CHECK(nrf_pwr_mgmt_init());\n    ble_stack_init();   /* nrf_sdh_enable_request + nrf_sdh_ble_enable */\n' +
+      (lab ? '    APP_ERROR_CHECK(sd_power_dcdc_mode_set(NRF_POWER_DCDC_DISABLE));   /* REG1 stays in LDO mode: DCC is not connected */\n    pmic_init();        /* nPM1300 over TWIM0; VDD_3V0B (CH3 buffer) comes up here */\n    power_init();       /* raise AFE_PWR_EN only while CHG_DET is low (Q601 also forces it in hardware) */\n' : '    power_init();\n') +
+      '    acq_init();\n\n    for (;;)\n    {\n        uint32_t ev;\n        CRITICAL_REGION_ENTER();\n        ev = g_events;\n        g_events = 0;\n        CRITICAL_REGION_EXIT();\n\n        if (ev & EVT_AFE_FRAME) acq_process();\n        if (ev & EVT_HOUSEKEEP) power_housekeeping();\n        if (ev & EVT_VBUS)      app_state_on_vbus(true);\n\n        if (ev == 0) nrf_pwr_mgmt_run();   /* sd_app_evt_wait() under the SoftDevice */\n    }\n}\n');
     // CMake
     const sd = vd.mcu.sdDefine.toLowerCase(), chipN = vd.mcu.chip === 'nrf52840' ? 'nrf52840' : 'nrf52';
     const startup = vd.mcu.chip === 'nrf52840' ? 'gcc_startup_nrf52840.S' : 'gcc_startup_nrf52.S', system = vd.mcu.chip === 'nrf52840' ? 'system_nrf52840.c' : 'system_nrf52.c';
     const ld = 'eeg_' + vd.mcu.chip + '_' + sd + '.ld';
-    files['CMakeLists.txt'] = enc('# Generated by EEG Glasses Workbench on ' + stamp + '. Skeleton — add your svc/ and drv/ sources.\ncmake_minimum_required(VERSION 3.20)\nproject(eeg_fw C ASM)\n\nset(NRF5_SDK_ROOT "$ENV{NRF5_SDK_ROOT}" CACHE PATH "nRF5 SDK 17.1.0 root")\nset(BOARD "' + (app.v === 'proto' ? 'proto_a' : 'product') + '" CACHE STRING "proto_a | product")\nset(AFE "' + kind + '" CACHE STRING "ads1299 | compact | asic")\nset(SDK ${NRF5_SDK_ROOT})\n\n' +
+    files['CMakeLists.txt'] = enc('# Generated by EEG Glasses Workbench on ' + stamp + '. Skeleton — add your svc/ and drv/ sources.\ncmake_minimum_required(VERSION 3.20)\nproject(eeg_fw C ASM)\n\nset(NRF5_SDK_ROOT "$ENV{NRF5_SDK_ROOT}" CACHE PATH "nRF5 SDK 17.1.0 root")\nset(BOARD "' + cx.board + '" CACHE STRING "proto_a | product' + (labDef() ? ' | ' + labDef().board : '') + '")\nset(AFE "' + kind + '" CACHE STRING "ads1299 | compact | asic")\nset(SDK ${NRF5_SDK_ROOT})\n\n' +
       'set(MDK_STARTUP ${SDK}/modules/nrfx/mdk/' + startup + ')\nset(MDK_SYSTEM  ${SDK}/modules/nrfx/mdk/' + system + ')\nset(LINKER_SCRIPT ${CMAKE_SOURCE_DIR}/linker/' + ld + ')\n\n' +
       'file(GLOB APP_SRC ${CMAKE_SOURCE_DIR}/src/*.c ${CMAKE_SOURCE_DIR}/src/*/*.c)\n\nset(SDK_SRC\n  ${MDK_STARTUP} ${MDK_SYSTEM}\n  ${SDK}/components/softdevice/common/nrf_sdh.c\n  ${SDK}/components/softdevice/common/nrf_sdh_ble.c\n  ${SDK}/components/softdevice/common/nrf_sdh_soc.c\n  ${SDK}/components/libraries/util/app_error.c\n  ${SDK}/components/libraries/util/app_error_handler_gcc.c\n  ${SDK}/components/libraries/util/app_error_weak.c\n  ${SDK}/components/libraries/util/app_util_platform.c\n  ${SDK}/components/libraries/pwr_mgmt/nrf_pwr_mgmt.c\n  ${SDK}/components/libraries/experimental_section_vars/nrf_section_iter.c\n  ${SDK}/components/libraries/atomic/nrf_atomic.c\n  ${SDK}/components/libraries/strerror/nrf_strerror.c\n  ${SDK}/components/libraries/log/src/nrf_log_frontend.c\n  ${SDK}/components/libraries/log/src/nrf_log_default_backends.c\n  ${SDK}/components/libraries/log/src/nrf_log_backend_rtt.c\n  ${SDK}/components/libraries/log/src/nrf_log_backend_serial.c\n  ${SDK}/components/libraries/log/src/nrf_log_str_formatter.c\n  ${SDK}/components/libraries/memobj/nrf_memobj.c\n  ${SDK}/components/libraries/balloc/nrf_balloc.c\n  ${SDK}/components/libraries/ringbuf/nrf_ringbuf.c\n  ${SDK}/external/fprintf/nrf_fprintf.c\n  ${SDK}/external/fprintf/nrf_fprintf_format.c\n  ${SDK}/external/segger_rtt/SEGGER_RTT.c\n  ${SDK}/external/segger_rtt/SEGGER_RTT_Syscalls_GCC.c\n  ${SDK}/external/segger_rtt/SEGGER_RTT_printf.c\n  ${SDK}/components/ble/common/ble_advdata.c\n  ${SDK}/components/ble/common/ble_conn_params.c\n  ${SDK}/components/ble/common/ble_srv_common.c\n  ${SDK}/components/ble/ble_advertising/ble_advertising.c\n  ${SDK}/components/ble/nrf_ble_gatt/nrf_ble_gatt.c\n  ${SDK}/components/ble/nrf_ble_qwr/nrf_ble_qwr.c\n  ${SDK}/modules/nrfx/drivers/src/nrfx_spim.c\n  ${SDK}/modules/nrfx/drivers/src/nrfx_twim.c\n  ${SDK}/modules/nrfx/drivers/src/nrfx_gpiote.c\n  ${SDK}/modules/nrfx/drivers/src/nrfx_ppi.c\n  ${SDK}/modules/nrfx/drivers/src/nrfx_timer.c\n  ${SDK}/modules/nrfx/drivers/src/nrfx_rtc.c\n  ${SDK}/modules/nrfx/drivers/src/nrfx_saadc.c\n' +
       (app.v === 'proto' ? '  ${SDK}/external/fatfs/src/ff.c\n  ${SDK}/components/libraries/block_dev/sdc/nrf_block_dev_sdc.c\n  ${SDK}/components/drivers_nrf/sdcard/app_sdcard.c\n' : '') +
       ')\n\nset(SDK_INC\n  ${CMAKE_SOURCE_DIR}/include ${CMAKE_SOURCE_DIR}/config\n  ${SDK}/components ${SDK}/components/softdevice/common\n  ${SDK}/components/softdevice/' + sd + '/headers ${SDK}/components/softdevice/' + sd + '/headers/nrf52\n  ${SDK}/components/libraries/util ${SDK}/components/libraries/log ${SDK}/components/libraries/log/src\n  ${SDK}/components/libraries/pwr_mgmt ${SDK}/components/libraries/experimental_section_vars\n  ${SDK}/components/libraries/atomic ${SDK}/components/libraries/strerror ${SDK}/components/libraries/delay\n  ${SDK}/components/libraries/memobj ${SDK}/components/libraries/balloc ${SDK}/components/libraries/ringbuf\n  ${SDK}/external/fprintf ${SDK}/external/segger_rtt\n  ${SDK}/components/ble/common ${SDK}/components/ble/ble_advertising ${SDK}/components/ble/nrf_ble_gatt ${SDK}/components/ble/nrf_ble_qwr\n  ${SDK}/modules/nrfx ${SDK}/modules/nrfx/hal ${SDK}/modules/nrfx/mdk ${SDK}/modules/nrfx/drivers/include\n  ${SDK}/integration/nrfx ${SDK}/components/toolchain/cmsis/include\n)\n\n' +
-      'add_executable(eeg_fw.elf ${APP_SRC} ${SDK_SRC})\ntarget_include_directories(eeg_fw.elf PRIVATE ${SDK_INC})\ntarget_compile_definitions(eeg_fw.elf PRIVATE\n  ' + defines(app, { defs: [] }).filter((d) => d !== vd.mcu.board && !/^AFE_/.test(d)).join('\n  ') + '\n  $<IF:$<STREQUAL:${BOARD},proto_a>,BOARD_PROTO_A,BOARD_PRODUCT>\n  AFE_$<UPPER_CASE:${AFE}>\n  "$<$<CONFIG:Debug>:DEBUG;NRF_LOG_ENABLED=1;NRF_LOG_BACKEND_RTT_ENABLED=1>"\n  "$<$<CONFIG:Release>:NDEBUG;NRF_LOG_ENABLED=0>"\n  __HEAP_SIZE=' + (app.v === 'proto' ? 8192 : 2048) + ' __STACK_SIZE=' + (app.v === 'proto' ? 8192 : 4096) + ')\n\n' +
+      'add_executable(eeg_fw.elf ${APP_SRC} ${SDK_SRC})\ntarget_include_directories(eeg_fw.elf PRIVATE ${SDK_INC})\ntarget_compile_definitions(eeg_fw.elf PRIVATE\n  ' + defines(app, { defs: [] }, cx).filter((d) => d !== vd.mcu.board && !/^AFE_/.test(d)).join('\n  ') + '\n  BOARD_$<UPPER_CASE:${BOARD}>\n  AFE_$<UPPER_CASE:${AFE}>\n  "$<$<CONFIG:Debug>:DEBUG;NRF_LOG_ENABLED=1;NRF_LOG_BACKEND_RTT_ENABLED=1>"\n  "$<$<CONFIG:Release>:NDEBUG;NRF_LOG_ENABLED=0>"\n  __HEAP_SIZE=' + (app.v === 'proto' ? 8192 : 2048) + ' __STACK_SIZE=' + (app.v === 'proto' ? 8192 : 4096) + ')\n\n' +
       'set(CPU -mcpu=cortex-m4 -mthumb -mabi=aapcs -mfloat-abi=hard -mfpu=fpv4-sp-d16)\ntarget_compile_options(eeg_fw.elf PRIVATE ${CPU} -Wall -Werror=implicit-function-declaration\n  -ffunction-sections -fdata-sections -fno-strict-aliasing -fno-builtin -fshort-enums\n  "$<$<CONFIG:Debug>:-Og;-g3>" "$<$<CONFIG:Release>:-Os;-g>")\ntarget_link_options(eeg_fw.elf PRIVATE ${CPU} -Wl,--gc-sections --specs=nano.specs\n  -L${SDK}/modules/nrfx/mdk -T${LINKER_SCRIPT} -Wl,-Map=eeg_fw.map)\ntarget_link_libraries(eeg_fw.elf PRIVATE c nosys m)\n\n' +
       'add_custom_command(TARGET eeg_fw.elf POST_BUILD\n  COMMAND ${CMAKE_OBJCOPY} -O ihex eeg_fw.elf eeg_fw.hex\n  COMMAND ${CMAKE_OBJCOPY} -O binary eeg_fw.elf eeg_fw.bin\n  COMMAND ${CMAKE_SIZE} eeg_fw.elf)\n');
     files['cmake/arm-none-eabi.cmake'] = enc('# Arm GNU toolchain file\nset(CMAKE_SYSTEM_NAME Generic)\nset(CMAKE_SYSTEM_PROCESSOR arm)\nset(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)\nset(TOOLCHAIN_PREFIX arm-none-eabi-)\nset(CMAKE_C_COMPILER   ${TOOLCHAIN_PREFIX}gcc)\nset(CMAKE_ASM_COMPILER ${TOOLCHAIN_PREFIX}gcc)\nset(CMAKE_OBJCOPY      ${TOOLCHAIN_PREFIX}objcopy)\nset(CMAKE_SIZE         ${TOOLCHAIN_PREFIX}size)\nset(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)\nset(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)\nset(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)\n');
     const fA = vd.memory.flash.find((r) => r[3] === 'app'), rA = vd.memory.ram.find((r) => r[3] === 'app');
     files['linker/' + ld] = enc('/* Memory regions for ' + vd.mcu.name + ' + ' + vd.mcu.sd + ' (generated ' + stamp + ').\n * Copy the SECTIONS block from the SDK example linker script\n * (examples/ble_peripheral/ble_app_uart/' + (vd.mcu.chip === 'nrf52840' ? 'pca10056/s140' : 'pca10040/s132') + '/armgcc/*.ld) below the MEMORY block,\n * and set RAM ORIGIN to the value nrf_sdh_ble_enable() reports in a debug build. */\nSEARCH_DIR(.)\nGROUP(-lgcc -lc -lnosys)\n\nMEMORY\n{\n  FLASH (rx) : ORIGIN = ' + hex(fA[1], 5) + ', LENGTH = ' + hex(fA[2] - fA[1], 5) + '\n  RAM (rwx) :  ORIGIN = ' + hex(rA[1], 8) + ', LENGTH = ' + hex(rA[2] - rA[1], 5) + '\n}\n\n/* SECTIONS { ... }  ← paste from the SDK example */\n\nINCLUDE "nrf_common.ld"\n');
     files['config/README.md'] = enc('# sdk_config.h\n\nCopy `sdk_config.h` from `examples/ble_peripheral/ble_app_uart/' + (vd.mcu.chip === 'nrf52840' ? 'pca10056/s140' : 'pca10040/s132') + '/config/` and enable:\n\n' +
-      '- NRFX_SPIM_ENABLED with the instance(s) from `board.h` (' + Object.keys(inst).filter((x) => /SPIM/.test(x)).map((x) => 'SPIM' + inst[x]).join(', ') + ')\n- NRFX_TWIM_ENABLED (TWIM' + (inst.I2C_TWIM || '0') + ')\n- NRFX_GPIOTE_ENABLED, NRFX_PPI_ENABLED\n- NRFX_TIMER_ENABLED (TIMER1), NRFX_RTC_ENABLED (RTC2), NRFX_SAADC_ENABLED\n- NRF_SDH_BLE_GAP_DATA_LENGTH 251, NRF_SDH_BLE_GATT_MAX_MTU_SIZE ' + e.ble.mtu + ', NRF_SDH_BLE_GAP_EVENT_LENGTH ' + Math.round(e.ble.evt / 1.25) + '\n- NRF_SDH_BLE_VS_UUID_COUNT 1\n' + (app.v === 'proto' ? '- APP_SDCARD_ENABLED, FatFs (ff.c)\n' : '- CMSIS-DSP for the feature module\n'));
+      '- NRFX_SPIM_ENABLED with the instance(s) from `board.h` (' + Object.keys(inst).filter((x) => /SPIM/.test(x)).map((x) => 'SPIM' + inst[x]).join(', ') + ')\n- NRFX_TWIM_ENABLED (TWIM' + (inst.I2C_TWIM || '0') + ')\n- NRFX_GPIOTE_ENABLED, NRFX_PPI_ENABLED\n- NRFX_TIMER_ENABLED (TIMER1), NRFX_RTC_ENABLED (RTC2), NRFX_SAADC_ENABLED\n- NRF_SDH_BLE_GAP_DATA_LENGTH 251, NRF_SDH_BLE_GATT_MAX_MTU_SIZE ' + e.ble.mtu + ', NRF_SDH_BLE_GAP_EVENT_LENGTH ' + Math.round(e.ble.evt / 1.25) + '\n- NRF_SDH_BLE_VS_UUID_COUNT 1\n' + (app.v === 'proto' ? '- APP_SDCARD_ENABLED, FatFs (ff.c)\n' : '- CMSIS-DSP for the feature module\n') +
+      (lab ? '- Keep POWER_CONFIG_DEFAULT_DCDCEN and NRFX_POWER_CONFIG_DEFAULT_DCDCEN at 0: this board runs REG1 in LDO mode (no DC/DC inductors)\n- TWIM0 at 400 kHz for the nPM1300 (0x6B) and BMI270 (0x68)\n' : ''));
+    if (lab) files['src/pmic_init.c'] = enc(pmicSource(head, lab, pm));
     // docs
     const csv = (rows) => rows.map((r) => r.map((c) => { const s = String(c == null ? '' : c); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\r\n');
-    files['docs/pinout.csv'] = enc(csv([['Pin', 'Net', 'Function', 'Peripheral', 'Direction', 'Notes']].concat(vd.pins.filter((p) => inAfe(app, p)).map((p) => [p.pin, p.net, p.fn, p.per, p.dir, p.note]))));
-    files['docs/netlist.csv'] = enc(csv([['Net', 'Class', 'From', 'To', 'Route']].concat(nets(app).map((n) => [n.net, n.cls, n.from, n.to, n.route]))));
-    files['docs/harness.csv'] = enc(csv([['Connector', 'Pin', 'Net']].concat([].concat.apply([], D().harness[app.v].map((c) => c.pins.map((p, i) => [c.name, i + 1, p]))))));
+    const netRows = lab ? lab.nets.map((n) => ({ net: n[0], cls: n[1], from: n[2], to: n[3], route: n[4] })) : nets(app);
+    files['docs/pinout.csv'] = enc(csv([['Pin', 'Net', 'Function', 'Peripheral', 'Direction', 'Notes']].concat(vd.pins.filter((p) => inAfe(app, p, kind)).map((p) => [p.pin, p.net, p.fn, p.per, p.dir, p.note]))));
+    files['docs/netlist.csv'] = enc(csv([['Net', 'Class', 'From', 'To', 'Route']].concat(netRows.map((n) => [n.net, n.cls, n.from, n.to, n.route]))));
+    files['docs/harness.csv'] = enc(csv([['Connector', 'Pin', 'Net']].concat([].concat.apply([], (lab ? lab.harness : D().harness[app.v]).map((c) => c.pins.map((p, i) => [c.name, i + 1, p]))))));
     files['docs/eeg_netclasses.kicad_dru'] = enc(dru());
     files['docs/netclass_patterns.md'] = enc('# KiCad netclass assignments\n\nBoard Setup → Net Classes → Netclass assignments (pattern → class):\n\n' + D().netClasses.map((c) => '- `' + ({ EEG_IN: 'EEG_*', BIAS: 'EEG_BIAS', AE_SUPPLY: 'AE_*', AFE_PWR: '*VDD*', SPI_FAST: 'AFE_S*', SPI: 'SD_* | AUX_*', I2C: 'I2C_*', GPIO: '*_INT | *_EN | AFE_DRDY', RF_50R: 'RF_*', DCDC: 'DCC', POWER: 'VBAT | V3V3 | VBUS*', DEBUG: 'SWD* | NRESET' }[c.cls] || c.cls) + '` → **' + c.cls + '** (track ' + c.width + ' mm, clearance ' + c.clear + ' mm)').join('\n') + '\n\nThen add `eeg_netclasses.kicad_dru` under Board Setup → Custom Rules.\n');
     files['docs/memory_map.md'] = enc('# Memory map — ' + vd.mcu.name + '\n\n| Region | Start | End | Size |\n|---|---|---|---|\n' + vd.memory.flash.concat(vd.memory.ram).map((r) => '| ' + r[0] + ' | ' + hex(r[1], r[1] >= 0x20000000 ? 8 : 5) + ' | ' + hex(r[2] - 1, r[2] > 0x20000000 ? 8 : 5) + ' | ' + num((r[2] - r[1]) / 1024, 0) + ' KB |').join('\n') + '\n\nVerify the SoftDevice size in its release notes and the RAM start reported by nrf_sdh_ble_enable().\n');
-    files['docs/bringup.md'] = enc('# Bring-up — ' + app.vs.name + '\n\n' + vd.bringup.map((b) => '- [ ] ' + b.id + ' — ' + b.text).join('\n') + '\n');
-    files['README.md'] = enc('# EEG glasses firmware — ' + app.vs.name + '\n\nGenerated by the EEG Glasses Workbench on ' + stamp + '. Bare-metal C, nRF5 SDK 17.1.0, ' + vd.mcu.sd + ', arm-none-eabi-gcc + CMake + J-Link.\n\n' +
-      '## Contents\n\n- `include/board.h`, `include/' + vd.mcu.boardFile + '` — pin map, peripheral instances, IRQ priorities, PPI channels\n- `include/afe_config.h`, `src/afe_config.c` — AFE register image (' + (img ? img.length + ' device' + (img.length > 1 ? 's' : '') : 'none') + ')\n- `include/eeg_packet.h`, `include/ble_uuids.h` — BLE payloads and UUIDs\n- `src/main.c` — super-loop skeleton\n- `CMakeLists.txt`, `cmake/arm-none-eabi.cmake`, `linker/' + ld + '` — build system\n- `config/README.md` — what to enable in sdk_config.h\n- `docs/` — pinout, netlist, harness, KiCad rules, memory map, bring-up list\n\n' +
-      '## Build — ' + t.id + '\n\n```sh\n' + commands(app, t) + '```\n\n## Notes\n\n- This is a skeleton: the svc/ and drv/ modules listed in the workbench are yours to write.\n- Register bit fields, pin functions and memory addresses come from the workbench data; verify against current datasheets before release.\n');
+    files['docs/bringup.md'] = enc('# Bring-up — ' + cx.name + '\n\n' + vd.bringup.map((b) => '- [ ] ' + b.id + ' — ' + b.text).join('\n') + '\n');
+    files['README.md'] = enc('# EEG glasses firmware — ' + cx.name + '\n\nGenerated by the EEG Glasses Workbench on ' + stamp + '. Bare-metal C, nRF5 SDK 17.1.0, ' + vd.mcu.sd + ', arm-none-eabi-gcc + CMake + J-Link.\n\n' +
+      '## Contents\n\n- `include/board.h`, `include/' + vd.mcu.boardFile + '` — pin map, peripheral instances, IRQ priorities, PPI channels' + (lab ? ', regulator, I²C addresses, PMIC settings' : '') + '\n- `include/afe_config.h`, `src/afe_config.c` — AFE register image (' + (img ? img.length + ' device' + (img.length > 1 ? 's' : '') : 'none') + ')\n' +
+      (lab ? '- `src/pmic_init.c` — nPM1300 start-up writes (NTC, charge current, VBUS limit, LDSW1 3.0 V LDO, interrupts)\n' : '') +
+      '- `include/eeg_packet.h`, `include/ble_uuids.h` — BLE payloads and UUIDs\n- `src/main.c` — super-loop skeleton\n- `CMakeLists.txt`, `cmake/arm-none-eabi.cmake`, `linker/' + ld + '` — build system\n- `config/README.md` — what to enable in sdk_config.h\n- `docs/` — pinout, netlist, harness, KiCad rules, memory map, bring-up list\n\n' +
+      (lab ? labReadme(lab, pm, cfg) : '') +
+      '## Build — ' + t.id + '\n\n```sh\n' + commands(app, t, cx) + '```\n\n## Notes\n\n- This is a skeleton: the svc/ and drv/ modules listed in the workbench are yours to write.\n- Register bit fields, pin functions and memory addresses come from the workbench data; verify against current datasheets before release.\n');
     return files;
   };
 
@@ -682,10 +793,10 @@
   function selectText(el) { const r = document.createRange(); r.selectNodeContents(el); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); }
   M.downloadPack = function (app) {
     if (!window.fflate) { U.toast('Zip library did not load; the code pack needs internet access to cdn.jsdelivr.net'); return; }
-    const files = M.codePack(app);
-    const root = 'eeg-fw-' + app.vs.code.toLowerCase() + '/';
+    const files = M.codePack(app), sfx = fwCtx(app).lab ? '-' + labDef().id : '';
+    const root = 'eeg-fw-' + app.vs.code.toLowerCase() + sfx + '/';
     const z = {};
     Object.keys(files).forEach((k) => { z[root + k] = files[k]; });
-    U.download('eeg-glasses-' + app.vs.code + '-firmware-pack.zip', new Blob([window.fflate.zipSync(z, { level: 6 })], { type: 'application/zip' }));
+    U.download('eeg-glasses-' + app.vs.code + sfx + '-firmware-pack.zip', new Blob([window.fflate.zipSync(z, { level: 6 })], { type: 'application/zip' }));
   };
 })(window.EEG = window.EEG || {});
