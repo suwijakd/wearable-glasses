@@ -1,0 +1,11 @@
+# KiCad local state and caches
+*.kicad_prl
+*-backups/
+fp-info-cache
+*.lck
+_autosave-*
+# generator scratch output
+*_debug.*
+__pycache__/
+# large regenerable mesh (STEP and GLB are kept)
+fab/**/*.stl

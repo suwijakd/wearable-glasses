@@ -1,0 +1,154 @@
+# Lab batch electronics (Proto-B works-like), Rev A
+
+KiCad 10 projects for the lab-testing batch of the EEG glasses: two rigid boards sized to the
+**product temple bays** plus a flex jumper across the brow. They carry the product's compact AFE
+(2× ADS1292R, 4 EEG channels + RLD) so the batch measures what the product will measure.
+
+| Folder | Board | Body size | Build |
+|---|---|---|---|
+| `main/` | Main board, right temple: nRF52832, 2× ADS1292R, BMI270, AFE LDO, electrode inputs | 37.5 × 9.0 mm + 13 mm SWD tab | 4-layer, 0.8 mm, ENIG, both sides populated |
+| `power/` | Power board, left temple: nPM1300 PMIC, charge input, CH3 buffer + guard, button, RGB status | 36.0 × 9.0 mm + 13 mm USB-C tab | 4-layer, 0.8 mm, ENIG, both sides populated |
+| `jumper/` | Front flex jumper, 13 conductors at 0.3 mm pitch | 4.5 × 170 mm | 1 copper layer polyimide, PI stiffener at both ends |
+| `lib/` | Custom symbols (ADS1292R, nPM1300) and footprints (TI RSM land pattern, wire pads, compact test pads, perforation, FPC fingers) | | |
+| `fab/` | Gerbers + drill (zip), BOM, pick-and-place, schematic PDF, assembly drawings, STEP/GLB/STL, `fit-check.txt` | | |
+| `tools/` | Python generators that produced Rev A (see "Regenerating") | | |
+
+## Status of Rev A
+
+- **Schematics:** complete. ERC: 0 errors; 1 accepted warning (BMI270 SDO strapped to GND for I²C address 0x68).
+  The exported netlists match the design data pin for pin (main 314 pins, power 140, jumper 26).
+- **PCB placement:** complete, all parts inside the product outlines; snap-off tabs carry the bench-only parts.
+- **PCB routing:** critical sections routed; the rest is left as ratsnest for you to finish in Pcbnew.
+  - Routed: RF chain and antenna feed, both crystals and their load caps, nRF52832 supply pins and decoupling,
+    exposed-pad via grids, most AFE supply/reference/VCAP/PGA decoupling and input filters, PMIC input/output caps
+    and the BUCK1 inductor loop, CH3 buffer feedback, ground pours on F/In1/B and supply pours on In2.
+  - Open: **main 101 connections, power 56** (buses, supply distribution, electrode leads from the solder pads,
+    and a few AFE-local links). DRC on the routed copper: 0 clearance/short errors; only courtyard-touch warnings in
+    the RF and decoupling clusters and small isolated pour islands.
+  - Schematic ↔ PCB parity: 0 differences on all three projects.
+- **Fit:** both boards fit the product temple bay (from `fab/fit-check.txt`, KiCad 3D models):
+
+  | Board | Envelope incl. parts (L × H × D) | Bay 38.9 × 10.04 × 4.4 mm margin |
+  |---|---|---|
+  | Main | 37.75 × 9.00 × 2.98 mm | +1.15 / +1.04 / +1.42 mm |
+  | Power | 36.25 × 9.00 × 3.43 mm | +2.65 / +1.04 / +0.97 mm |
+
+  Length includes ≤ 0.25 mm perforation nubs after snapping the tab (file them flush). To see the boards in the
+  frame, import `fab/main/main.glb` / `fab/power/power.glb` in the workbench 3D view (Import → part EC-01 / EC-08,
+  Overlay). Board origin (0, 0) is the hinge end, top edge.
+
+## Architecture
+
+```
+            nose pads CH1/CH2 ──wires──┐                ┌── temple L dome CH3 ── U801A buffer ─┐
+ temple R dome CH4, mastoid R REF ──┐  │                │   mastoid L BIAS ◄─────────────────┐ │
+                                    ▼  ▼                │                                    │ │
+ cell BT1 ─► VBAT ─► U5 TPS7A2030 ─► AVDD 3.0 V ─► U2/U3 ADS1292R ◄─SPI/DRDY─► U1 nRF52832 ─► ANT
+                     ▲ EN = AFE_PWR_EN AND NOT CHG_DET (Q601)     │ RLD ─► EEG_BIAS ──jumper──┘ │
+                     │                                             └──────────── EEG_CH3 ◄─jumper┘
+   [main board, right temple]   ═══ 13-way 0.3 mm flex: VBAT, 1V8, I2C, PMIC_INT, CHG_DET, CH3, BIAS ═══
+   [power board, left temple]   cell BT2 (+NTC) ─► U7 nPM1300 ─► BUCK1 1.8 V (VDD_1V8, both boards)
+                                charge contacts ─► Q701 (reverse polarity) ─► VBUS     LDO1 3.0 V ─► U801
+                                USB-C (tab) ─► VBUS + CC1/CC2                         LED0-2 ─► RGB, SHPHLD ◄─ SW701
+```
+
+- **Channels:** CH1 nose L, CH2 nose R (U2), CH3 temple L (buffered, U3), CH4 temple R (U3); all INxN on REF
+  (mastoid R). U2 is clock and RLD master (CLKSEL = 1, CLK_EN = 1 drives U3); U3 runs on U2's clock with its
+  RLD amp powered down and RLDINV tied to U2's. Unused IN3 and RLDIN pins tie to AVDD per TI.
+- **Analog supply:** a local 7 µVrms LDO from VBAT next to the AFEs, not the PMIC LDO across the flex.
+  **Charge interlock in hardware:** CHG_DET (VBUSOUT divider) switches Q601, which pulls the LDO enable low
+  whenever a charger is present, regardless of firmware.
+- **Jumper pinout (J1 ↔ J711)** is mirror-symmetric, so either flex contact orientation is safe: supplies sit
+  on pins n and 14−n; swapped signal pairs (SCL/SDA, INT/CHG_DET, BIAS/CH3) are harmless and can be detected
+  in firmware.
+
+  | Pin | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | Net | GND | VBAT | VDD_1V8 | I2C_SCL | PMIC_INT | EEG_BIAS | GND | EEG_CH3 | CHG_DET | I2C_SDA | VDD_1V8 | VBAT | GND |
+
+### nRF52832 (QFN48) pin map, lab batch
+
+AFE SPI on P0.11–P0.20 (the package side facing the AFEs, away from the radio-sensitive pins P0.22–P0.31).
+
+| Pin | Net | Use | Pin | Net | Use |
+|---|---|---|---|---|---|
+| P0.03 | CHG_DET | charger present (input) | P0.14 | AFE_SCK | SPIM SCK: register access ≤ 2 × fCLK (≈ 1 MHz on the 512 kHz internal clock), data reads faster |
+| P0.04 | PMIC_INT | nPM1300 GPIO0 IRQ | P0.15 | AFE_MOSI | SPIM MOSI |
+| P0.05 | IMU_INT1 | BMI270 INT1 | P0.16 | AFE_MISO | SPIM MISO (shared DOUT) |
+| P0.06 | I2C_SCL | TWIM (nPM1300 0x6B, BMI270 0x68) | P0.17 | AFE_DRDY | U2 DRDY → GPIOTE/PPI |
+| P0.07 | I2C_SDA | TWIM | P0.18 | AFE_DRDY2 | U3 DRDY (alignment check) |
+| P0.08 | DBG_GPIO | timing pin (tab TP7) | P0.19 | AFE_RESET | PWDN/RESET, both AFEs |
+| P0.11 | AFE_START | START, both AFEs | P0.20 | AFE_PWR_EN | AFE LDO enable request |
+| P0.12 | AFE_CS2 | U3 CS (GPIOTE) | P0.21 | NRESET | pin reset |
+| P0.13 | AFE_CS1 | U2 CS (GPIOTE) | XL1/XL2, XC1/XC2, ANT | crystals, antenna | |
+
+## Deviations from the product design (deliberate, for a quick-turn lab batch)
+
+| Product (workbench) | Lab batch Rev A | Why |
+|---|---|---|
+| Rigid-flex HDI main board, nRF52832 WLCSP | Rigid 4-layer, nRF52832 **QFN48**, through vias only | Standard fab and assembly, quick turn |
+| Main board 38 × 7 mm | 37.5 × **9.0** mm (bay is 10.0 mm) | The 6 mm QFN48 needs the width; still fits the bay |
+| Hinge flex as part of the board | Separate **13-way 0.3 mm flex jumper** in Hirose FH26 connectors | 0.5 mm-pitch FPC connectors are wider than the board |
+| nRF52832 DC/DC (10 µH + 15 nH on DCC) | **Internal LDO** (DCC not connected, 1 µF on DEC4) | No room for the DC/DC loop next to the crystal and RF pins; ≈ +15 % MCU supply power at 1.8 V, so battery-life measurements read slightly pessimistic |
+| AFE supply from PMIC LDO1 over the flex | Local TPS7A2030 on the main board; PMIC LDO1 feeds only the CH3 buffer | Lower noise, no analog rail across the hinge |
+| Front flex carries CH1/CH2 from the bridge | Nose-pad leads are wires to J2 | Off-board flex can't branch at the bridge |
+| — | Snap-off tabs: Tag-Connect TC2030-NL SWD + SPI test pads (main), USB-C + I²C test pads (power); 0R current links R606 (AFE) and R607 (MCU) | Bench access and current measurement; snap off before fitting the temple |
+
+## Before you order: things to verify
+
+These come from manufacturer documents I could read in full (pin tables, reference BOM values, land patterns)
+plus engineering judgement where the documents' figures were not readable:
+
+1. **nRF52832 passives on DEC2/DEC3/VDD:** values are Nordic's QFAA reference BOM; the pin each one sits on
+   (100 pF on DEC3, DNP on DEC2, 100 nF per VDD pin) follows the usual reading of that schematic. Check against
+   Nordic's reference layout files.
+2. **nPM1300 capacitor-to-pin mapping:** values from Nordic's reference BOM (9 × 10 µF, 2.2 µF on VBUS,
+   1 µF on VBUSOUT, 100 nF on VDDIO). Also confirm LDO1 output limits, the NTC type the cells use (10 k assumed),
+   and whether SHPHLD presses raise a host event (the button only reaches the MCU through the PMIC).
+3. **Hirose FH26 orientation and FPC dimensions:** cable entry assumed from the board edge; jumper finger
+   size (0.17 × 1.6 mm), FPC width (4.5 mm) and contact thickness (0.20 mm with stiffener) need checking
+   against the FH26 recommended FPC drawing. Measure the jumper length on the lab frame (170 mm default).
+4. **Antenna:** 2450AT18A100E on a 9 mm board next to the head. The pi network (C113, R101, C114) is fitted
+   0R/DNP; tune it on a head phantom (BU-D-08).
+5. **ADS1292R VCAP1 (1 µF X7R):** TI warns class-2 dielectrics can be piezoelectric; if head motion shows up,
+   try a C0G or tantalum part.
+6. **TVS leakage (TPD1E05U06):** with dry-electrode impedance in the MΩ range, nA of leakage becomes mV of
+   offset; within the AFE input range, but measure it.
+7. **EVQ-P7A side button:** plunger should protrude past the lower board edge; check against the frame.
+
+## Ordering notes
+
+- Stackup: 4-layer 0.8 mm (e.g. a 0.1 mm 1st-prepreg stack): F signal + parts, In1 solid GND, In2 supply
+  pours, B parts. RF feed is 0.2 mm coplanar over In1; recompute width for your fab's stack.
+- Rules used: 0.09 mm min track/space, 0.2 mm drilled vias on 0.35–0.4 mm pads, 0.2 mm copper to edge.
+  Vias in the crystal pads and exposed pads: order plugged/capped vias (via-in-pad) or tent them.
+- Assembly: both sides populated; 0.4 mm-pitch QFNs and X2SON 1 × 1 mm parts. Panelize the tabs as-is
+  (the perforation is part of the outline); route the panel rails to the tab ends.
+- After bring-up on the bench, snap the tab off along the perforation and file the nubs.
+
+## Firmware notes
+
+- Use the LDO regulator (do not enable DCDC: `NRF_POWER->DCDCEN = 0`, or `sd_power_dcdc_mode_set(NRF_POWER_DCDC_DISABLE)`).
+- At boot the nPM1300 starts BUCK1 at 1.8 V (VSET1 47 kΩ), BUCK2 off (VSET2 grounded). Set charge current
+  (default 32 mA), VBUS limit (default 100 mA), NTC type, and enable LDSW1 as a 3.0 V LDO for the CH3 buffer
+  over I²C (0x6B).
+- AFEs: U2 CLKSEL tied high → set CLK_EN in CONFIG2 so U2 clocks U3; U3 CLKSEL tied low. Set RLDREF_INT = 1,
+  PDB_RLD = 1 on U2 and 0 on U3. ID register reads 0x73 on an ADS1292R. Raise AFE_PWR_EN only when
+  CHG_DET is low; the hardware interlock enforces it anyway.
+
+## Regenerating
+
+Rev A was generated from `tools/design.py` (parts, values, nets) and `tools/place.py` (placement, critical
+routes) with KiCad's own Python:
+
+```bash
+"$LOCALAPPDATA/Programs/KiCad/10.0/bin/python.exe" tools/build.py
+```
+
+```bash
+"$LOCALAPPDATA/Programs/KiCad/10.0/bin/python.exe" tools/fab.py
+```
+
+`build.py` overwrites `main/`, `power/` and `jumper/`. Once you start routing and editing in KiCad, treat the
+KiCad files as the source and stop regenerating (or port your changes back into `design.py`/`place.py`).
+`tools/render.py <dir>` writes F/B/In2 SVG views for quick review.

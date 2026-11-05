@@ -366,6 +366,35 @@
     }
   };
 
+  /* ---------------- lab batch (Proto-B works-like) KiCad projects, hardware/lab-batch ---------------- */
+  E.labBatch = {
+    rev: 'A',
+    path: 'hardware/lab-batch',
+    summary: 'Product-sized rigid boards for the lab-testing batch: same compact AFE (2× ADS1292R) and montage as the product, built on a standard 4-layer quick-turn process. KiCad 10 schematics, placed PCBs with critical routing, Gerbers, BOM, pick-and-place and 3D models.',
+    boards: [
+      { id: 'main', name: 'Main board (right temple)', size: '37.5 × 9.0 mm + 13 mm SWD tab', stack: '4L 0.8 mm, both sides',
+        content: 'nRF52832 QFN48, 2× ADS1292R VQFN 4×4, BMI270, TPS7A2030 AFE LDO, charge interlock, electrode inputs',
+        fit: '37.75 × 9.00 × 2.98 mm (bay 38.9 × 10.04 × 4.4)', open: 101 },
+      { id: 'power', name: 'Power board (left temple)', size: '36.0 × 9.0 mm + 13 mm USB-C tab', stack: '4L 0.8 mm, both sides',
+        content: 'nPM1300 QFN32, charge input with reverse protection, OPA2333 CH3 buffer + guard, side button, RGB status',
+        fit: '36.25 × 9.00 × 3.43 mm (bay 38.9 × 10.04 × 4.4)', open: 56 },
+      { id: 'jumper', name: 'Front flex jumper', size: '4.5 × 170 mm', stack: '1L polyimide + PI stiffeners',
+        content: '13 conductors at 0.3 mm pitch into Hirose FH26 on both boards; mirror-symmetric pinout', fit: 'Measure the path on the lab frame', open: 0 }
+    ],
+    deviations: [
+      'nRF52832 QFN48 on a rigid 4-layer board instead of WLCSP on rigid-flex',
+      'Main board 9.0 mm wide (product 7 mm) to fit the QFN48; still inside the 10.0 mm bay',
+      'nRF52832 internal LDO (no DC/DC inductors): about +15 % MCU supply power at 1.8 V',
+      'AFE supply from a local TPS7A2030 on the main board, not PMIC LDO1 over the hinge',
+      'Nose-pad leads wired to the main board; the flex carries power, I²C, interrupts, CH3 and BIAS',
+      'Snap-off tabs: Tag-Connect SWD + SPI test pads (main), USB-C + I²C test pads (power); 0R current links'
+    ],
+    pins: [['P0.03', 'CHG_DET'], ['P0.04', 'PMIC_INT'], ['P0.05', 'IMU_INT1'], ['P0.06', 'I2C_SCL'], ['P0.07', 'I2C_SDA'],
+           ['P0.08', 'DBG_GPIO'], ['P0.11', 'AFE_START'], ['P0.12', 'AFE_CS2'], ['P0.13', 'AFE_CS1'], ['P0.14', 'AFE_SCK'],
+           ['P0.15', 'AFE_MOSI'], ['P0.16', 'AFE_MISO'], ['P0.17', 'AFE_DRDY'], ['P0.18', 'AFE_DRDY2'], ['P0.19', 'AFE_RESET'],
+           ['P0.20', 'AFE_PWR_EN'], ['P0.21', 'NRESET']]
+  };
+
   /* ---------------- netlists (KiCad-style net names) ---------------- */
   E.nets = {
     proto: [

@@ -249,7 +249,22 @@
         parts.map((x) => '<tr><td class="mono nowrap">' + (x.part ? '<button class="lnk" data-open="' + x.part + '">' + esc(x.ref) + '</button>' : esc(x.ref)) + '</td><td>' + esc(f(app, x.value)) + '</td><td class="sm nowrap">' + esc(x.pkg) + '</td><td class="sm">' + esc(f(app, x.func)) + '</td></tr>').join('') +
         '</tbody></table></div></section>';
     }
-    return h + '</div>';
+    h += '</div>';
+    const lb = D().labBatch;
+    if (app.v === 'product' && lb) {
+      h += '<h2 class="h2">Lab batch Rev ' + esc(lb.rev) + ' (Proto-B works-like)</h2><p class="muted">' + esc(lb.summary) +
+        ' KiCad projects in <span class="mono">' + esc(lb.path) + '</span>; see its README for what to verify before ordering.</p>' +
+        '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Board</th><th>Size</th><th>Build</th><th>Contents</th><th>Assembled envelope</th><th>Open links</th></tr></thead><tbody>' +
+        lb.boards.map((b) => '<tr><td><b>' + esc(b.name) + '</b><div class="mono sm">' + esc(lb.path + '/' + b.id) + '</div></td><td class="sm nowrap">' + esc(b.size) +
+          '</td><td class="sm">' + esc(b.stack) + '</td><td class="sm">' + esc(b.content) + '</td><td class="sm">' + esc(b.fit) + '</td><td class="mono">' +
+          (b.open ? b.open + ' to route' : U.pill('ok', 'Done')) + '</td></tr>').join('') + '</tbody></table></div>' +
+        '<div class="split"><div><h3 class="h3">Deviations from the product design</h3><ul class="issues">' +
+        lb.deviations.map((d) => '<li>' + esc(d) + '</li>').join('') + '</ul></div><div><h3 class="h3">nRF52832 QFN48 pin map (lab batch)</h3>' +
+        '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Pin</th><th>Net</th></tr></thead><tbody>' +
+        lb.pins.map((p) => '<tr><td class="mono">' + esc(p[0]) + '</td><td class="mono"><b>' + esc(p[1]) + '</b></td></tr>').join('') +
+        '</tbody></table></div></div></div>';
+    }
+    return h;
   }
 
   function pinout(app) {

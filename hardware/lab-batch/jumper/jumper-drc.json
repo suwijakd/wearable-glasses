@@ -1,0 +1,162 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-11-05T22:28:14",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "key": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "key": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "key": "silk_edge_clearance"
+        },
+        {
+            "description": "Text height out of range",
+            "key": "text_height"
+        },
+        {
+            "description": "Text thickness out of range",
+            "key": "text_thickness"
+        },
+        {
+            "description": "Non-Mirrored text on back layer",
+            "key": "nonmirrored_text_on_back_layer"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        },
+        {
+            "description": "Footprint not found in libraries",
+            "key": "lib_footprint_issues"
+        },
+        {
+            "description": "Footprint doesn't match copy in library",
+            "key": "lib_footprint_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.5",
+    "schematic_parity": [],
+    "source": "jumper.kicad_pcb",
+    "unconnected_items": [
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [/GND] on F.Cu, length 167.8000 mm",
+                    "pos": {
+                        "x": 1.1,
+                        "y": 0.45
+                    },
+                    "uuid": "9dd5858f-f6e8-464a-bf40-336d1fd9521f"
+                },
+                {
+                    "description": "Track [/GND] on F.Cu, length 167.8000 mm",
+                    "pos": {
+                        "x": 1.1,
+                        "y": 2.25
+                    },
+                    "uuid": "346059e3-3412-4160-bb0a-5ead054515c2"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [/GND] on F.Cu, length 167.8000 mm",
+                    "pos": {
+                        "x": 1.1,
+                        "y": 2.25
+                    },
+                    "uuid": "346059e3-3412-4160-bb0a-5ead054515c2"
+                },
+                {
+                    "description": "Track [/GND] on F.Cu, length 167.8000 mm",
+                    "pos": {
+                        "x": 1.1,
+                        "y": 4.05
+                    },
+                    "uuid": "fe514243-24d9-4c62-83a4-1cc499267a3a"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [/VBAT] on F.Cu, length 167.8000 mm",
+                    "pos": {
+                        "x": 1.1,
+                        "y": 0.75
+                    },
+                    "uuid": "b34166e2-dff8-4401-bf0f-0d7c293b40cf"
+                },
+                {
+                    "description": "Track [/VBAT] on F.Cu, length 167.8000 mm",
+                    "pos": {
+                        "x": 1.1,
+                        "y": 3.75
+                    },
+                    "uuid": "df9a683c-278c-4c2a-bd6a-0a8d9e643ad0"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [/VDD_1V8] on F.Cu, length 167.8000 mm",
+                    "pos": {
+                        "x": 1.1,
+                        "y": 1.05
+                    },
+                    "uuid": "206e6172-97d9-4e80-86cf-ff20bc0da51a"
+                },
+                {
+                    "description": "Track [/VDD_1V8] on F.Cu, length 167.8000 mm",
+                    "pos": {
+                        "x": 1.1,
+                        "y": 3.45
+                    },
+                    "uuid": "5e069dcb-2a09-42ff-a8a3-4e19946c8656"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        }
+    ],
+    "violations": []
+}

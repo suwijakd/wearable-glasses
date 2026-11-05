@@ -1,0 +1,61 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-11-05T22:29:39",
+    "ignored_checks": [
+        {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+        },
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.5",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/c2f9d5ba-a304-5936-bed8-5019eafe0339",
+            "violations": [
+                {
+                    "description": "Pins of type Bidirectional and Power output are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U4 Pin 1 [SDO, Bidirectional, Line]",
+                            "pos": {
+                                "x": 2.4892,
+                                "y": 2.4892
+                            },
+                            "uuid": "a8ca1039-f870-5cae-9879-b15849b2f764"
+                        },
+                        {
+                            "description": "Symbol #FLG101 Pin 1 [Power output, Line]",
+                            "pos": {
+                                "x": 6.3246,
+                                "y": 2.3368
+                            },
+                            "uuid": "5509e0e1-d4a2-55b5-9afd-203d6a246eb1"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                }
+            ]
+        }
+    ],
+    "source": "main.kicad_sch"
+}
