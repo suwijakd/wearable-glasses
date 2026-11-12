@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "D:\\biomed-projects\\wearable-glasses\\hardware\\lab-batch\\jumper\\jumper.kicad_sch")
-		(date "2026-11-05T23:02:25")
+		(date "2026-11-12T07:12:04")
 		(tool "Eeschema 10.0.5")
 		(sheet
 			(number "1")
@@ -12,7 +12,7 @@
 				(title "EEG glasses lab batch - front flex jumper")
 				(company "Wearable EEG glasses - lab batch (Proto-B)")
 				(rev "A")
-				(date "2026-11-05")
+				(date "2026-11-12")
 				(source "jumper.kicad_sch")
 				(comment
 					(number "1")
@@ -61,7 +61,7 @@
 			(description "Generic connector, single row, 01x13, script generated (kicad-library-utils/schlib/autogen/connector/)")
 			(fields
 				(field
-					(name "Note") "Plugs into J1 (main board)")
+					(name "Note") "Plugs into J711 (power board, left temple): finger k = J711 pin k")
 				(field
 					(name "Footprint") "eeg_lab:FPC_Fingers_1x13_P0.3mm")
 				(field
@@ -77,7 +77,7 @@
 			)
 			(property
 				(name "Note")
-				(value "Plugs into J1 (main board)")
+				(value "Plugs into J711 (power board, left temple): finger k = J711 pin k")
 			)
 			(property
 				(name "Sheetname")
@@ -157,7 +157,7 @@
 			(description "Generic connector, single row, 01x13, script generated (kicad-library-utils/schlib/autogen/connector/)")
 			(fields
 				(field
-					(name "Note") "Plugs into J711 (power board). Finger k at end B continues finger 14-k of end A")
+					(name "Note") "Plugs into J1 (main board, right temple, mounted rotated 180 deg). Finger k = J1 pin k = conductor 14-k of end A")
 				(field
 					(name "Footprint") "eeg_lab:FPC_Fingers_1x13_P0.3mm")
 				(field
@@ -173,7 +173,7 @@
 			)
 			(property
 				(name "Note")
-				(value "Plugs into J711 (power board). Finger k at end B continues finger 14-k of end A")
+				(value "Plugs into J1 (main board, right temple, mounted rotated 180 deg). Finger k = J1 pin k = conductor 14-k of end A")
 			)
 			(property
 				(name "Sheetname")

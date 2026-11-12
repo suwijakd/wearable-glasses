@@ -10,7 +10,7 @@
 "C205,C305","10uF","Capacitor_SMD:C_0402_1005Metric","0402 X5R 6.3 V","","2",""
 "C209,C210,C309,C310","4.7nF","Capacitor_SMD:C_0402_1005Metric","C0G","","4",""
 "C211","1.5nF","Capacitor_SMD:C_0402_1005Metric","C0G","","1",""
-"C401-C405","4.7nF","Capacitor_SMD:C_0402_1005Metric","C0G 2%","","5",""
+"C401-C405","100pF","Capacitor_SMD:C_0402_1005Metric","C0G 5%","RFI filter only: kept small because dry-electrode source impedance is 0.1 to several MOhm","5",""
 "C603,C604","10uF","Capacitor_SMD:C_0603_1608Metric","","","2",""
 "D401,D402,D404,D405","TPD1E05U06DPY","Package_SON:Texas_DPY0002A_0.6x1mm_P0.65mm","TPD1E05U06DPYR","","4",""
 "J1","FH26-13S-0.3SHW","Connector_FFC-FPC:Hirose_FH26-13S-0.3SHW_2Rows-13Pins-1MP_P0.60mm_Horizontal","Hirose FH26W-13S-0.3SHW(60)","0.3 mm FPC, back-flip lock. Pinout mirror-symmetric (pin n = pin 14-n for supplies).","1",""

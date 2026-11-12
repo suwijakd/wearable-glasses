@@ -22,8 +22,8 @@ def A(ref, anchor, side, rots=ANY, region='body'):
 ML, MW, MT = 37.5, 9.0, 13.0
 
 MAIN_FIXED = {
-    'J1': (2.1, 3.25, 0, F),          # FH26 flex connector, cable to the hinge
-    'J2': (0.9, 8.1, 90, F),          # front electrode pads (THT)
+    'J1': (2.1, 4.5, 0, F),          # FH26 flex connector, cable to the hinge
+    'J2': (5.0, 5.6, 0, F),           # front electrode pads (THT)
     'AE101': (6.3, 1.25, 0, F),       # chip antenna on the top edge, feed (pad 1) toward the front
     'U1': (13.9, 4.5, 180, F),        # ANT and crystal pins face the front
     # RF chain: ANT -> L103 -> RF_50 (C112 Nordic shunt, C113 pi shunt) -> R101 -> RF_FEED (C114 shunt) -> antenna
@@ -70,6 +70,7 @@ MAIN_AUTO = [
     A('C603', ('J1', '3'), B), A('C604', ('J4', '1'), B),
     A('R607', ('U1', '13'), B), A('R606', ('U5', '1'), B),
     A('TP9', ('J4', '1'), B), A('TP10', ('U5', '1'), B), A('TP11', ('J1', '11'), B),
+    A('TP13', ('U1', '26'), B), A('TP14', ('U1', '25'), B), A('TP15', ('U1', '24'), B),
 ]
 
 MAIN_KEEPOUTS = [dict(name='ANT keep-out', poly=[(3.9, 0.0), (9.3, 0.0), (9.3, 3.0), (3.9, 3.0)])]
@@ -206,9 +207,9 @@ MAIN = dict(L=ML, W=MW, tab=MT, fixed=MAIN_FIXED, auto=MAIN_AUTO, keepouts=MAIN_
 PL, PW, PT = 36.0, 9.0, 13.0
 
 POWER_FIXED = {
-    'J711': (2.1, 3.25, 0, F),
-    'J704': (0.9, 8.1, 90, F),        # charge-contact leads
-    'Q701': (5.4, 6.9, 90, B),
+    'J711': (2.1, 4.5, 0, F),
+    'J704': (4.6, 8.3, 90, F),        # charge-contact leads
+    'Q701': (8.6, 6.9, 90, B),
     'SW701': (10.2, 6.85, 0, F),      # side-push button on the lower edge
     'D701': (12.9, 0.9, 0, F), 'D702': (14.9, 0.9, 0, F), 'D703': (16.9, 0.9, 0, F),
     'U7': (21.0, 4.5, 0, F),
@@ -229,7 +230,7 @@ POWER_AUTO = [
     A('R701', ('U7', '17'), F), A('R702', ('U7', '16'), F), A('RT701', ('J713', '2'), B),
     A('D704', ('J704', '1'), B), A('R703', ('Q701', '1'), F), A('R704', ('U7', '22'), F), A('R705', ('U7', '22'), F),
     A('D705', ('J705', 'A9'), F, region='tab'),
-    A('C801', ('U801', '8'), B), A('D801', ('J712', '1'), B), A('R801', ('U801', '3'), F), A('D802', ('J712', '3'), B),
+    A('C801', ('U801', '8'), B), A('D801', ('J712', '1'), B), A('R801', ('U801', '3'), F), A('R802', ('U801', '7'), F), A('D802', ('J712', '3'), B),
     A('TP701', ('J713', '1'), B), A('TP702', ('U7', '20'), B), A('TP703', ('J711', '3'), B), A('TP704', ('U801', '8'), B),
     A('TP705', (14.0, 4.5), B), A('TP706', ('Q701', '2'), B),
 ]

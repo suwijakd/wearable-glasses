@@ -374,12 +374,12 @@
     boards: [
       { id: 'main', name: 'Main board (right temple)', size: '37.5 × 9.0 mm + 13 mm SWD tab', stack: '4L 0.8 mm, both sides',
         content: 'nRF52832 QFN48, 2× ADS1292R VQFN 4×4, BMI270, TPS7A2030 AFE LDO, charge interlock, electrode inputs',
-        fit: '37.75 × 9.00 × 3.28 mm (bay 38.9 × 10.04 × 4.4)', open: 101 },
+        fit: '37.75 × 9.00 × 3.28 mm (bay 38.9 × 10.04 × 4.4)', open: 103 },
       { id: 'power', name: 'Power board (left temple)', size: '36.0 × 9.0 mm + 13 mm USB-C tab', stack: '4L 0.8 mm, both sides',
         content: 'nPM1300 QFN32, charge input with reverse protection, OPA2333 CH3 buffer + guard, side button, RGB status',
         fit: '36.25 × 9.00 × 3.43 mm (bay 38.9 × 10.04 × 4.4)', open: 56 },
-      { id: 'jumper', name: 'Front flex jumper', size: '4.5 × 170 mm', stack: '1L polyimide + PI stiffeners',
-        content: '13 conductors at 0.3 mm pitch into Hirose FH26 on both boards; mirror-symmetric pinout', fit: 'Measure the path on the lab frame', open: 0 }
+      { id: 'jumper', name: 'Front flex jumper', size: '4.5 × 180 mm', stack: '1L polyimide + PI stiffeners',
+        content: '13 conductors at 0.3 mm pitch into Hirose FH26 on both boards; mirror-symmetric pinout, J1 reversed because the main board mounts rotated 180° in the right temple', fit: 'Measure the path on the lab frame', open: 0 }
     ],
     deviations: [
       'nRF52832 QFN48 on a rigid 4-layer board instead of WLCSP on rigid-flex',
@@ -387,6 +387,7 @@
       'nRF52832 internal LDO (no DC/DC inductors): about +15 % MCU supply power at 1.8 V',
       'AFE supply from a local TPS7A2030 on the main board, not PMIC LDO1 over the hinge',
       'Nose-pad leads wired to the main board; the flex carries power, I²C, interrupts, CH3 and BIAS',
+      'Electrode input capacitors 100 pF instead of 4.7 nF: only CH3 is buffered, the other dry electrodes are high impedance',
       'Snap-off tabs: Tag-Connect SWD + SPI test pads (main), USB-C + I²C test pads (power); 0R current links'
     ],
     /* Firmware target "lab-b": an additional build of the product firmware for these boards (Build tab, Product
@@ -486,7 +487,7 @@
         { id: 'BU-L-12', text: 'Tab snapped off: BLE DFU round trip works without SWD' }
       ],
       nets: [
-        ['E_CH1', 'EEG_IN', 'J2.1 (nose pad L lead)', 'D401 → R401 10 kΩ → AIN_CH1 → U2.IN1P (C401 4.7 nF)', 'Wire to the main board'],
+        ['E_CH1', 'EEG_IN', 'J2.1 (nose pad L lead)', 'D401 → R401 10 kΩ → AIN_CH1 → U2.IN1P (C401 100 pF)', 'Wire to the main board'],
         ['E_CH2', 'EEG_IN', 'J2.2 (nose pad R lead)', 'D402 → R402 → AIN_CH2 → U2.IN2P', 'Wire to the main board'],
         ['E_CH3', 'EEG_IN', 'J712.1 (temple L dome)', 'D801 → R801 10 kΩ → U801A.IN+', 'Power board'],
         ['EEG_CH3', 'EEG_IN', 'U801A.OUT (buffered)', 'J711.8 → flex → J1.8 → R403 → AIN_CH3 → U3.IN1P', 'Flex jumper pin 8'],
@@ -529,7 +530,7 @@
         ['GND', 'POWER', 'All', 'Solid In1 plane per board; flex pins 1, 7, 13', 'All']
       ],
       harness: [
-        { name: 'J1 ↔ J711 · front flex jumper (13-way 0.3 mm, Hirose FH26)', pins: ['GND', 'VBAT', 'VDD_1V8', 'I2C_SCL', 'PMIC_INT', 'EEG_BIAS', 'GND', 'EEG_CH3', 'CHG_DET', 'I2C_SDA', 'VDD_1V8', 'VBAT', 'GND'] },
+        { name: 'J711 pin order (J1 = reverse) · front flex jumper (13-way 0.3 mm, Hirose FH26)', pins: ['GND', 'VBAT', 'VDD_1V8', 'I2C_SCL', 'PMIC_INT', 'EEG_BIAS', 'GND', 'EEG_CH3', 'CHG_DET', 'I2C_SDA', 'VDD_1V8', 'VBAT', 'GND'] },
         { name: 'J2 · front electrode pads (main board)', pins: ['E_CH1 (nose pad L)', 'E_CH2 (nose pad R)', 'GND (shield)'] },
         { name: 'J3 · rear electrode pads (main board)', pins: ['E_CH4 (temple R dome)', 'E_REF (mastoid R)', 'GND (shield)'] },
         { name: 'J712 · left electrode pads (power board)', pins: ['E_CH3 (temple L dome)', 'CH3_GUARD (driven shield)', 'EEG_BIAS (mastoid L)'] },

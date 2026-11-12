@@ -58,8 +58,10 @@ JUMPER = {1: 'GND', 2: 'VBAT', 3: 'VDD_1V8', 4: 'I2C_SCL', 5: 'PMIC_INT', 6: 'EE
 FH26 = 'Connector_FFC-FPC:Hirose_FH26-13S-0.3SHW_2Rows-13Pins-1MP_P0.60mm_Horizontal'
 
 
-def jumper_conn(ref, block):
-    pins = dict(JUMPER)
+def jumper_conn(ref, block, reverse=False):
+    # reverse: the main board sits in the right temple rotated 180 deg in its plane (a board seen from its outer
+    # face with the flex end forward is a left-temple board), so its connector meets the flex in reverse pin order.
+    pins = {k: JUMPER[14 - k] for k in JUMPER} if reverse else dict(JUMPER)
     pins['MP'] = 'GND'
     return Part(ref, 'Connector_Generic_MountingPin:Conn_01x13_MountingPin', 'FH26-13S-0.3SHW', FH26, pins,
                 mpn='Hirose FH26W-13S-0.3SHW(60)', block=block,
@@ -135,15 +137,15 @@ MAIN = [
 ] + afe_caps(300, 'U3_', 'AFE B (CH3 CH4, clock + RLD slave)') + [
     # Electrode inputs: TVS at the pad, 10 k series, 4.7 nF C0G to ground
     TVS('D401', 'E_CH1', block='Electrode inputs'), R('R401', '10k', 'E_CH1', 'AIN_CH1', block='Electrode inputs'),
-    C('C401', '4.7nF', 'AIN_CH1', 'GND', block='Electrode inputs', mpn='C0G 2%'),
+    C('C401', '100pF', 'AIN_CH1', 'GND', block='Electrode inputs', mpn='C0G 5%', note='RFI filter only: kept small because dry-electrode source impedance is 0.1 to several MOhm'),
     TVS('D402', 'E_CH2', block='Electrode inputs'), R('R402', '10k', 'E_CH2', 'AIN_CH2', block='Electrode inputs'),
-    C('C402', '4.7nF', 'AIN_CH2', 'GND', block='Electrode inputs', mpn='C0G 2%'),
+    C('C402', '100pF', 'AIN_CH2', 'GND', block='Electrode inputs', mpn='C0G 5%', note='RFI filter only: kept small because dry-electrode source impedance is 0.1 to several MOhm'),
     R('R403', '10k', 'EEG_CH3', 'AIN_CH3', block='Electrode inputs', note='CH3 arrives buffered from the power board'),
-    C('C403', '4.7nF', 'AIN_CH3', 'GND', block='Electrode inputs', mpn='C0G 2%'),
+    C('C403', '100pF', 'AIN_CH3', 'GND', block='Electrode inputs', mpn='C0G 5%', note='RFI filter only: kept small because dry-electrode source impedance is 0.1 to several MOhm'),
     TVS('D404', 'E_CH4', block='Electrode inputs'), R('R404', '10k', 'E_CH4', 'AIN_CH4', block='Electrode inputs'),
-    C('C404', '4.7nF', 'AIN_CH4', 'GND', block='Electrode inputs', mpn='C0G 2%'),
+    C('C404', '100pF', 'AIN_CH4', 'GND', block='Electrode inputs', mpn='C0G 5%', note='RFI filter only: kept small because dry-electrode source impedance is 0.1 to several MOhm'),
     TVS('D405', 'E_REF', block='Electrode inputs'), R('R405', '10k', 'E_REF', 'AIN_REF', block='Electrode inputs'),
-    C('C405', '4.7nF', 'AIN_REF', 'GND', block='Electrode inputs', mpn='C0G 2%'),
+    C('C405', '100pF', 'AIN_REF', 'GND', block='Electrode inputs', mpn='C0G 5%', note='RFI filter only: kept small because dry-electrode source impedance is 0.1 to several MOhm'),
     Part('J2', 'Connector_Generic:Conn_01x03', 'Front electrodes', 'eeg_lab:WirePads_1x03_P1.27mm_D0.95_Drill0.5',
          {1: 'E_CH1', 2: 'E_CH2', 3: 'GND'}, block='Electrode inputs', note='Solder pads for nose-pad leads (CH1 L, CH2 R) + shield'),
     Part('J3', 'Connector_Generic:Conn_01x03', 'Rear electrodes', 'eeg_lab:WirePads_1x03_P1.27mm_D0.95_Drill0.5',
@@ -172,7 +174,7 @@ MAIN = [
     C('C603', '10uF', 'VDD_1V8', 'GND', fp=C0603, block='AFE supply and interlock'),
     C('C604', '10uF', 'VBAT', 'GND', fp=C0603, block='AFE supply and interlock'),
     # Connectors and test access
-    jumper_conn('J1', 'Connectors and test'),
+    jumper_conn('J1', 'Connectors and test', reverse=True),
     Part('J4', 'Connector_Generic:Conn_01x02', 'Cell BT1', 'eeg_lab:WirePads_1x02_P1.27mm_D0.95_Drill0.5',
          {1: 'VBAT', 2: 'GND'}, block='Connectors and test', note='Right-temple cell (with its own PCM)'),
     Part('J5', 'Connector:Conn_ARM_SWD_TagConnect_TC2030-NL', 'TC2030-NL', 'Connector:Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical',
@@ -181,6 +183,7 @@ MAIN = [
     TP('TP4', 'AFE_CS1', 'Connectors and test'), TP('TP5', 'AFE_CS2', 'Connectors and test'), TP('TP6', 'AFE_DRDY', 'Connectors and test'),
     TP('TP7', 'DBG_GPIO', 'Connectors and test'), TP('TP8', 'GND', 'Connectors and test'),
     TP('TP9', 'VBAT', 'Connectors and test'), TP('TP10', 'AVDD', 'Connectors and test'), TP('TP11', 'VDD_1V8', 'Connectors and test'),
+    TP('TP13', 'SWDIO', 'Connectors and test'), TP('TP14', 'SWDCLK', 'Connectors and test'), TP('TP15', 'NRESET', 'Connectors and test'),
     FLAG('#FLG101', 'GND', 'Connectors and test'), FLAG('#FLG102', 'VBAT', 'Connectors and test'),
     FLAG('#FLG103', 'VDD_1V8', 'Connectors and test'), FLAG('#FLG104', 'VDD_NRF', 'Connectors and test'),
     FLAG('#FLG105', 'AVDD', 'Connectors and test'),
@@ -232,11 +235,12 @@ POWER = [
     TVS('D705', 'VBUS', block='Charge input'),
     # CH3 active electrode buffer and guard driver
     Part('U801', 'Amplifier_Operational:OPA2333xxDRB', 'OPA2333AIDRBR', 'Package_SON:Texas_S-PVSON-N8',
-         {1: 'EEG_CH3', 2: 'EEG_CH3', 3: 'CH3_IN', 5: 'EEG_CH3', 6: 'CH3_GUARD', 7: 'CH3_GUARD', 4: 'GND', 8: 'VDD_3V0B', 9: 'GND'},
+         {1: 'EEG_CH3', 2: 'EEG_CH3', 3: 'CH3_IN', 5: 'EEG_CH3', 6: 'CH3_GUARD_O', 7: 'CH3_GUARD_O', 4: 'GND', 8: 'VDD_3V0B', 9: 'GND'},
          mpn='OPA2333AIDRBR', block='CH3 buffer', note='A: unity buffer for the left temple electrode; B: drives the lead shield'),
     C('C801', '100nF', 'VDD_3V0B', 'GND', block='CH3 buffer'),
     TVS('D801', 'E_CH3', block='CH3 buffer'), R('R801', '10k', 'E_CH3', 'CH3_IN', block='CH3 buffer'),
     TVS('D802', 'EEG_BIAS', block='CH3 buffer'),
+    R('R802', '1k', 'CH3_GUARD_O', 'CH3_GUARD', block='CH3 buffer', note='Isolates the guard amplifier from the shield capacitance (stability)'),
     Part('J712', 'Connector_Generic:Conn_01x03', 'Left electrodes', 'eeg_lab:WirePads_1x03_P1.27mm_D0.95_Drill0.5',
          {1: 'E_CH3', 2: 'CH3_GUARD', 3: 'EEG_BIAS'}, block='CH3 buffer', note='Temple L dome (CH3), driven shield, mastoid L (BIAS)'),
     Part('J713', 'Connector_Generic:Conn_01x03', 'Cell BT2', 'eeg_lab:WirePads_1x03_P1.27mm_D0.95_Drill0.5',
@@ -253,9 +257,9 @@ POWER = [
 
 JUMPER_PARTS = [
     Part('J1', 'Connector_Generic:Conn_01x13', 'Fingers end A', 'eeg_lab:FPC_Fingers_1x13_P0.3mm', dict(JUMPER), block='Flex jumper',
-         note='Plugs into J1 (main board)'),
+         note='Plugs into J711 (power board, left temple): finger k = J711 pin k'),
     Part('J2', 'Connector_Generic:Conn_01x13', 'Fingers end B', 'eeg_lab:FPC_Fingers_1x13_P0.3mm', {k: JUMPER[14 - k] for k in JUMPER},
-         block='Flex jumper', note='Plugs into J711 (power board). Finger k at end B continues finger 14-k of end A'),
+         block='Flex jumper', note='Plugs into J1 (main board, right temple, mounted rotated 180 deg). Finger k = J1 pin k = conductor 14-k of end A'),
 ]
 
 BOARDS = {

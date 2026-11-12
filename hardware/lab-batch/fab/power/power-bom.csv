@@ -21,6 +21,7 @@
 "R703,R704","100k","Resistor_SMD:R_0402_1005Metric","","CHG_DET = 1.44 to 1.97 V for VBUS 4.0 to 5.5 V","2",""
 "R705","56k","Resistor_SMD:R_0402_1005Metric","","","1",""
 "R801","10k","Resistor_SMD:R_0402_1005Metric","","","1",""
+"R802","1k","Resistor_SMD:R_0402_1005Metric","","Isolates the guard amplifier from the shield capacitance (stability)","1",""
 "RT701","DNP","Resistor_SMD:R_0402_1005Metric","","On-board fallback NTC; normally the cell NTC on J713 pin 2","1","DNP"
 "SW701","Side button","Button_Switch_SMD:SW_SPST_EVQP7A","Panasonic EVQ-P7A01P","Ship-mode exit / long press; side actuated","1",""
 "U7","nPM1300-QEAA","Package_DFN_QFN:QFN-32-1EP_5x5mm_P0.5mm_EP3.45x3.45mm","nPM1300-QEAA-R7","I2C 0x6B. BUCK1 1.8 V at start-up (VSET1 47k), BUCK2 off (VSET2 grounded), LDSW1 as 3.0 V LDO for U801","1",""

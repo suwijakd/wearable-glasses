@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "D:\\biomed-projects\\wearable-glasses\\hardware\\lab-batch\\main\\main.kicad_sch")
-		(date "2026-11-05T23:07:28")
+		(date "2026-11-12T07:12:51")
 		(tool "Eeschema 10.0.5")
 		(sheet
 			(number "1")
@@ -12,7 +12,7 @@
 				(title "EEG glasses lab batch - main board (right temple)")
 				(company "Wearable EEG glasses - lab batch (Proto-B)")
 				(rev "A")
-				(date "2026-11-05")
+				(date "2026-11-12")
 				(source "main.kicad_sch")
 				(comment
 					(number "1")
@@ -2161,12 +2161,14 @@
 		)
 		(comp
 			(ref "C401")
-			(value "4.7nF")
+			(value "100pF")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
-					(name "MPN") "C0G 2%")
+					(name "MPN") "C0G 5%")
+				(field
+					(name "Note") "RFI filter only: kept small because dry-electrode source impedance is 0.1 to several MOhm")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -2182,7 +2184,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "C0G 2%")
+				(value "C0G 5%")
+			)
+			(property
+				(name "Note")
+				(value "RFI filter only: kept small because dry-electrode source impedance is 0.1 to several MOhm")
 			)
 			(property
 				(name "Sheetname")
@@ -2221,12 +2227,14 @@
 		)
 		(comp
 			(ref "C402")
-			(value "4.7nF")
+			(value "100pF")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
-					(name "MPN") "C0G 2%")
+					(name "MPN") "C0G 5%")
+				(field
+					(name "Note") "RFI filter only: kept small because dry-electrode source impedance is 0.1 to several MOhm")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -2242,7 +2250,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "C0G 2%")
+				(value "C0G 5%")
+			)
+			(property
+				(name "Note")
+				(value "RFI filter only: kept small because dry-electrode source impedance is 0.1 to several MOhm")
 			)
 			(property
 				(name "Sheetname")
@@ -2281,12 +2293,14 @@
 		)
 		(comp
 			(ref "C403")
-			(value "4.7nF")
+			(value "100pF")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
-					(name "MPN") "C0G 2%")
+					(name "MPN") "C0G 5%")
+				(field
+					(name "Note") "RFI filter only: kept small because dry-electrode source impedance is 0.1 to several MOhm")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -2302,7 +2316,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "C0G 2%")
+				(value "C0G 5%")
+			)
+			(property
+				(name "Note")
+				(value "RFI filter only: kept small because dry-electrode source impedance is 0.1 to several MOhm")
 			)
 			(property
 				(name "Sheetname")
@@ -2341,12 +2359,14 @@
 		)
 		(comp
 			(ref "C404")
-			(value "4.7nF")
+			(value "100pF")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
-					(name "MPN") "C0G 2%")
+					(name "MPN") "C0G 5%")
+				(field
+					(name "Note") "RFI filter only: kept small because dry-electrode source impedance is 0.1 to several MOhm")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -2362,7 +2382,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "C0G 2%")
+				(value "C0G 5%")
+			)
+			(property
+				(name "Note")
+				(value "RFI filter only: kept small because dry-electrode source impedance is 0.1 to several MOhm")
 			)
 			(property
 				(name "Sheetname")
@@ -2401,12 +2425,14 @@
 		)
 		(comp
 			(ref "C405")
-			(value "4.7nF")
+			(value "100pF")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
-					(name "MPN") "C0G 2%")
+					(name "MPN") "C0G 5%")
+				(field
+					(name "Note") "RFI filter only: kept small because dry-electrode source impedance is 0.1 to several MOhm")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -2422,7 +2448,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "C0G 2%")
+				(value "C0G 5%")
+			)
+			(property
+				(name "Note")
+				(value "RFI filter only: kept small because dry-electrode source impedance is 0.1 to several MOhm")
 			)
 			(property
 				(name "Sheetname")
@@ -4908,6 +4938,168 @@
 				(tstamps "/")
 			)
 			(tstamps "9aff078b-fc20-5075-bbfb-8c809d2c643d")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP13")
+			(value "SWDIO")
+			(footprint "eeg_lab:TestPoint_Pad_D0.8mm_Compact")
+			(description "test point")
+			(fields
+				(field
+					(name "Footprint") "eeg_lab:TestPoint_Pad_D0.8mm_Compact")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "test point")
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "Sheetname")
+				(value "main")
+			)
+			(property
+				(name "Sheetfile")
+				(value "main.kicad_sch")
+			)
+			(property
+				(name "exclude_from_bom")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "13493f20-9dbf-596b-929a-847ca7dbaacb")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP14")
+			(value "SWDCLK")
+			(footprint "eeg_lab:TestPoint_Pad_D0.8mm_Compact")
+			(description "test point")
+			(fields
+				(field
+					(name "Footprint") "eeg_lab:TestPoint_Pad_D0.8mm_Compact")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "test point")
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "Sheetname")
+				(value "main")
+			)
+			(property
+				(name "Sheetfile")
+				(value "main.kicad_sch")
+			)
+			(property
+				(name "exclude_from_bom")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "10f4a023-5258-5eab-b24e-ed1f0dc68637")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP15")
+			(value "NRESET")
+			(footprint "eeg_lab:TestPoint_Pad_D0.8mm_Compact")
+			(description "test point")
+			(fields
+				(field
+					(name "Footprint") "eeg_lab:TestPoint_Pad_D0.8mm_Compact")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "test point")
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "Sheetname")
+				(value "main")
+			)
+			(property
+				(name "Sheetfile")
+				(value "main.kicad_sch")
+			)
+			(property
+				(name "exclude_from_bom")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "8f532802-cfc0-5e79-8d92-799e65a9e75c")
 			(units
 				(unit
 					(name "A")
@@ -7409,8 +7601,8 @@
 			(class "Default")
 			(node
 				(ref "J1")
-				(pin "9")
-				(pinfunction "Pin_9_9")
+				(pin "5")
+				(pinfunction "Pin_5_5")
 				(pintype "passive")
 			)
 			(node
@@ -7518,8 +7710,8 @@
 			(class "EEG")
 			(node
 				(ref "J1")
-				(pin "6")
-				(pinfunction "Pin_6_6")
+				(pin "8")
+				(pinfunction "Pin_8_8")
 				(pintype "passive")
 			)
 			(node
@@ -7534,8 +7726,8 @@
 			(class "EEG")
 			(node
 				(ref "J1")
-				(pin "8")
-				(pinfunction "Pin_8_8")
+				(pin "6")
+				(pinfunction "Pin_6_6")
 				(pintype "passive")
 			)
 			(node
@@ -8051,8 +8243,8 @@
 			(class "Default")
 			(node
 				(ref "J1")
-				(pin "4")
-				(pinfunction "Pin_4_4")
+				(pin "10")
+				(pinfunction "Pin_10_10")
 				(pintype "passive")
 			)
 			(node
@@ -8079,8 +8271,8 @@
 			(class "Default")
 			(node
 				(ref "J1")
-				(pin "10")
-				(pinfunction "Pin_10_10")
+				(pin "4")
+				(pinfunction "Pin_4_4")
 				(pintype "passive")
 			)
 			(node
@@ -8151,6 +8343,12 @@
 				(pintype "open_collector")
 			)
 			(node
+				(ref "TP15")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
 				(ref "U1")
 				(pin "24")
 				(pinfunction "P0.21/~{RESET}_24")
@@ -8163,8 +8361,8 @@
 			(class "Default")
 			(node
 				(ref "J1")
-				(pin "5")
-				(pinfunction "Pin_5_5")
+				(pin "9")
+				(pinfunction "Pin_9_9")
 				(pintype "passive")
 			)
 			(node
@@ -8285,6 +8483,12 @@
 				(pintype "output")
 			)
 			(node
+				(ref "TP14")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
 				(ref "U1")
 				(pin "25")
 				(pinfunction "SWDCLK_25")
@@ -8300,6 +8504,12 @@
 				(pin "2")
 				(pinfunction "SWDIO_2")
 				(pintype "bidirectional")
+			)
+			(node
+				(ref "TP13")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
 			)
 			(node
 				(ref "U1")

@@ -8,7 +8,7 @@ KiCad 10 projects for the lab-testing batch of the EEG glasses: two rigid boards
 |---|---|---|---|
 | `main/` | Main board, right temple: nRF52832, 2× ADS1292R, BMI270, AFE LDO, electrode inputs | 37.5 × 9.0 mm + 13 mm SWD tab | 4-layer, 0.8 mm, ENIG, both sides populated |
 | `power/` | Power board, left temple: nPM1300 PMIC, charge input, CH3 buffer + guard, button, RGB status | 36.0 × 9.0 mm + 13 mm USB-C tab | 4-layer, 0.8 mm, ENIG, both sides populated |
-| `jumper/` | Front flex jumper, 13 conductors at 0.3 mm pitch | 4.5 × 170 mm | 1 copper layer polyimide, PI stiffener at both ends |
+| `jumper/` | Front flex jumper, 13 conductors at 0.3 mm pitch | 4.5 × 180 mm | 1 copper layer polyimide, PI stiffener at both ends |
 | `lib/` | Custom symbols (ADS1292R, nPM1300) and footprints (TI RSM land pattern, wire pads, compact test pads, perforation, FPC fingers) | | |
 | `fab/` | Gerbers + drill (zip), BOM, pick-and-place, schematic PDF, assembly drawings, STEP/GLB/STL, `fit-check.txt` | | |
 | `tools/` | Python generators that produced Rev A (see "Regenerating") | | |
@@ -22,7 +22,7 @@ KiCad 10 projects for the lab-testing batch of the EEG glasses: two rigid boards
   - Routed: RF chain and antenna feed, both crystals and their load caps, nRF52832 supply pins and decoupling,
     exposed-pad via grids, most AFE supply/reference/VCAP/PGA decoupling and input filters, PMIC input/output caps
     and the BUCK1 inductor loop, CH3 buffer feedback, ground pours on F/In1/B and supply pours on In2.
-  - Open: **main 101 connections, power 56** (buses, supply distribution, electrode leads from the solder pads,
+  - Open: **main 103 connections, power 56** (buses, supply distribution, electrode leads from the solder pads,
     and a few AFE-local links). DRC on the routed copper: 0 clearance/short errors; only courtyard-touch warnings in
     the RF and decoupling clusters and small isolated pour islands.
   - Schematic ↔ PCB parity: 0 differences on all three projects.
@@ -60,7 +60,11 @@ KiCad 10 projects for the lab-testing batch of the EEG glasses: two rigid boards
 - **Analog supply:** a local 7 µVrms LDO from VBAT next to the AFEs, not the PMIC LDO across the flex.
   **Charge interlock in hardware:** CHG_DET (VBUSOUT divider) switches Q601, which pulls the LDO enable low
   whenever a charger is present, regardless of firmware.
-- **Jumper pinout (J1 ↔ J711)** is mirror-symmetric, so either flex contact orientation is safe: supplies sit
+- **Board orientation:** seen from its outer face with the flex end forward, a board is a left-temple board. The
+  power board mounts that way in the left temple; the main board mounts in the right temple rotated 180° in its
+  plane (antenna edge down), so J1 carries the table below in reverse pin order (J1 pin n = J711 pin 14−n).
+  Both connectors sit on the board centre line so the flex runs level across the brow.
+- **Jumper pinout (J711 pin order)** is mirror-symmetric, so a flipped flex cannot short the supplies: they sit
   on pins n and 14−n; swapped signal pairs (SCL/SDA, INT/CHG_DET, BIAS/CH3) are harmless and can be detected
   in firmware.
 
@@ -109,7 +113,7 @@ plus engineering judgement where the documents' figures were not readable:
    and whether SHPHLD presses raise a host event (the button only reaches the MCU through the PMIC).
 3. **Hirose FH26 orientation and FPC dimensions:** cable entry assumed from the board edge; jumper finger
    size (0.17 × 1.6 mm), FPC width (4.5 mm) and contact thickness (0.20 mm with stiffener) need checking
-   against the FH26 recommended FPC drawing. Measure the jumper length on the lab frame (170 mm default).
+   against the FH26 recommended FPC drawing. The path in `hardware/lab-frame` is about 169 mm connector to connector; the jumper is 180 mm.
 4. **Antenna:** 2450AT18A100E on a 9 mm board next to the head. The pi network (C113, R101, C114) is fitted
    0R/DNP; tune it on a head phantom (BU-D-08).
 5. **ADS1292R VCAP1 (1 µF X7R):** TI warns class-2 dielectrics can be piezoelectric; if head motion shows up,
@@ -117,6 +121,29 @@ plus engineering judgement where the documents' figures were not readable:
 6. **TVS leakage (TPD1E05U06):** with dry-electrode impedance in the MΩ range, nA of leakage becomes mV of
    offset; within the AFE input range, but measure it.
 7. **EVQ-P7A side button:** plunger should protrude past the lower board edge; check against the frame.
+
+## Rev A review changes (2026-11-12)
+
+- Electrode input capacitors C401–C405: 4.7 nF → **100 pF**. Only CH3 is buffered; the other electrodes are dry and
+  unbuffered (0.1 to several MΩ), where 4.7 nF would low-pass inside the EEG band and convert electrode-impedance
+  mismatch into 50 Hz error. 100 pF keeps the corner above 1.5 kHz even at 1 MΩ.
+- J1 pinout reversed and J1/J711 centred (see "Board orientation" above); J2 and J704 lead pads moved next to them.
+- SWD test pads TP13–TP15 (SWDIO, SWDCLK, NRESET) on the main board body, so a board can still be recovered after
+  the tab is snapped off.
+- R802 1 kΩ between the guard amplifier (U801B) and the lead shield, so cable capacitance cannot make it oscillate.
+
+Still open from the review (not changed):
+- **FH26 cable-entry side**: in KiCad's 3D model the flip actuator sits at the board's hinge edge. On a back-flip
+  connector the flex enters opposite the actuator, which would put the slot facing into the board. Check the Hirose
+  drawing; if so, rotate J1 and J711 by 180° (`place.py`, one number each) before routing.
+- ADS1292R GPIO1/GPIO2 are left open and default to inputs: set them as outputs in firmware (GPIO register).
+- The cells need a 10 kΩ NTC on J713 pin 2, or fit RT701 with a fixed 10 kΩ; with the pin open the charger sees a
+  cold cell and will not charge.
+- The antenna has only about 3 mm of ground clearance and sits next to J1; expect reduced range until it is tuned.
+- Flex supply conductors are 0.15 mm wide: about 1 Ω per conductor over 180 mm in ½ oz copper. Fine for these
+  currents (≈ 20 mV drop at 20 mA); widen them between the finger areas if you redraw the flex.
+- RF matching parts sit closer than their courtyards (≈ 0.25 mm pad gaps): confirm with the assembler.
+- No reverse-polarity protection on the cell pads J4/J713.
 
 ## Ordering notes
 
