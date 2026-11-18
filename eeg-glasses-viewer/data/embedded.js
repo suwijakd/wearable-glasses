@@ -378,8 +378,8 @@
       { id: 'power', name: 'Power board (left temple)', size: '36.0 × 9.0 mm + 13 mm USB-C tab', stack: '4L 0.8 mm, both sides',
         content: 'nPM1300 QFN32, charge input with reverse protection, OPA2333 CH3 buffer + guard, side button, RGB status',
         fit: '36.25 × 9.00 × 3.43 mm (bay 38.9 × 10.04 × 4.4)', open: 56 },
-      { id: 'jumper', name: 'Front flex jumper', size: '4.5 × 180 mm', stack: '1L polyimide + PI stiffeners',
-        content: '13 conductors at 0.3 mm pitch into Hirose FH26 on both boards; mirror-symmetric pinout, J1 reversed because the main board mounts rotated 180° in the right temple', fit: 'Measure the path on the lab frame', open: 0 }
+      { id: 'jumper', name: 'Front flex jumper', size: '4.5 × 195 mm', stack: '1L polyimide + PI stiffeners',
+        content: '13 conductors at 0.3 mm pitch into Hirose FH26 on both boards; mirror-symmetric pinout, J1 reversed because the main board mounts rotated 180° in the right temple', fit: 'Lab frame Rev B path ≈ 178 mm connector to connector; 195 mm leaves hinge slack', open: 0 }
     ],
     deviations: [
       'nRF52832 QFN48 on a rigid 4-layer board instead of WLCSP on rigid-flex',

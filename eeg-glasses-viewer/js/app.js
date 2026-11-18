@@ -307,6 +307,7 @@
   app.rebuild = function (keepCamera) {
     if (!this.viewer) return;
     this.invalidate();
+    this.placeBundled(this.v);
     const ctx = EEG.geo.build(this.v, this.p);
     this.viewer.load(ctx, Object.assign({}, this.vs, { parts: this.parts(), imports: EEG.imp.parts[this.v] }), keepCamera);
     if (this.state.imp.realign && EEG.imp.scan && EEG.imp.scan.landmarks) {
@@ -481,9 +482,47 @@
     else { v.updateImportPose(t); refreshPartSoon(t); }
     rememberSoon(rec);
   };
+  /* Bundled CAD (cad/product-frame.json): the frame drawn from the uploaded design, loaded once over http(s). Each part
+     replaces its procedural geometry like a user import (the import panel can remove it); a part the user has
+     imported themselves wins. Front parts sit on the procedural left pivot, temple parts are already in
+     temple-group coordinates. */
+  app.loadBundledCad = async function () {
+    const I = IMP();
+    if (this.cad !== undefined || !I.ready() || !/^https?:$/.test(location.protocol)) return;
+    this.cad = null;
+    let man;
+    try { const r = await fetch('cad/product-frame.json'); if (!r.ok) return; man = await r.json(); } catch (e) { return; }
+    const vk = man.variant || 'product', recs = {};
+    const bytes = (b64) => { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; };
+    for (const id of Object.keys(man.parts)) {
+      const d = man.parts[id];
+      try {
+        const parsed = I.parseArrays('product-frame ' + id, new Float32Array(bytes(d.pos)), new Uint32Array(bytes(d.idx)));
+        recs[id] = I.record(parsed, { mode: 'replace', frame: 'group', units: 'mm', bundled: d.frame });
+      } catch (e) { console.warn('[cad] ' + id + ': ' + ((e && e.message) || e)); }
+      delete d.pos; delete d.idx;
+    }
+    this.cad = man;
+    for (const id of Object.keys(recs)) { if (I.parts[vk][id]) I.dispose(recs[id]); else I.parts[vk][id] = recs[id]; }
+    const keepV = this.v;
+    if (keepV !== vk) { this.state.variant = vk; this.rebuild(true); this.state.variant = keepV; }
+    this.rebuild(true);
+    this.renderAll();
+  };
+  app.placeBundled = function (vk) {
+    const I = IMP(), parts = I.parts[vk];
+    if (!this.cad || !parts) return;
+    let piv = null;
+    for (const rec of Object.values(parts)) {
+      if (!rec.bundled) continue;
+      if (rec.bundled === 'front') { piv = piv || EEG.geo.pivotFront(vk, this.state.params[vk]); rec.offset = [0, Math.round(piv.y * 100) / 100, Math.round(piv.z * 100) / 100]; }
+      rec.matrix = I.matrix(rec);
+    }
+  };
   app.setImportField = function (f, i, val) {
     const t = this.state.imp.target, rec = this.impRec(t);
     if (!rec) return;
+    rec.bundled = null;   // hand-aligned from here on
     const x = parseFloat(val);
     let rebuild = false, realign = false;
     if (f === 'offset' || f === 'rot') { if (isNaN(x)) return; rec[f][+i] = x; }
@@ -894,6 +933,7 @@
       app.rebuild(false);
       $('#vpMsg').hidden = true;
       app.renderAll();
+      app.loadBundledCad();
       const mq = window.matchMedia('(prefers-color-scheme: dark)');
       const onTheme = () => { v.refreshTheme(); };
       if (mq.addEventListener) mq.addEventListener('change', onTheme);

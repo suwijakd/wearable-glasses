@@ -8,7 +8,7 @@ KiCad 10 projects for the lab-testing batch of the EEG glasses: two rigid boards
 |---|---|---|---|
 | `main/` | Main board, right temple: nRF52832, 2× ADS1292R, BMI270, AFE LDO, electrode inputs | 37.5 × 9.0 mm + 13 mm SWD tab | 4-layer, 0.8 mm, ENIG, both sides populated |
 | `power/` | Power board, left temple: nPM1300 PMIC, charge input, CH3 buffer + guard, button, RGB status | 36.0 × 9.0 mm + 13 mm USB-C tab | 4-layer, 0.8 mm, ENIG, both sides populated |
-| `jumper/` | Front flex jumper, 13 conductors at 0.3 mm pitch | 4.5 × 180 mm | 1 copper layer polyimide, PI stiffener at both ends |
+| `jumper/` | Front flex jumper, 13 conductors at 0.3 mm pitch | 4.5 × 195 mm | 1 copper layer polyimide, PI stiffener at both ends |
 | `lib/` | Custom symbols (ADS1292R, nPM1300) and footprints (TI RSM land pattern, wire pads, compact test pads, perforation, FPC fingers) | | |
 | `fab/` | Gerbers + drill (zip), BOM, pick-and-place, schematic PDF, assembly drawings, STEP/GLB/STL, `fit-check.txt` | | |
 | `tools/` | Python generators that produced Rev A (see "Regenerating") | | |
@@ -113,7 +113,8 @@ plus engineering judgement where the documents' figures were not readable:
    and whether SHPHLD presses raise a host event (the button only reaches the MCU through the PMIC).
 3. **Hirose FH26 orientation and FPC dimensions:** cable entry assumed from the board edge; jumper finger
    size (0.17 × 1.6 mm), FPC width (4.5 mm) and contact thickness (0.20 mm with stiffener) need checking
-   against the FH26 recommended FPC drawing. The path in `hardware/lab-frame` is about 169 mm connector to connector; the jumper is 180 mm.
+   against the FH26 recommended FPC drawing. The path in the Rev B lab frame (`hardware/lab-frame`, built on the uploaded Wayfarer model) is about 178 mm
+   connector to connector; the jumper is 195 mm to leave slack for the two hinge loops.
 4. **Antenna:** 2450AT18A100E on a 9 mm board next to the head. The pi network (C113, R101, C114) is fitted
    0R/DNP; tune it on a head phantom (BU-D-08).
 5. **ADS1292R VCAP1 (1 µF X7R):** TI warns class-2 dielectrics can be piezoelectric; if head motion shows up,
@@ -140,7 +141,7 @@ Still open from the review (not changed):
 - The cells need a 10 kΩ NTC on J713 pin 2, or fit RT701 with a fixed 10 kΩ; with the pin open the charger sees a
   cold cell and will not charge.
 - The antenna has only about 3 mm of ground clearance and sits next to J1; expect reduced range until it is tuned.
-- Flex supply conductors are 0.15 mm wide: about 1 Ω per conductor over 180 mm in ½ oz copper. Fine for these
+- Flex supply conductors are 0.15 mm wide: about 1.1 Ω per conductor over 195 mm in ½ oz copper. Fine for these
   currents (≈ 20 mV drop at 20 mA); widen them between the finger areas if you redraw the flex.
 - RF matching parts sit closer than their courtyards (≈ 0.25 mm pad gaps): confirm with the assembler.
 - No reverse-polarity protection on the cell pads J4/J713.

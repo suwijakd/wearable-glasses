@@ -514,6 +514,8 @@
     return { prof: pr, front: range(-9, -47.9), rear: range(-47.6, pr.zB + W) };
   }
   G.productBays = productBays;
+  /* Left hinge pivot in front-group coordinates for a parameter set (bundled CAD is placed on it). */
+  G.pivotFront = function (variant, p) { return frameInfo({ p, isProto: variant === 'proto' }).pivotF.L.clone(); };
 
   function placeTemples(ctx) {
     const p = ctx.p, fi = ctx.fi;
@@ -611,11 +613,18 @@
   }
 
   /* ---------------- temple tip curve ---------------- */
+  /* Ear-bend centre line after the bend point, at templeLen - lenBend = L0. The product follows the uploaded
+     Wayfarer-style design (hardware/lab-frame/tools/export_workbench.py, cad/product-frame.json tipCentreLocal), whose
+     tip centre also sits about 2.6 mm further inboard than the parametric housing's. */
+  const TIP = {
+    proto: { L0: 42.25, off: [[-1.8, -7, -11], [-4.2, -19, -21], [-5.6, -31, -27]] },
+    product: { L0: 43.5, off: [[-3.95, -2.2, -10.1], [-7.3, -7.9, -20.4], [-11.2, -13.1, -30.6], [-14.5, -15.4, -38.7]] }
+  };
   function tipCurvePts(ctx, s, xt, yt, zStart) {
-    const p = ctx.p;
-    const k = (p.templeLen - p.lenBend) / 42.25;
+    const p = ctx.p, tc = ctx.isProto ? TIP.proto : TIP.product;
+    const k = (p.templeLen - p.lenBend) / tc.L0;
     const P1 = V(xt, yt, -p.lenBend);
-    const off = [[-1.8, -7, -11], [-4.2, -19, -21], [-5.6, -31, -27]];
+    const off = tc.off;
     return [V(xt, yt, zStart), P1].concat(off.map((o) => V(P1.x + s * o[0] * k, P1.y + o[1] * k, P1.z + o[2] * k)));
   }
   function onTip(pts, u, s) {
@@ -654,10 +663,10 @@
     const pts = [];
     for (const s of [1, -1]) {
       const pv = fi.pivotF[s > 0 ? 'L' : 'R'];
-      const xs = [fi.xRimOut - 2.5, fi.xc + fi.a * 0.7, fi.xc, fi.xc - fi.a * 0.7];
+      const xs = [fi.xc + fi.a * 0.7, fi.xc, fi.xc - fi.a * 0.7];   // straight from behind the endpiece to the brow
       const side = [
         [pv.x + s * 0.6, fi.yh + 2.4, pv.z + 0.5],
-        [s * (fi.xEndOut - fi.Tf / 2 - 1), fi.yh + 3.6, pv.z + 2.8]
+        [s * (fi.xEndOut - fi.Tf - KOFF - 2.2), fi.yh + 3.0, pv.z + 4.0]  // head side of the hinge, behind the endpiece
       ].concat(xs.map((x) => [s * x, rimMidTop(ctx, x), zc(x)]), [[s * (p.DBL / 2 - 0.4), fi.bridgeMid, zc(p.DBL / 2)]]);
       if (s > 0) pts.push(...side); else pts.push(...side.reverse());
       if (s > 0) pts.push([0, fi.bridgeMid, zc(0)]);

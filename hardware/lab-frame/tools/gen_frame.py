@@ -1,4 +1,6 @@
-"""Printable lab frame for the lab-batch boards and dry electrodes.
+"""Printable lab frame Rev A (rectangular, superseded by gen_frame_b.py) for the lab-batch boards and dry electrodes.
+
+Kept for reference and for its helpers (box, cyl_z, write_stl, report), which gen_frame_b.py imports.
 
 Parts (all in mm, exported in print orientation to ../stl):
   front              rims, brow bar with a flex channel on the rear face, hinge lugs, nose-pad arms with electrode cups
@@ -23,7 +25,7 @@ sys.path.insert(0, os.path.join(HERE, '.pylib'))
 from manifold3d import Manifold, CrossSection, JoinType, set_circular_segments  # noqa: E402
 
 set_circular_segments(64)
-OUT = os.path.join(HERE, '..', 'stl')
+OUT = os.path.join(HERE, '..', 'stl-rev-a')   # Rev A outputs (not kept in git; Rev B is gen_frame_b.py -> ../stl)
 
 # ---------------------------------------------------------------- parameters
 A, B, DBL, RIM, D = 50.0, 39.0, 20.0, 4.6, 6.0      # lens box, bridge, rim width, front depth

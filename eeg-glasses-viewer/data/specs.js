@@ -38,7 +38,7 @@
   ];
 
   /* Bump when default proportions change, so browsers drop saved parameters from older geometry. */
-  EEG.paramsVersion = 2;
+  EEG.paramsVersion = 3;
 
   /* Parameter definitions. `only` limits a parameter to one variant. */
   EEG.paramDefs = [
@@ -49,7 +49,7 @@
     { g: 'Frame front', key: 'rimD',  label: 'Front depth',          unit: 'mm', min: 3.5, max: 9, step: 0.1 },
     { g: 'Frame front', key: 'endW',  label: 'Endpiece width',       unit: 'mm', min: 3, max: 12, step: 0.5 },
     { g: 'Frame front', key: 'tilt',  label: 'Pantoscopic tilt',     unit: '°',  min: 0, max: 14, step: 0.5 },
-    { g: 'Frame front', key: 'wrap',  label: 'Face-form wrap',       unit: '°',  min: 0, max: 12, step: 0.5 },
+    { g: 'Frame front', key: 'wrap',  label: 'Face-form wrap',       unit: '°',  min: 0, max: 30, step: 0.5 },
     { g: 'Frame front', key: 'browH', label: 'Brow-bar height',      unit: 'mm', min: 2, max: 16, step: 0.5, only: 'proto' },
     { g: 'Temples',     key: 'templeLen', label: 'Temple length',    unit: 'mm', min: 130, max: 160, step: 1 },
     { g: 'Temples',     key: 'lenBend',   label: 'Length to bend',   unit: 'mm', min: 85, max: 115, step: 0.5 },
@@ -407,8 +407,9 @@
              'Electronics split across the temples (main board right, power left) with a cell in the rear of each temple for left/right balance. Montage is provisional until the Proto-A study down-selects sites.',
     targets: { mass: 45, noseLoad: 25, battLife: 16 },
     params: {
-      A: 50, B: 39, DBL: 20, rimW: 4.6, rimD: 6.2, endW: 5, tilt: 8, wrap: 6, droop: 7,
-      templeLen: 143, lenBend: 97, templeH: 12.5, templeHr: 10.8, templeT: 6.0, wall: 0.8,
+      // front and temples follow the uploaded Wayfarer-style design (bundled CAD in cad/, see FR-01)
+      A: 55, B: 42.5, DBL: 20, rimW: 2.6, rimD: 3.5, endW: 9, tilt: 8, wrap: 27.5, droop: 5.5,
+      templeLen: 147, lenBend: 103.5, templeH: 12.8, templeHr: 10.8, templeT: 6.9, wall: 0.8,
       afe: 'compact',
       battT: 3.8, battW: 8.5, battL: 30, whL: 320,
       headBreadth: 152, headLength: 195, earDist: 98, PD: 63
@@ -432,7 +433,7 @@
       { id: 'FR-01', name: 'Frame front', cat: 'frame', sub: 'Chassis', group: 'front', side: 'C', qty: 1, mass: 7.6, cost: 1.3,
         material: 'TR90 (thermoplastic nylon), black', process: 'Injection molded, 2-cavity; molded flex channel, pad mounts and hinge-insert bosses',
         supplier: 'TR90 eyewear molder (TBD)', status: 'concept',
-        desc: 'One-piece front: a flat brow line runs across the keyhole bridge, and the endpieces flare out into blocks that carry the temple section forward, so front and temple meet on a flush parting line. A 3.0 × 0.5 mm flex channel runs along the brow. TR90 is light (1.14 g/cm³) and opticians can heat-adjust it.',
+        desc: 'One-piece Wayfarer-style front from the uploaded design (nutty-upload/glasses_*.step), shown as bundled CAD: a wrapped brow line, molded nose pads and endpieces that sweep back to the hinge knuckles. The flex runs in a shallow channel on the brow’s rear face. TR90 is light (1.14 g/cm³) and opticians can heat-adjust it. Remove the CAD in the import panel to see the parametric front.',
         specs: { 'Eye size (A)': '{A} mm', 'Bridge (DBL)': '{DBL} mm', 'Rim face (side)': '{rimW} mm', 'Front depth': '{rimD} mm', 'Face-form wrap': '{wrap}°', 'Min wall': '1.2 mm', 'Draft': '≥ 1°' },
         explode: {} },
       { id: 'OP-01', name: 'Lens L', cat: 'optics', sub: 'Lens', group: 'front', side: 'L', qty: 1, mass: 2.8, cost: 0.6,
@@ -470,7 +471,7 @@
       /* ---------------- Right temple (main electronics) ---------------- */
       { id: 'FR-02', name: 'Temple R — outer shell', cat: 'frame', sub: 'Housing', group: 'templeR', side: 'R', qty: 1, mass: 2.6, cost: 0.9,
         material: 'PA12 / TR90 shell, TPE soft-touch overmold', process: 'Two-shot injection molded', supplier: 'Molder (TBD)', status: 'concept',
-        desc: 'Main structural half of the right temple; holds the main board and the right cell. The section tapers from the hinge to the cell bay, then flows into the ear tip.',
+        desc: 'Main structural half of the right temple; holds the main board and the right cell. Outer surface from the uploaded design, thickened on the head side to about 6.9 mm and slightly taller next to the hinge and at the rear of the cell (same shell as the lab frame Rev B). The parametric electronics are placeholders and do not follow the CAD pockets exactly.',
         specs: { 'Height': '{templeH} → {templeHr} mm', 'Thickness': '{templeT} mm', 'Wall': '{wall} mm', 'Droop': '{droop}°' }, explode: { out: 16 } },
       { id: 'FR-03', name: 'Temple R — inner cover', cat: 'frame', sub: 'Housing', group: 'templeR', side: 'R', qty: 1, mass: 1.4, cost: 0.5,
         material: 'PC/ABS', process: 'Injection molded; 2 screws for EVT, laser weld for DVT', supplier: 'Molder (TBD)', status: 'concept',

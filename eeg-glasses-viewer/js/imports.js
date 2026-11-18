@@ -55,6 +55,15 @@
     if (st.tris > I.MAX_TRIS) { geoms.forEach((g) => g.dispose()); throw new Error((st.tris / 1e6).toFixed(1) + ' M triangles is too many (limit ' + I.MAX_TRIS / 1e6 + ' M); decimate the mesh first'); }
     return Object.assign({ name, size: file.size, fmt, geoms }, st);
   };
+  /* A mesh given as float32 xyz positions and uint32 triangle indices (bundled CAD). */
+  I.parseArrays = function (name, pos, idx) {
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.BufferAttribute(pos, 3));
+    g.setIndex(new T.BufferAttribute(idx, 1));
+    const geoms = [clean(g)].filter(Boolean);
+    if (!geoms.length) throw new Error('no triangles found');
+    return Object.assign({ name, size: pos.byteLength + idx.byteLength, fmt: 'json', geoms }, stats(geoms));
+  };
   function parseGLTF(data) {
     return new Promise((res, rej) => new A.GLTFLoader().parse(data, '', res, (e) => {
       const m = String((e && e.message) || e);

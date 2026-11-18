@@ -84,6 +84,15 @@ remembered in this browser per file name and size, so loading the same file agai
 placement. Files up to 300 MB / 4 M triangles are accepted; decimate larger scans first.
 Draco- or meshopt-compressed GLB and glTF with external files are not supported.
 
+**Bundled product frame (`cad/`).** When the page is served over http(s), it loads `cad/product-frame.json` (meshes as base64 arrays,
+since published artifacts do not serve GLB). These are the uploaded Wayfarer-style design: front, lenses, hinge pins, and temple shells, covers and
+tips (the lab frame Rev B temples without the lab-only holes). They replace the Product variant's frame parts like
+a CAD import, marked **CAD** in the part list. Front parts follow the procedural hinge pivot and temple parts follow
+the temple groups, so they fold and move with the parameters. Remove one in the import panel to see the parametric
+part. The parametric electronics stay placeholders (boards from 10 mm behind the hinge), so in x-ray they do not
+follow the CAD pockets exactly. From `file://` nothing is loaded. Regenerate with
+`hardware/lab-frame/tools/export_workbench.py`.
+
 ## Embedded section and code pack
 
 The **Embedded** page covers the electronics, PCB and firmware for both variants: block diagram,

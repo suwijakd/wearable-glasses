@@ -19,7 +19,7 @@ from sexpr import find  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, '..'))
 MM = pcbnew.FromMM
-LENGTH_MM = 180.0
+LENGTH_MM = 195.0
 WIDTH_MM = 13 * 0.3 + 0.6   # 4.5 mm; confirm against the FH26 recommended FPC width
 FINGER = 'FPC_Fingers_1x13_P0.3mm'
 

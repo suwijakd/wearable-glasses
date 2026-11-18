@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "D:\\biomed-projects\\wearable-glasses\\hardware\\lab-batch\\jumper\\jumper.kicad_sch")
-		(date "2026-11-12T07:12:04")
+		(date "2026-11-17T21:55:47")
 		(tool "Eeschema 10.0.5")
 		(sheet
 			(number "1")
@@ -12,7 +12,7 @@
 				(title "EEG glasses lab batch - front flex jumper")
 				(company "Wearable EEG glasses - lab batch (Proto-B)")
 				(rev "A")
-				(date "2026-11-12")
+				(date "2026-11-17")
 				(source "jumper.kicad_sch")
 				(comment
 					(number "1")

@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/drc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-11-12T07:12:07",
+    "date": "2026-11-17T21:55:51",
     "ignored_checks": [
         {
             "description": "Footprint has no courtyard defined",
@@ -69,20 +69,20 @@
             "description": "Missing connection between items",
             "items": [
                 {
-                    "description": "Pad 13 [/GND] of J1 on F.Cu",
+                    "description": "Track [/GND] on F.Cu, length 192.8000 mm",
                     "pos": {
                         "x": 1.1,
                         "y": 0.45
                     },
-                    "uuid": "905a0266-5695-4300-8ec1-93a3f336b3ce"
+                    "uuid": "bfb5a240-715b-45b3-97bc-3aec497bc274"
                 },
                 {
-                    "description": "Pad 7 [/GND] of J1 on F.Cu",
+                    "description": "Track [/GND] on F.Cu, length 192.8000 mm",
                     "pos": {
                         "x": 1.1,
                         "y": 2.25
                     },
-                    "uuid": "15f3a917-6e95-4831-a657-517f8a021a37"
+                    "uuid": "56489566-cedc-48ea-aff2-cd772c80e91b"
                 }
             ],
             "severity": "error",
@@ -92,20 +92,20 @@
             "description": "Missing connection between items",
             "items": [
                 {
-                    "description": "Pad 7 [/GND] of J1 on F.Cu",
+                    "description": "Track [/GND] on F.Cu, length 192.8000 mm",
                     "pos": {
                         "x": 1.1,
                         "y": 2.25
                     },
-                    "uuid": "15f3a917-6e95-4831-a657-517f8a021a37"
+                    "uuid": "56489566-cedc-48ea-aff2-cd772c80e91b"
                 },
                 {
-                    "description": "Track [/GND] on F.Cu, length 177.8000 mm",
+                    "description": "Track [/GND] on F.Cu, length 192.8000 mm",
                     "pos": {
                         "x": 1.1,
                         "y": 4.05
                     },
-                    "uuid": "84119a44-6a52-40c9-88be-490df97c8cc2"
+                    "uuid": "f4ea8b27-e539-4ffd-8a1d-2b727fcdb59d"
                 }
             ],
             "severity": "error",
@@ -115,20 +115,20 @@
             "description": "Missing connection between items",
             "items": [
                 {
-                    "description": "Track [/VBAT] on F.Cu, length 177.8000 mm",
+                    "description": "Track [/VBAT] on F.Cu, length 192.8000 mm",
                     "pos": {
                         "x": 1.1,
                         "y": 0.75
                     },
-                    "uuid": "007c647b-0ba6-4551-a246-5320f384ef93"
+                    "uuid": "045622ab-8eaf-47f7-ad88-68fe1041c67c"
                 },
                 {
-                    "description": "Track [/VBAT] on F.Cu, length 177.8000 mm",
+                    "description": "Track [/VBAT] on F.Cu, length 192.8000 mm",
                     "pos": {
                         "x": 1.1,
                         "y": 3.75
                     },
-                    "uuid": "dfcce7de-d28b-44ad-8589-926bbc216890"
+                    "uuid": "d3d0fa66-1628-441c-9455-36b283149649"
                 }
             ],
             "severity": "error",
@@ -138,20 +138,20 @@
             "description": "Missing connection between items",
             "items": [
                 {
-                    "description": "Track [/VDD_1V8] on F.Cu, length 177.8000 mm",
+                    "description": "Track [/VDD_1V8] on F.Cu, length 192.8000 mm",
                     "pos": {
                         "x": 1.1,
                         "y": 1.05
                     },
-                    "uuid": "f7871c82-7609-40fa-a81f-6cde63ef3d84"
+                    "uuid": "2867b647-85dd-4d24-9ac0-f70fbc3738e5"
                 },
                 {
-                    "description": "Track [/VDD_1V8] on F.Cu, length 177.8000 mm",
+                    "description": "Track [/VDD_1V8] on F.Cu, length 192.8000 mm",
                     "pos": {
                         "x": 1.1,
                         "y": 3.45
                     },
-                    "uuid": "8137e274-14ae-4e9e-9ddc-85008f72a171"
+                    "uuid": "0278c789-28db-4b54-8da9-569a5c781efc"
                 }
             ],
             "severity": "error",

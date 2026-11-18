@@ -1,56 +1,105 @@
-# Lab frame (3D-printable), Rev A
+# Lab frame (3D-printable), Rev B
 
-A printable glasses frame that houses the lab-batch boards (`../lab-batch`), two pouch cells, the flex jumper and
-six dry electrodes. It is a bench and wear-trial fixture, not the product industrial design: the brow is tall so
-the 4.5 mm flex can run level behind it, and the temples are 6.6 mm thick.
+A printable glasses frame for the lab-batch boards (`../lab-batch`), two pouch cells, the flex jumper and six dry
+electrodes. Rev B is built on the uploaded Wayfarer-style design (`nutty-upload/glasses_ไฟล์ปริ้น.step`). The outer surface of
+every part is that design. Everything added for the electronics sits on the head side or inside.
 
 ![assembly](renders/assembly.png)
 
-## Parts (`stl/`, already in print orientation)
+## What changed from the uploaded design
 
-| File | Print face on the bed | Notes |
-|---|---|---|
-| `front.stl` | Front face | Flex channel, hinge lugs and nose-pad arms point up. 151 × 53 × 19 mm |
-| `temple_left_tray.stl` | Inner (head) face | Power board + cell. Needs support only under the hinge lug |
-| `temple_right_tray.stl` | Inner (head) face | Main board + cell |
-| `temple_left_lid.stl` | Outer face | LED holes, two Ø3.1 holes for charge contacts |
-| `temple_right_lid.stl` | Outer face | |
-| `assembly.stl` | — | Wearing position, for viewing only |
+The uploaded temples are 4.3 mm thick and 10.7–15.5 mm tall. The board envelopes are 3.28 / 3.43 mm thick and 9.0 mm
+wide, and the cell is 3.8 mm thick, so the electronics do not fit as drawn. The generator changes only what it must:
 
-Suggested: PETG or PA12, 0.2 mm layers (0.12 mm for the lids), 3 perimeters, 0.4 mm nozzle. SLA/MJF also works;
-holes are drawn at nominal size, so ream the Ø1.7 hinge holes after printing.
+- **Temples, thicker on the head side:** about 2.4 mm is added (more where the inner face bows outward, so the inner
+  face is flat along each pocket). The temples are about 6.9 mm thick from just behind the hinge to just behind the
+  temple electrode, then blend back into the original ear bend.
+- **Temples, taller in two places:** up to 19 % taller right behind the hinge and at the rear of the cell, blended
+  over about 10 mm. The original temple is too low there for a 9.4 mm board pocket (or 8.9 mm cell pocket) plus walls.
+  Elsewhere the height is unchanged.
+- **Pockets:** the pockets open toward the head and are closed by an inner cover. The outer surface has no seam
+  and no screws.
+- **Front:** adds a 0.3 mm flex recess along the brow's rear face and two nose-pad electrode bosses. The uploaded
+  hinge knuckles and Ø1.0 pin holes are kept.
+
+![pockets](renders/temple_left_pockets.png)
+
+*Left temple, inner side with the cover removed: power-board envelope (orange) and cell (blue) in their pockets.*
+
+## Parts (`stl/`)
+
+| File | Notes |
+|---|---|
+| `front.stl` | Uploaded front with the flex recess and nose-pad electrode cups (Ø6.2 × 2.5, lead hole, lead groove up the bridge). Exported front face down. |
+| `temple_left_shell.stl` | Power board and cell BT2. Side-button slot in the lower wall; LED light holes and two Ø3.1 charge-contact holes through the outer wall. Temple and mastoid electrode cups, lead groove, strap eyelet. |
+| `temple_right_shell.stl` | Main board (rotated 180°, antenna edge down) and cell BT1. Electrode cups, groove and eyelet as on the left. |
+| `temple_*_cover.stl` | Inner covers, 1.0 mm. Flex slot at the front; 2 × M1.6 screws (one in the divider, one behind the cell). |
+| `lens_left.stl`, `lens_right.stl` | The uploaded lenses, optional (demo lenses). |
+| `assembly.stl` | Wearing position, for viewing only. |
+
+Shells and covers are in wearing position (the shell's open side faces +X for the left temple). Print the shells
+cover side up with supports under the curved outer face. The covers have a 6° kink at the divider, so print them
+flat on their pocket side with a little support.
+
+The pocket walls are 0.6–1.0 mm, so SLA or MJF (PA12) is the better choice. FDM with a 0.4 mm nozzle works at
+0.12 mm layers but the thinnest walls will be one or two lines.
 
 ## What goes where
 
-- **Right temple:** main board in the front bay, **rotated 180° (antenna edge down)**, connector end toward the hinge,
-  resting on foam tape; cell BT1 in the rear bay. CH4 dome in the cup above the ear, REF in the cup on the tip.
-- **Left temple:** power board, top edge up, button through the slot in the lower wall; cell BT2 behind it.
-  CH3 dome above the ear, BIAS on the tip.
-- **Front:** CH1 (left) and CH2 (right) in the nose-pad cups; their leads run up the rim groove into the brow
-  channel and through the right hinge to J2. The flex jumper lies in the brow channel (hold it with Kapton tape)
-  and enters each temple on the head side of the hinge pin.
-- **Electrode cups:** Ø6.2 × 2.5 mm with a Ø1.6 lead hole, sized for 6 mm sintered Ag/AgCl pellets or 6 mm dome
-  bases. Change `ELEC_R` / `ELEC_DEPTH` in `tools/gen_frame.py` for other electrodes.
-- **Hardware:** 2 × M1.6 × 12 screws as hinge pins (thread into the lower lug), 6 × M1.6 × 4 self-tapping screws
-  for the lids, optional elastic strap through the Ø2.2 eyelets on the tips for electrode pressure.
+- **Flex jumper:** runs in the brow recess. At each hinge it passes on the head side of the pin, runs along the
+  temple's inner face and enters the pocket through the cover's flex slot. The board's connector end sits 1.4 mm
+  behind the pocket front so the flex can turn into it. The path is about 178 mm connector to connector. The jumper is
+  now 195 mm (`../lab-batch/tools/gen_jumper.py`), which leaves slack for the two hinge loops: a 90° fold pulls about
+  3–4 mm of flex per hinge.
+- **Boards:** sit on the cover side of the pocket on foam tape, with 0.8–1.0 mm spare toward the outer wall. The power
+  board goes in the left temple in its natural orientation. The main board goes in the right temple rotated 180° in
+  its plane.
+- **Electrodes:** each cup is Ø6.2 × 2.5 mm with a lead hole, sized for 6 mm pellets or dome bases.
+  - Nose pads: CH1 (left), CH2 (right).
+  - Temple cups above the ear: CH3 (left), CH4 (right).
+  - Mastoid cups on the tips: BIAS (left), REF (right).
+  - Leads from the tip run in the inner-face groove to the temple cup, then in a groove under the cover into the
+    cell pocket. They pass the cell (0.5 mm spare) and go through the divider notch to the board.
+- **Hardware:**
+  - 4 × M1.6 × 4 self-tapping screws (covers).
+  - Ø1.0 × ~10 mm pins for the hinges (steel pin or paper-clip wire).
+  - Optional elastic strap through the Ø2.2 eyelets.
 
-## Checked by the generator
+## Checked by the generator (`tools/gen_frame_b.py`)
 
-All five parts are single closed solids. In the assembly the front and temples do not intersect, the board
-envelopes (37.75 × 9.0 × 3.28 and 36.25 × 9.0 × 3.43 mm) and a 30 × 8.5 × 3.8 mm cell sit in their bays without
-touching tray or lid (about 1 mm spare under the lid), and the flex path is about 169 mm against the 180 mm jumper.
-Inside width between temples 138 mm, overall width 151 mm.
+- All parts are single closed solids. Front and temples do not intersect (0.03 mm³, mesh tolerance, the same as the
+  uploaded model). A temple folded 15–90° about the uploaded pin does not hit the front.
+- The board envelopes (37.75 × 9.0 × 3.28 and 36.25 × 9.0 × 3.43 mm) and a 30 × 8.5 × 3.8 mm cell sit in their
+  pockets without touching shell or cover.
+- Thinnest pocket wall: 0.61 mm, at the hinge end of the board pocket.
+- Inside width between the temples: 139.5 mm.
 
-Not checked: nothing has been printed or fitted. The hinge has no spring and opens about 7° past square by
-design; nose-pad position and temple drop follow a mid-size head and are parameters in the script. Board hold-down
-is foam tape, not printed clips.
+Not checked: nothing has been printed or fitted, and the hinge has no spring. The STEP's front has one face that
+gmsh cannot mesh (on the left lens rim), so the front is rebuilt from its right half mirrored. The uploaded design
+is symmetric, so nothing is lost.
 
 ## Regenerate
 
 ```bash
-"$LOCALAPPDATA/Programs/KiCad/10.0/bin/python.exe" -m pip install --target tools/.pylib manifold3d
+"$LOCALAPPDATA/Programs/KiCad/10.0/bin/python.exe" -m pip install --target tools/.pylib manifold3d gmsh==4.15.2
+```
+
+pip's `--target` install leaves out gmsh's DLL: copy `gmsh-4.15.dll` from the wheel into `tools/.pylib`.
+
+```bash
+"$LOCALAPPDATA/Programs/KiCad/10.0/bin/python.exe" tools/step_bodies.py "../../nutty-upload/glasses_ไฟล์ปริ้น.step" upload-bodies
 ```
 
 ```bash
-"$LOCALAPPDATA/Programs/KiCad/10.0/bin/python.exe" tools/gen_frame.py
+"$LOCALAPPDATA/Programs/KiCad/10.0/bin/python.exe" tools/gen_frame_b.py
 ```
+
+```bash
+"$LOCALAPPDATA/Programs/KiCad/10.0/bin/python.exe" tools/export_workbench.py
+```
+
+- `step_bodies.py` splits the STEP into `upload-bodies/body_1..5.stl` (temple R, temple L, front, lens L, lens R).
+- `upload_model.py` loads them in the project frame. The front's mesh gap is why the front is mirrored.
+- `gen_frame_b.py` writes `stl/`.
+- `export_workbench.py` writes the product CAD the workbench loads (`../../eeg-glasses-viewer/cad/`).
+- `gen_frame.py` is the superseded rectangular Rev A. It is kept for its helpers, and its STLs are in git history.
