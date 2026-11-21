@@ -25,17 +25,19 @@ MAIN_FIXED = {
     'J1': (2.1, 4.5, 0, F),          # FH26 flex connector, cable to the hinge
     'J2': (5.0, 5.6, 0, F),           # front electrode pads (THT)
     'AE101': (6.3, 1.25, 0, F),       # chip antenna on the top edge, feed (pad 1) toward the front
-    'U1': (13.9, 4.5, 180, F),        # ANT and crystal pins face the front
+    'U1': (13.9, 4.85, 180, F),       # ANT and crystal pins face the front; 0.35 mm below centre so the SPI pins on
+                                      # the top edge get room to fan out (the bottom-edge pins are mostly unused)
     # RF chain: ANT -> L103 -> RF_50 (C112 Nordic shunt, C113 pi shunt) -> R101 -> RF_FEED (C114 shunt) -> antenna
-    'L103': (9.25, 4.3, 180, F),
-    'C112': (8.25, 4.785, 270, F),
-    'C113': (7.4, 4.785, 270, F),
-    'R101': (6.6, 3.815, 90, F),
-    'C114': (5.4, 3.335, 180, F),
+    'L103': (9.25, 4.65, 180, F),     # RF chain follows U1 down 0.35 mm: ANT pin -> L103 stays straight
+    'C112': (8.25, 5.135, 270, F),
+    'C113': (7.4, 5.135, 270, F),
+    'R101': (6.6, 4.165, 90, F),
+    'C114': (5.4, 3.685, 180, F),
     'X101': (8.4, 7.4, 180, F),       # 32 MHz next to XC1/XC2
     'X102': (19.7, 7.55, 180, F),     # 32.768 kHz next to XL1/XL2 (pad 1 = XL1 on the left)
-    'U2': (24.3, 4.5, 0, F),
-    'U3': (30.9, 4.5, 0, F),
+    # AFEs rotated so the SPI side (pins 17-22) faces the top edge, in line with the nRF52832 SPI pins (14-22)
+    'U2': (24.3, 4.5, 90, F),
+    'U3': (30.9, 4.5, 90, F),
     'J3': (35.4, 1.0, 0, F),          # rear electrode pads (THT): CH4, REF, shield
     'J4': (35.85, 6.4, 0, F),         # cell BT1 (THT)
     'U4': (19.3, 4.5, 90, B),         # IMU on the inner face between MCU and AFE A
@@ -75,13 +77,14 @@ MAIN_AUTO = [
 
 MAIN_KEEPOUTS = [dict(name='ANT keep-out', poly=[(3.9, 0.0), (9.3, 0.0), (9.3, 3.0), (3.9, 3.0)])]
 
-# In2 carries the supplies under the parts that use them; F, In1 and B are ground.
+# 6 layers: F parts/signals | In1 solid GND | In2, In3 signals | In4 supply pours (GND elsewhere) | B parts/signals.
+# In4 carries the supplies under the parts that use them; F, In1 and B are ground.
 MAIN_ZONES = [
-    dict(net='VDD_NRF', layer='In2', poly=[(9.4, 0.4), (17.6, 0.4), (17.6, 8.6), (9.4, 8.6)], prio=2),
-    dict(net='AVDD', layer='In2', poly=[(20.6, 0.4), (33.4, 0.4), (33.4, 8.6), (20.6, 8.6)], prio=2),
-    dict(net='VDD_1V8', layer='In2', poly=[(0.4, 3.4), (9.2, 3.4), (9.2, 8.6), (0.4, 8.6)], prio=1),
-    dict(net='VDD_1V8', layer='In2', poly=[(17.8, 0.4), (20.4, 0.4), (20.4, 8.6), (17.8, 8.6)], prio=1),
-    dict(net='VBAT', layer='In2', poly=[(33.6, 0.4), (37.2, 0.4), (37.2, 8.6), (33.6, 8.6)], prio=1),
+    dict(net='VDD_NRF', layer='In4', poly=[(9.4, 0.4), (17.6, 0.4), (17.6, 8.6), (9.4, 8.6)], prio=2),
+    dict(net='AVDD', layer='In4', poly=[(20.6, 0.4), (33.4, 0.4), (33.4, 8.6), (20.6, 8.6)], prio=2),
+    dict(net='VDD_1V8', layer='In4', poly=[(0.4, 3.4), (9.2, 3.4), (9.2, 8.6), (0.4, 8.6)], prio=1),
+    dict(net='VDD_1V8', layer='In4', poly=[(17.8, 0.4), (20.4, 0.4), (20.4, 8.6), (17.8, 8.6)], prio=1),
+    dict(net='VBAT', layer='In4', poly=[(33.6, 0.4), (37.2, 0.4), (37.2, 8.6), (33.6, 8.6)], prio=1),
 ]
 
 
@@ -107,15 +110,15 @@ def main_pre(b):
     for xt, pad in (('X101', '1'), ('X101', '3'), ('X102', '1'), ('X102', '2')):
         (px, py), net, _, _ = b.padinfo(xt, pad)
         v[(xt, pad)] = b.via(net, px, py)
-    # nRF52832: supply pins into the In2 VDD_NRF pour; DEC/DCC pins to vias for the inner-face parts
-    for pin, (dx, dy), w in (('13', (0, -0.72), 0.2), ('48', (0.35, 0.85), 0.2), ('36', (-0.35, 0.65), 0.2),
+    # nRF52832: supply pins into the In4 VDD_NRF pour; DEC/DCC pins to vias for the inner-face parts
+    for pin, (dx, dy), w in (('13', (0, -0.72), 0.2), ('48', (0.35, 0.78), 0.2), ('36', (-0.35, 0.65), 0.2),
                              ('1', (0.45, 0.55), 0.15), ('33', (-0.75, 0), 0.15)):
         (x, y), net, _, _ = b.padinfo('U1', pin)
         b.track(net, [(x, y), (x + dx, y + dy)], 'F', w)
         v[('U1', pin)] = b.via(net, x + dx, y + dy)
     (x, y), _, _, _ = b.padinfo('U1', '46')
-    b.track('DEC4', [(x, y), (x, y + 0.5), (x + 0.2, y + 0.9)], 'F', 0.25)
-    v[('U1', '46')] = b.via('DEC4', x + 0.2, y + 0.9)
+    b.track('DEC4', [(x, y), (x, y + 0.5), (x + 0.2, y + 0.75)], 'F', 0.25)
+    v[('U1', '46')] = b.via('DEC4', x + 0.2, y + 0.75)
     b.ep_vias('U1', '49', 3, 3, 1.3)
     # AFEs: ground pins straight into the exposed pad; supply, reference and cap pins escape to staggered vias
     for u in ('U2', 'U3'):
@@ -135,6 +138,10 @@ def main_pre(b):
         # REF pins 3 and 5 sit either side of CH-a (pin 4): join them through vias on the inner face
         v[(u, '3')] = b.escape(u, '3', 0.32)
         v[(u, '5')] = b.escape(u, '5', 0.32)
+        # the electrode inputs (pins 4, 6) sit between escape vias: a straight stub past the via row gets them out
+        for pin in ('4', '6'):
+            v[(u, pin)] = b.stub(u, pin, 0.85)
+    v[('U3', '28')] = b.stub('U3', '28', 0.85)   # RLD_INV (tied to U2), between the VCAP2 and AVDD escapes
 
 
 def main_post(b):
@@ -143,7 +150,7 @@ def main_post(b):
     # electrode inputs and RLD first: they matter most for noise
     for u, pin, r, c in (('U2', '4', 'R401', 'C401'), ('U2', '6', 'R402', 'C402'), ('U3', '4', 'R403', 'C403'),
                          ('U3', '6', 'R404', 'C404')):
-        b.link((u, pin), (r, '2'))
+        b.link(v[(u, pin)], (r, '2'), net='AIN_CH%s' % {'U2': {'4': 1, '6': 2}, 'U3': {'4': 3, '6': 4}}[u][pin])
         b.link((r, '2'), (c, '1'))
     b.link(v[('U2', '3')], ('R405', '2'))
     b.link(('R405', '2'), ('C405', '1'))
@@ -214,7 +221,8 @@ POWER_FIXED = {
     'D701': (12.9, 0.9, 0, F), 'D702': (14.9, 0.9, 0, F), 'D703': (16.9, 0.9, 0, F),
     'U7': (21.0, 4.5, 0, F),
     'L701': (16.9, 3.0, 90, B),       # BUCK1 inductor beside the PMIC, next to SW1 (pin 3)
-    'L702': (25.8, 7.3, 0, B),
+    'L702': (14.6, 7.3, 0, B),            # BUCK2 (DNP): left of U7, next to SW2 (pin 5)
+    'C704': (27.0, 3.25, 0, B),       # VSYS bulk for pin 20, clear of the band under U7's pin rows
     'U801': (29.6, 4.5, 0, F),
     'J712': (30.9, 1.0, 90, F),       # CH3 dome, guard, BIAS mastoid (THT)
     'J713': (34.4, 4.3, 0, F),        # cell BT2 with NTC (THT)
@@ -224,10 +232,13 @@ POWER_FIXED = {
 }
 
 POWER_AUTO = [
-    A('C701', ('U7', '21'), B), A('C702', ('U7', '22'), B), A('C703', ('U7', '19'), B), A('C704', ('U7', '20'), B),
-    A('C705', ('U7', '4'), B), A('C706', ('U7', '1'), B), A('C707', ('U7', '32'), B), A('C708', ('U7', '28'), B),
-    A('C709', ('U7', '29'), B), A('C710', ('U7', '12'), F),
-    A('R701', ('U7', '17'), F), A('R702', ('U7', '16'), F), A('RT701', ('J713', '2'), B),
+    A('C701', ('U7', '21'), B), A('C702', ('U7', '22'), B), A('C703', ('U7', '19'), B), A('C704', (25.0, 6.3), B),
+    A('C705', ('U7', '4'), B), A('C706', ('U7', '1'), B), A('C707', (17.8, 0.85), B), A('C708', ('U7', '28'), B),
+    # Keep the bands just outside U7's top and bottom pin rows free on both sides: the signal pins there (LEDs, I2C,
+    # SHPHLD, the 3.0 V LDO) need their fan-out vias. C704 sits right of the package, C707 top-left, C709 top-right,
+    # C710 and R702 beside the package (all within about 4 mm of their pins).
+    A('C709', (24.6, 0.85), B), A('C710', (18.3, 8.15), F),
+    A('R701', ('U7', '17'), F), A('R702', (24.3, 8.15), F), A('RT701', ('J713', '2'), B),
     A('D704', ('J704', '1'), B), A('R703', ('Q701', '1'), F), A('R704', ('U7', '22'), F), A('R705', ('U7', '22'), F),
     A('D705', ('J705', 'A9'), F, region='tab'),
     A('C801', ('U801', '8'), B), A('D801', ('J712', '1'), B), A('R801', ('U801', '3'), F), A('R802', ('U801', '7'), F), A('D802', ('J712', '3'), B),
@@ -236,10 +247,10 @@ POWER_AUTO = [
 ]
 
 POWER_ZONES = [
-    dict(net='VSYS', layer='In2', poly=[(12.0, 0.4), (25.5, 0.4), (25.5, 8.6), (12.0, 8.6)], prio=2),
-    dict(net='VDD_1V8', layer='In2', poly=[(0.4, 0.4), (11.8, 0.4), (11.8, 8.6), (0.4, 8.6)], prio=1),
-    dict(net='VDD_3V0B', layer='In2', poly=[(25.7, 0.4), (31.8, 0.4), (31.8, 8.6), (25.7, 8.6)], prio=1),
-    dict(net='VBAT', layer='In2', poly=[(32.0, 0.4), (35.6, 0.4), (35.6, 8.6), (32.0, 8.6)], prio=1),
+    dict(net='VSYS', layer='In4', poly=[(12.0, 0.4), (25.5, 0.4), (25.5, 8.6), (12.0, 8.6)], prio=2),
+    dict(net='VDD_1V8', layer='In4', poly=[(0.4, 0.4), (11.8, 0.4), (11.8, 8.6), (0.4, 8.6)], prio=1),
+    dict(net='VDD_3V0B', layer='In4', poly=[(25.7, 0.4), (31.8, 0.4), (31.8, 8.6), (25.7, 8.6)], prio=1),
+    dict(net='VBAT', layer='In4', poly=[(32.0, 0.4), (35.6, 0.4), (35.6, 8.6), (32.0, 8.6)], prio=1),
 ]
 
 POWER = dict(L=PL, W=PW, tab=PT, fixed=POWER_FIXED, auto=POWER_AUTO, keepouts=[], zones=POWER_ZONES, pre=power_pre, routes=power_post)

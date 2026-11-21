@@ -23,8 +23,8 @@ import place  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, '..'))
 CLI = KICAD + '/bin/kicad-cli.exe'
-LAYERS = {'main': 'F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts',
-          'power': 'F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts',
+LAYERS = {'main': 'F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts',
+          'power': 'F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts',
           'jumper': 'F.Cu,F.Mask,Edge.Cuts,User.Drawings'}
 # product temple bay (workbench geometry, product defaults): interior length x height x depth
 BAY = dict(length=38.9, height=10.04, depth=4.4)

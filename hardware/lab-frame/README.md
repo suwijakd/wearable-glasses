@@ -14,9 +14,10 @@ wide, and the cell is 3.8 mm thick, so the electronics do not fit as drawn. The 
 - **Temples, thicker on the head side:** about 2.4 mm is added (more where the inner face bows outward, so the inner
   face is flat along each pocket). The temples are about 6.9 mm thick from just behind the hinge to just behind the
   temple electrode, then blend back into the original ear bend.
-- **Temples, taller in two places:** up to 19 % taller right behind the hinge and at the rear of the cell, blended
-  over about 10 mm. The original temple is too low there for a 9.4 mm board pocket (or 8.9 mm cell pocket) plus walls.
-  Elsewhere the height is unchanged.
+- **Temples, taller in two places:** about 1.0 mm more on each edge right behind the hinge, fading out by 48 mm,
+  and up to 0.9 mm more at the rear of the cell, fading into the ear bend. The original temple is too low there for a
+  9.4 mm board pocket (or 8.9 mm cell pocket) plus walls. The added height follows the direction of the original
+  edges, so the outline gets taller without new bumps. Elsewhere the height is unchanged.
 - **Pockets:** the pockets open toward the head and are closed by an inner cover. The outer surface has no seam
   and no screws.
 - **Front:** adds a 0.3 mm flex recess along the brow's rear face and two nose-pad electrode bosses. The uploaded

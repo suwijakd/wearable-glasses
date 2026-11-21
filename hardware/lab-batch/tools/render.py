@@ -1,4 +1,8 @@
-"""Export F/B layer SVGs of each board and wrap them in one HTML page per board for review."""
+"""Review views of each board.
+
+render.py <dir> [boards]  F/B/In2 layer SVGs wrapped in one HTML page per board
+render.py --3d [boards]   raytraced PNGs (top, bottom, angled) into fab/<board>/renders/
+"""
 import os
 import subprocess
 import sys
@@ -30,7 +34,26 @@ def render(key, out_dir):
     return page
 
 
+VIEWS_3D = [('top', ['--side', 'top', '--zoom', '2.5']),
+            ('bottom', ['--side', 'bottom', '--zoom', '2.5']),
+            ('angled', ['--side', 'top', '--perspective', '--rotate', '-55,0,-12', '--zoom', '1.7'])]
+
+
+def render3d(key):
+    out = os.path.join(ROOT, 'fab', key, 'renders')
+    os.makedirs(out, exist_ok=True)
+    for tag, args in VIEWS_3D:
+        png = os.path.join(out, '%s-3d-%s.png' % (key, tag))
+        subprocess.run([CLI, 'pcb', 'render', '-w', '2384', '-h', '872', '--quality', 'high', '--floor', '--background', 'opaque',
+                        *args, '-o', png, os.path.join(ROOT, key, key + '.kicad_pcb')], capture_output=True, check=True)
+        print(png)
+
+
 if __name__ == '__main__':
-    out = sys.argv[1]
-    for k in (sys.argv[2:] or ('main', 'power')):
-        print(render(k, out))
+    if sys.argv[1] == '--3d':
+        for k in (sys.argv[2:] or ('main', 'power')):
+            render3d(k)
+    else:
+        out = sys.argv[1]
+        for k in (sys.argv[2:] or ('main', 'power')):
+            print(render(k, out))

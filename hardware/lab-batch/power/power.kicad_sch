@@ -6,7 +6,7 @@
 	(paper "A1")
 	(title_block
 		(title "EEG glasses lab batch - power board (left temple)")
-		(date "2026-11-12")
+		(date "2026-11-20")
 		(rev "A")
 		(company "Wearable EEG glasses - lab batch (Proto-B)")
 		(comment 1 "nPM1300 PMIC, charge input, CH3 buffer. 36 x 9 mm product body + snap-off USB-C tab.")
@@ -3134,7 +3134,7 @@
 		(property "Datasheet" "" (at 43.18 228.6 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Description" "Generic connectable mounting pin connector, single row, 01x13, script generated (kicad-library-utils/schlib/autogen/connector/)" (at 43.18 228.6 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "MPN" "Hirose FH26W-13S-0.3SHW(60)" (at 43.18 228.6 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Note" "0.3 mm FPC, back-flip lock. Pinout mirror-symmetric (pin n = pin 14-n for supplies)." (at 43.18 228.6 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Note" "0.3 mm FPC, front-flip lock, bottom contact (flex copper faces the board). Pinout mirror-symmetric (pin n = pin 14-n for supplies)." (at 43.18 228.6 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(pin "1" (uuid "967a07c6-4aea-51b6-81e3-ffe46413908f"))
 		(pin "2" (uuid "94c59064-ae0d-521d-a7c0-d55c95df85dd"))
 		(pin "3" (uuid "85a96452-ca75-5308-abba-d4e6a4cb4242"))

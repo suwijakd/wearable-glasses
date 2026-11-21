@@ -106,7 +106,7 @@ if __name__ == '__main__':
     mirror = lambda m: m.mirror([1, 0, 0])
 
     parts = {
-        'FR-01': front.simplify(0.02),
+        'FR-01': front,
         'OP-01': lens_l.transform(Mf), 'OP-02': lens_r.transform(Mf),
         'HG-01': pin_cyl(PIN[0], PIN_Y[0] - PIN[1], PIN_Y[1] - PIN[1]) + pin_cyl(PIN[0], PIN_Y[2] - PIN[1], PIN_Y[3] - PIN[1]),
         'FR-05': body, 'FR-06': cover, 'FR-07': tip,

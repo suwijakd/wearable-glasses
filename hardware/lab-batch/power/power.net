@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "D:\\biomed-projects\\wearable-glasses\\hardware\\lab-batch\\power\\power.kicad_sch")
-		(date "2026-11-12T07:11:58")
+		(date "2026-11-20T22:28:21")
 		(tool "Eeschema 10.0.5")
 		(sheet
 			(number "1")
@@ -12,7 +12,7 @@
 				(title "EEG glasses lab batch - power board (left temple)")
 				(company "Wearable EEG glasses - lab batch (Proto-B)")
 				(rev "A")
-				(date "2026-11-12")
+				(date "2026-11-20")
 				(source "power.kicad_sch")
 				(comment
 					(number "1")
@@ -1299,7 +1299,7 @@
 				(field
 					(name "MPN") "Hirose FH26W-13S-0.3SHW(60)")
 				(field
-					(name "Note") "0.3 mm FPC, back-flip lock. Pinout mirror-symmetric (pin n = pin 14-n for supplies).")
+					(name "Note") "0.3 mm FPC, front-flip lock, bottom contact (flex copper faces the board). Pinout mirror-symmetric (pin n = pin 14-n for supplies).")
 				(field
 					(name "Footprint") "Connector_FFC-FPC:Hirose_FH26-13S-0.3SHW_2Rows-13Pins-1MP_P0.60mm_Horizontal")
 				(field
@@ -1319,7 +1319,7 @@
 			)
 			(property
 				(name "Note")
-				(value "0.3 mm FPC, back-flip lock. Pinout mirror-symmetric (pin n = pin 14-n for supplies).")
+				(value "0.3 mm FPC, front-flip lock, bottom contact (flex copper faces the board). Pinout mirror-symmetric (pin n = pin 14-n for supplies).")
 			)
 			(property
 				(name "Sheetname")

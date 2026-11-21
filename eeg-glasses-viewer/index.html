@@ -155,7 +155,8 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { PLYLoader } from 'three/addons/loaders/PLYLoader.js';
-window.EEG.start(THREE, { OrbitControls, RoundedBoxGeometry, RoomEnvironment, STLExporter, STLLoader, GLTFLoader, OBJLoader, PLYLoader });
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+window.EEG.start(THREE, { OrbitControls, RoundedBoxGeometry, RoomEnvironment, STLExporter, STLLoader, GLTFLoader, OBJLoader, PLYLoader, toCreasedNormals });
 </script>
 </body>
 </html>

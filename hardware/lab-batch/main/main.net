@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "D:\\biomed-projects\\wearable-glasses\\hardware\\lab-batch\\main\\main.kicad_sch")
-		(date "2026-11-12T07:12:51")
+		(date "2026-11-21T18:13:11")
 		(tool "Eeschema 10.0.5")
 		(sheet
 			(number "1")
@@ -12,7 +12,7 @@
 				(title "EEG glasses lab batch - main board (right temple)")
 				(company "Wearable EEG glasses - lab batch (Proto-B)")
 				(rev "A")
-				(date "2026-11-12")
+				(date "2026-11-21")
 				(source "main.kicad_sch")
 				(comment
 					(number "1")
@@ -119,11 +119,11 @@
 		(comp
 			(ref "C101")
 			(value "100nF")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "Capacitor_SMD:C_0201_0603Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -173,13 +173,13 @@
 		(comp
 			(ref "C102")
 			(value "100nF")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "Capacitor_SMD:C_0201_0603Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "VDD pin 13")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -233,13 +233,13 @@
 		(comp
 			(ref "C103")
 			(value "100nF")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "Capacitor_SMD:C_0201_0603Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "VDD pin 48")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -353,7 +353,7 @@
 		(comp
 			(ref "C105")
 			(value "100pF")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "Capacitor_SMD:C_0201_0603Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
@@ -361,7 +361,7 @@
 				(field
 					(name "Note") "Nordic ref C7; verify pin against Nordic reference layout")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -542,13 +542,13 @@
 		(comp
 			(ref "C108")
 			(value "12pF")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "Capacitor_SMD:C_0201_0603Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "MPN") "C0G")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -602,13 +602,13 @@
 		(comp
 			(ref "C109")
 			(value "12pF")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "Capacitor_SMD:C_0201_0603Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "MPN") "C0G")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -662,13 +662,13 @@
 		(comp
 			(ref "C110")
 			(value "12pF")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "Capacitor_SMD:C_0201_0603Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "MPN") "C0G")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -722,13 +722,13 @@
 		(comp
 			(ref "C111")
 			(value "12pF")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "Capacitor_SMD:C_0201_0603Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "MPN") "C0G")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -1028,11 +1028,11 @@
 		(comp
 			(ref "C202")
 			(value "100nF")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "Capacitor_SMD:C_0201_0603Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -1082,11 +1082,11 @@
 		(comp
 			(ref "C203")
 			(value "1uF")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "Capacitor_SMD:C_0201_0603Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -1136,11 +1136,11 @@
 		(comp
 			(ref "C204")
 			(value "100nF")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "Capacitor_SMD:C_0201_0603Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -1250,11 +1250,11 @@
 		(comp
 			(ref "C206")
 			(value "100nF")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "Capacitor_SMD:C_0201_0603Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -1364,11 +1364,11 @@
 		(comp
 			(ref "C208")
 			(value "1uF")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "Capacitor_SMD:C_0201_0603Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -1418,13 +1418,13 @@
 		(comp
 			(ref "C209")
 			(value "4.7nF")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "Capacitor_SMD:C_0201_0603Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "MPN") "C0G")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -1478,13 +1478,13 @@
 		(comp
 			(ref "C210")
 			(value "4.7nF")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "Capacitor_SMD:C_0201_0603Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "MPN") "C0G")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -1538,13 +1538,13 @@
 		(comp
 			(ref "C211")
 			(value "1.5nF")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "Capacitor_SMD:C_0201_0603Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "MPN") "C0G")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -1652,11 +1652,11 @@
 		(comp
 			(ref "C302")
 			(value "100nF")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "Capacitor_SMD:C_0201_0603Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -1706,11 +1706,11 @@
 		(comp
 			(ref "C303")
 			(value "1uF")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "Capacitor_SMD:C_0201_0603Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -1760,11 +1760,11 @@
 		(comp
 			(ref "C304")
 			(value "100nF")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "Capacitor_SMD:C_0201_0603Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -1874,11 +1874,11 @@
 		(comp
 			(ref "C306")
 			(value "100nF")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "Capacitor_SMD:C_0201_0603Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -1988,11 +1988,11 @@
 		(comp
 			(ref "C308")
 			(value "1uF")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "Capacitor_SMD:C_0201_0603Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -2042,13 +2042,13 @@
 		(comp
 			(ref "C309")
 			(value "4.7nF")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "Capacitor_SMD:C_0201_0603Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "MPN") "C0G")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -2102,13 +2102,13 @@
 		(comp
 			(ref "C310")
 			(value "4.7nF")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "Capacitor_SMD:C_0201_0603Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "MPN") "C0G")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -2162,7 +2162,7 @@
 		(comp
 			(ref "C401")
 			(value "100pF")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "Capacitor_SMD:C_0201_0603Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
@@ -2170,7 +2170,7 @@
 				(field
 					(name "Note") "RFI filter only: kept small because dry-electrode source impedance is 0.1 to several MOhm")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -2228,7 +2228,7 @@
 		(comp
 			(ref "C402")
 			(value "100pF")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "Capacitor_SMD:C_0201_0603Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
@@ -2236,7 +2236,7 @@
 				(field
 					(name "Note") "RFI filter only: kept small because dry-electrode source impedance is 0.1 to several MOhm")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -2294,7 +2294,7 @@
 		(comp
 			(ref "C403")
 			(value "100pF")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "Capacitor_SMD:C_0201_0603Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
@@ -2302,7 +2302,7 @@
 				(field
 					(name "Note") "RFI filter only: kept small because dry-electrode source impedance is 0.1 to several MOhm")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -2360,7 +2360,7 @@
 		(comp
 			(ref "C404")
 			(value "100pF")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "Capacitor_SMD:C_0201_0603Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
@@ -2368,7 +2368,7 @@
 				(field
 					(name "Note") "RFI filter only: kept small because dry-electrode source impedance is 0.1 to several MOhm")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -2426,7 +2426,7 @@
 		(comp
 			(ref "C405")
 			(value "100pF")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "Capacitor_SMD:C_0201_0603Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
@@ -2434,7 +2434,7 @@
 				(field
 					(name "Note") "RFI filter only: kept small because dry-electrode source impedance is 0.1 to several MOhm")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -2492,13 +2492,13 @@
 		(comp
 			(ref "C501")
 			(value "100nF")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "Capacitor_SMD:C_0201_0603Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "VDD pin 8")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -2552,13 +2552,13 @@
 		(comp
 			(ref "C502")
 			(value "100nF")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "Capacitor_SMD:C_0201_0603Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "VDDIO pin 5")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -3074,7 +3074,7 @@
 				(field
 					(name "MPN") "Hirose FH26W-13S-0.3SHW(60)")
 				(field
-					(name "Note") "0.3 mm FPC, back-flip lock. Pinout mirror-symmetric (pin n = pin 14-n for supplies).")
+					(name "Note") "0.3 mm FPC, front-flip lock, bottom contact (flex copper faces the board). Pinout mirror-symmetric (pin n = pin 14-n for supplies).")
 				(field
 					(name "Footprint") "Connector_FFC-FPC:Hirose_FH26-13S-0.3SHW_2Rows-13Pins-1MP_P0.60mm_Horizontal")
 				(field
@@ -3094,7 +3094,7 @@
 			)
 			(property
 				(name "Note")
-				(value "0.3 mm FPC, back-flip lock. Pinout mirror-symmetric (pin n = pin 14-n for supplies).")
+				(value "0.3 mm FPC, front-flip lock, bottom contact (flex copper faces the board). Pinout mirror-symmetric (pin n = pin 14-n for supplies).")
 			)
 			(property
 				(name "Sheetname")
@@ -3620,13 +3620,13 @@
 		(comp
 			(ref "R201")
 			(value "1M")
-			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(footprint "Resistor_SMD:R_0201_0603Metric")
 			(description "Resistor")
 			(fields
 				(field
 					(name "Note") "RLD feedback (TI typical)")
 				(field
-					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+					(name "Footprint") "Resistor_SMD:R_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -3680,13 +3680,13 @@
 		(comp
 			(ref "R202")
 			(value "100k")
-			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(footprint "Resistor_SMD:R_0201_0603Metric")
 			(description "Resistor")
 			(fields
 				(field
 					(name "Note") "Limits BIAS electrode current to < 30 uA under a fault")
 				(field
-					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+					(name "Footprint") "Resistor_SMD:R_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -3740,11 +3740,11 @@
 		(comp
 			(ref "R401")
 			(value "10k")
-			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(footprint "Resistor_SMD:R_0201_0603Metric")
 			(description "Resistor")
 			(fields
 				(field
-					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+					(name "Footprint") "Resistor_SMD:R_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -3794,11 +3794,11 @@
 		(comp
 			(ref "R402")
 			(value "10k")
-			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(footprint "Resistor_SMD:R_0201_0603Metric")
 			(description "Resistor")
 			(fields
 				(field
-					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+					(name "Footprint") "Resistor_SMD:R_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -3848,13 +3848,13 @@
 		(comp
 			(ref "R403")
 			(value "10k")
-			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(footprint "Resistor_SMD:R_0201_0603Metric")
 			(description "Resistor")
 			(fields
 				(field
 					(name "Note") "CH3 arrives buffered from the power board")
 				(field
-					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+					(name "Footprint") "Resistor_SMD:R_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -3908,11 +3908,11 @@
 		(comp
 			(ref "R404")
 			(value "10k")
-			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(footprint "Resistor_SMD:R_0201_0603Metric")
 			(description "Resistor")
 			(fields
 				(field
-					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+					(name "Footprint") "Resistor_SMD:R_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -3962,11 +3962,11 @@
 		(comp
 			(ref "R405")
 			(value "10k")
-			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(footprint "Resistor_SMD:R_0201_0603Metric")
 			(description "Resistor")
 			(fields
 				(field
-					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+					(name "Footprint") "Resistor_SMD:R_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -4016,11 +4016,11 @@
 		(comp
 			(ref "R601")
 			(value "10k")
-			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(footprint "Resistor_SMD:R_0201_0603Metric")
 			(description "Resistor")
 			(fields
 				(field
-					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+					(name "Footprint") "Resistor_SMD:R_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -4070,13 +4070,13 @@
 		(comp
 			(ref "R602")
 			(value "1M")
-			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(footprint "Resistor_SMD:R_0201_0603Metric")
 			(description "Resistor")
 			(fields
 				(field
 					(name "Note") "Keeps the interlock defined with the jumper unplugged")
 				(field
-					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+					(name "Footprint") "Resistor_SMD:R_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -4130,11 +4130,11 @@
 		(comp
 			(ref "R603")
 			(value "2.2k")
-			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(footprint "Resistor_SMD:R_0201_0603Metric")
 			(description "Resistor")
 			(fields
 				(field
-					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+					(name "Footprint") "Resistor_SMD:R_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -4184,11 +4184,11 @@
 		(comp
 			(ref "R604")
 			(value "2.2k")
-			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(footprint "Resistor_SMD:R_0201_0603Metric")
 			(description "Resistor")
 			(fields
 				(field
-					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+					(name "Footprint") "Resistor_SMD:R_0201_0603Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -7190,8 +7190,8 @@
 			(class "Default")
 			(node
 				(ref "U1")
-				(pin "21")
-				(pinfunction "P0.18/SWO_21")
+				(pin "6")
+				(pinfunction "P0.04/AIN2_6")
 				(pintype "bidirectional")
 			)
 			(node
@@ -7281,8 +7281,8 @@
 			(class "Default")
 			(node
 				(ref "U1")
-				(pin "22")
-				(pinfunction "P0.19_22")
+				(pin "5")
+				(pinfunction "P0.03/AIN1_5")
 				(pintype "bidirectional")
 			)
 			(node
@@ -7333,8 +7333,8 @@
 			(class "Default")
 			(node
 				(ref "U1")
-				(pin "14")
-				(pinfunction "P0.11_14")
+				(pin "4")
+				(pinfunction "P0.02/AIN0_4")
 				(pintype "bidirectional")
 			)
 			(node
@@ -7618,8 +7618,8 @@
 			)
 			(node
 				(ref "U1")
-				(pin "5")
-				(pinfunction "P0.03/AIN1_5")
+				(pin "37")
+				(pinfunction "P0.25_37")
 				(pintype "bidirectional")
 			)
 		)
@@ -8367,8 +8367,8 @@
 			)
 			(node
 				(ref "U1")
-				(pin "6")
-				(pinfunction "P0.04/AIN2_6")
+				(pin "38")
+				(pinfunction "P0.26_38")
 				(pintype "bidirectional")
 			)
 		)
@@ -9111,17 +9111,39 @@
 		)
 		(net
 			(code "72")
-			(name "unconnected-(U1-P0.02{slash}AIN0-Pad4)")
+			(name "unconnected-(U1-P0.11-Pad14)")
 			(class "Default")
 			(node
 				(ref "U1")
-				(pin "4")
-				(pinfunction "P0.02/AIN0_4")
+				(pin "14")
+				(pinfunction "P0.11_14")
 				(pintype "bidirectional+no_connect")
 			)
 		)
 		(net
 			(code "73")
+			(name "unconnected-(U1-P0.18{slash}SWO-Pad21)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "21")
+				(pinfunction "P0.18/SWO_21")
+				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
+			(code "74")
+			(name "unconnected-(U1-P0.19-Pad22)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "22")
+				(pinfunction "P0.19_22")
+				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
+			(code "75")
 			(name "unconnected-(U1-P0.22-Pad27)")
 			(class "Default")
 			(node
@@ -9132,7 +9154,7 @@
 			)
 		)
 		(net
-			(code "74")
+			(code "76")
 			(name "unconnected-(U1-P0.23-Pad28)")
 			(class "Default")
 			(node
@@ -9143,35 +9165,13 @@
 			)
 		)
 		(net
-			(code "75")
+			(code "77")
 			(name "unconnected-(U1-P0.24-Pad29)")
 			(class "Default")
 			(node
 				(ref "U1")
 				(pin "29")
 				(pinfunction "P0.24_29")
-				(pintype "bidirectional+no_connect")
-			)
-		)
-		(net
-			(code "76")
-			(name "unconnected-(U1-P0.25-Pad37)")
-			(class "Default")
-			(node
-				(ref "U1")
-				(pin "37")
-				(pinfunction "P0.25_37")
-				(pintype "bidirectional+no_connect")
-			)
-		)
-		(net
-			(code "77")
-			(name "unconnected-(U1-P0.26-Pad38)")
-			(class "Default")
-			(node
-				(ref "U1")
-				(pin "38")
-				(pinfunction "P0.26_38")
 				(pintype "bidirectional+no_connect")
 			)
 		)

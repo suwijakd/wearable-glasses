@@ -65,17 +65,17 @@ def jumper_conn(ref, block, reverse=False):
     pins['MP'] = 'GND'
     return Part(ref, 'Connector_Generic_MountingPin:Conn_01x13_MountingPin', 'FH26-13S-0.3SHW', FH26, pins,
                 mpn='Hirose FH26W-13S-0.3SHW(60)', block=block,
-                note='0.3 mm FPC, back-flip lock. Pinout mirror-symmetric (pin n = pin 14-n for supplies).')
+                note='0.3 mm FPC, front-flip lock, bottom contact (flex copper faces the board). Pinout mirror-symmetric (pin n = pin 14-n for supplies).')
 
 
 # ---------------------------------------------------------------- main board (right temple)
 MCU_PINS = {
-    1: 'DEC1', 2: 'XL1', 3: 'XL2', 4: None, 5: 'CHG_DET', 6: 'PMIC_INT', 7: 'IMU_INT1', 8: 'I2C_SCL', 9: 'I2C_SDA',
+    1: 'DEC1', 2: 'XL1', 3: 'XL2', 4: 'AFE_START', 5: 'AFE_RESET', 6: 'AFE_DRDY2', 7: 'IMU_INT1', 8: 'I2C_SCL', 9: 'I2C_SDA',
     10: 'DBG_GPIO', 11: None, 12: None, 13: 'VDD_NRF',
-    14: 'AFE_START', 15: 'AFE_CS2', 16: 'AFE_CS1', 17: 'AFE_SCK', 18: 'AFE_MOSI', 19: 'AFE_MISO', 20: 'AFE_DRDY',
-    21: 'AFE_DRDY2', 22: 'AFE_RESET', 23: 'AFE_PWR_EN', 24: 'NRESET', 25: 'SWDCLK', 26: 'SWDIO',
+    14: None, 15: 'AFE_CS2', 16: 'AFE_CS1', 17: 'AFE_SCK', 18: 'AFE_MOSI', 19: 'AFE_MISO', 20: 'AFE_DRDY',
+    21: None, 22: None, 23: 'AFE_PWR_EN', 24: 'NRESET', 25: 'SWDCLK', 26: 'SWDIO',
     27: None, 28: None, 29: None, 30: 'ANT_PIN', 31: 'GND', 32: 'DEC2', 33: 'DEC3', 34: 'XC1', 35: 'XC2', 36: 'VDD_NRF',
-    37: None, 38: None, 39: None, 40: None, 41: None, 42: None, 43: None, 44: None, 45: 'GND', 46: 'DEC4', 47: None,
+    37: 'CHG_DET', 38: 'PMIC_INT', 39: None, 40: None, 41: None, 42: None, 43: None, 44: None, 45: 'GND', 46: 'DEC4', 47: None,
     48: 'VDD_NRF', 49: 'GND'}
 
 
@@ -188,6 +188,16 @@ MAIN = [
     FLAG('#FLG103', 'VDD_1V8', 'Connectors and test'), FLAG('#FLG104', 'VDD_NRF', 'Connectors and test'),
     FLAG('#FLG105', 'AVDD', 'Connectors and test'),
 ]
+
+# Main board: 0201 for the small passives so the two-sided part field between U1, U2, U3 and U4 leaves room for
+# through vias. Kept at 0402: bulk/LDO/AVDD caps that would lose too much capacitance to DC bias in 0201, VCAP1
+# (TI dielectric note), the RF match (tuning on the bench) and the 0R current links (desoldered for an ammeter).
+R0201, C0201 = 'Resistor_SMD:R_0201_0603Metric', 'Capacitor_SMD:C_0201_0603Metric'
+KEEP_0402 = {'C104', 'C106', 'C107', 'C112', 'C113', 'C114', 'L103', 'R101', 'R606', 'R607', 'C601', 'C602',
+             'C201', 'C205', 'C207', 'C301', 'C305', 'C307'}
+for _p in MAIN:
+    if _p.ref not in KEEP_0402 and _p.fp in (R0402, C0402):
+        _p.fp = R0201 if _p.fp == R0402 else C0201
 
 # ---------------------------------------------------------------- power board (left temple)
 PMIC_PINS = {1: 'VDD_1V8', 2: 'GND', 3: 'PM_SW1', 4: 'VSYS', 5: 'PM_SW2', 6: 'GND', 7: 'PMIC_INT', 8: None, 9: None, 10: None,

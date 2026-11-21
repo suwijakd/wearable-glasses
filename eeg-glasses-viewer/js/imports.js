@@ -60,8 +60,10 @@
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.BufferAttribute(pos, 3));
     g.setIndex(new T.BufferAttribute(idx, 1));
-    const geoms = [clean(g)].filter(Boolean);
+    let geoms = [clean(g)].filter(Boolean);
     if (!geoms.length) throw new Error('no triangles found');
+    // CAD meshes mix smooth surfaces and sharp edges: keep normals smooth only across edges under 35°
+    if (A.toCreasedNormals) geoms = geoms.map((x) => { const c = A.toCreasedNormals(x, Math.PI * 35 / 180); c.computeBoundingBox(); c.computeBoundingSphere(); if (c !== x) x.dispose(); return c; });
     return Object.assign({ name, size: pos.byteLength + idx.byteLength, fmt: 'json', geoms }, stats(geoms));
   };
   function parseGLTF(data) {

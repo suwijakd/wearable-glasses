@@ -29,9 +29,9 @@ SEVERITIES = {'courtyards_overlap': 'warning', 'silk_overlap': 'ignore', 'silk_o
               'footprint_symbol_mismatch': 'warning', 'starved_thermal': 'warning', 'isolated_copper': 'warning'}
 
 CLASSES = {
-    'main': [nc('Default', 0.12, 0.1, prio=2147483647), nc('RF', 0.2, 0.15, prio=0), nc('EEG', 0.15, 0.15, prio=1),
+    'main': [nc('Default', 0.12, 0.1, prio=2147483647), nc('RF', 0.2, 0.15, prio=0), nc('EEG', 0.15, 0.1, prio=1),
              nc('Power', 0.25, 0.1, prio=2)],
-    'power': [nc('Default', 0.12, 0.1, prio=2147483647), nc('EEG', 0.15, 0.15, prio=1), nc('Power', 0.3, 0.12, prio=2)],
+    'power': [nc('Default', 0.12, 0.1, prio=2147483647), nc('EEG', 0.15, 0.1, prio=1), nc('Power', 0.3, 0.12, prio=2)],
     'jumper': [nc('Default', 0.15, 0.1, prio=2147483647)],
 }
 PATTERNS = {

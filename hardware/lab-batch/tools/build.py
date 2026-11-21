@@ -32,9 +32,10 @@ if __name__ == '__main__':
             gen_jumper.build()
             gen_project.write(k)
         else:
-            gen_pcb.Builder(k).build()
+            bld = gen_pcb.Builder(k)
+            bld.build()
             gen_project.write(k)  # after the board: saving a board rewrites the project file
-            prune.prune(k)
+            prune.prune(k, keep=getattr(bld, 'stubs', ()))
             gen_project.write(k)
         check_netlist.check(k)
         drc.erc(k)

@@ -76,9 +76,12 @@ def main_poly(m, z):
 class Profile:
     def __init__(self, temple):
         self.zs = np.arange(-29.0, -121.01, -0.5)
-        xi, yc, xo = [], [], []
+        xi, yc, xo, top, bot = [], [], [], [], []
         for z in self.zs:
             p = main_poly(temple, z)
+            bb = temple.slice(z).bounds()                     # whole section (knuckle + body near the hinge)
+            top.append(bb[3])
+            bot.append(bb[1])
             xs = np.linspace(p[:, 0].min(), p[:, 0].max(), 160)
             h = np.array([np.subtract(*y_range(p, x)[::-1]) for x in xs])
             hm = np.nanmax(h)
@@ -91,6 +94,7 @@ class Profile:
         k = (self.zs <= -34.0) & (self.zs >= -42.0)
         xi[fl] = np.polyval(np.polyfit(self.zs[k], xi[k], 1), self.zs[fl])
         self.xi, self.yc, self.xo = smooth(xi, 3), smooth(yc, 3), np.array(xo)
+        self.top, self.bot = smooth(np.array(top), 2), smooth(np.array(bot), 2)
         self.temple = temple
 
     def at(self, arr, z):
@@ -156,7 +160,12 @@ def prism_u(cs, u0, u1):
 
 # ---------------------------------------------------------------- warp
 class Warp:
-    """Inner-side thickening P(z) inserted at x = xi + 1 and vertical scale s(z) about the section centre."""
+    """Inner-side thickening P(z) inserted at x = xi + 1, and a vertical stretch between new top and bottom edges.
+
+    The needed height (scale s about the section centre) becomes target top/bottom edges; these are then made to
+    run the same way as the original edges (top only falls toward the ear; bottom falls to its lowest point, then
+    rises), so the outline gains height without new bumps or dips.
+    """
 
     def __init__(self, pr, pockets, s):
         self.pr, self.zs = pr, pr.zs
@@ -166,24 +175,46 @@ class Warp:
         z_end = rear_layout(pockets)['z_cup'] - ELEC_R - 1.5          # thick region ends just behind the temple cup
         ramp = smoothstep((Z_KNUCKLE - self.zs) / 2.5) * smoothstep((self.zs - (z_end - 6.0)) / 6.0)
         self.P = P * ramp
-        # vertical scale: spread the needed scale smoothly, never below what is needed
-        n = 6
-        env = np.array([s[max(0, i - n):i + n + 1].max() for i in range(len(s))])
-        s2 = np.maximum(smooth(env, 8), s)
-        self.s = 1 + (s2 - 1) * smoothstep((Z_KNUCKLE - self.zs) / 1.6)
+        # vertical: the extra height each edge needs, spread smoothly, then edges made to run like the original
+        body = self.zs <= Z_KNUCKLE                                   # the knuckle in front is never stretched
+        ib = np.where(body)[0]
+        up = np.maximum(pr.yc + (pr.top - pr.yc) * s - pr.top, 0)     # needed raise of the top edge
+        dn = np.maximum(pr.bot - (pr.yc - (pr.yc - pr.bot) * s), 0)   # needed drop of the bottom edge
+
+        def spread(inc, n_dil=8, n_sm=14):
+            a = inc.copy()
+            a[~body] = a[ib[0]]                                       # hold the front value through the knuckle
+            d = np.array([a[max(0, i - n_dil):i + n_dil + 1].max() for i in range(len(a))])
+            return np.maximum(smooth(d, n_sm), inc)
+
+        top_e = pr.top + spread(up)
+        bot_e = pr.bot - spread(dn)
+        k0 = ib[np.argmin(pr.bot[ib])]                               # lowest point of the original bottom edge
+        top_f, bot_f = top_e.copy(), bot_e.copy()
+        for i in ib:
+            top_f[i] = top_e[i:].max()                                # never rises toward the ear
+            bot_f[i] = bot_e[ib[0]:i + 1].min() if i <= k0 else bot_e[i:].min()
+        top_f = np.maximum(smooth(top_f, 3), top_e)
+        bot_f = np.minimum(smooth(bot_f, 3), bot_e)
+        r = smoothstep((Z_KNUCKLE + 0.1 - self.zs) / 0.4)            # full stretch from just behind the knuckle
+        self.top_new = pr.top + (top_f - pr.top) * r
+        self.bot_new = pr.bot + (bot_f - pr.bot) * r
+        self.s = (self.top_new - self.bot_new) / (pr.top - pr.bot)  # equivalent overall height scale, for reports
         self.z_end = z_end
 
     def __call__(self, pts):
         pr = self.pr
         z = pts[:, 2]
         P = np.interp(-z, -self.zs, self.P, left=0, right=0)
-        s = np.interp(-z, -self.zs, self.s, left=1, right=1)
         xm = np.interp(-z, -self.zs, pr.xi, left=pr.xi[0], right=pr.xi[-1]) + 1.0
-        yc = np.interp(-z, -self.zs, pr.yc, left=pr.yc[0], right=pr.yc[-1])
+        f = lambda a: np.interp(-z, -self.zs, a)
+        top, bot, top2, bot2 = f(pr.top), f(pr.bot), f(self.top_new), f(self.bot_new)
+        out_of_range = (z > self.zs[0]) | (z < self.zs[-1])
+        top2, bot2 = np.where(out_of_range, top, top2), np.where(out_of_range, bot, bot2)
         t = smoothstep((xm - pts[:, 0]) / (2 * BLEND) + 0.5)
         out = pts.copy()
         out[:, 0] = pts[:, 0] - P * t
-        out[:, 1] = yc + (pts[:, 1] - yc) * s
+        out[:, 1] = bot2 + (pts[:, 1] - bot) * (top2 - bot2) / (top - bot)
         return out
 
 
@@ -301,7 +332,7 @@ def build_temple(TL, pr, pk, left, lab=True):
     """Shell and cover of the left temple shape (mirror for the right). lab=False: pockets only (product view)."""
     s = cup_scale(pr, pk, scale_needed(pr, pk))
     warp = Warp(pr, pk, s)
-    T = warp_manifold(TL, warp).simplify(0.01)       # drop the extra triangles the subdivision left on flat areas
+    T = warp_manifold(TL, warp, n_sub=0)             # the gmsh mesh is fine enough (0.2 mm edges); no simplify, it leaves slivers
     (Mb, Lb), (Mc, Lc) = pocket_frame(pk[0]), pocket_frame(pk[1])
     rl = rear_layout(pk)
     zone = cover_zone(pk, pk[0]['z0'] + 0.8, rl['z_cover_end'])

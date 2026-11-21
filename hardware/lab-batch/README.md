@@ -6,8 +6,8 @@ KiCad 10 projects for the lab-testing batch of the EEG glasses: two rigid boards
 
 | Folder | Board | Body size | Build |
 |---|---|---|---|
-| `main/` | Main board, right temple: nRF52832, 2× ADS1292R, BMI270, AFE LDO, electrode inputs | 37.5 × 9.0 mm + 13 mm SWD tab | 4-layer, 0.8 mm, ENIG, both sides populated |
-| `power/` | Power board, left temple: nPM1300 PMIC, charge input, CH3 buffer + guard, button, RGB status | 36.0 × 9.0 mm + 13 mm USB-C tab | 4-layer, 0.8 mm, ENIG, both sides populated |
+| `main/` | Main board, right temple: nRF52832, 2× ADS1292R, BMI270, AFE LDO, electrode inputs | 37.5 × 9.0 mm + 13 mm SWD tab | 6-layer, 0.8 mm, ENIG, both sides populated |
+| `power/` | Power board, left temple: nPM1300 PMIC, charge input, CH3 buffer + guard, button, RGB status | 36.0 × 9.0 mm + 13 mm USB-C tab | 6-layer, 0.8 mm, ENIG, both sides populated |
 | `jumper/` | Front flex jumper, 13 conductors at 0.3 mm pitch | 4.5 × 195 mm | 1 copper layer polyimide, PI stiffener at both ends |
 | `lib/` | Custom symbols (ADS1292R, nPM1300) and footprints (TI RSM land pattern, wire pads, compact test pads, perforation, FPC fingers) | | |
 | `fab/` | Gerbers + drill (zip), BOM, pick-and-place, schematic PDF, assembly drawings, STEP/GLB/STL, `fit-check.txt` | | |
@@ -18,13 +18,24 @@ KiCad 10 projects for the lab-testing batch of the EEG glasses: two rigid boards
 - **Schematics:** complete. ERC: 0 errors; 1 accepted warning (BMI270 SDO strapped to GND for I²C address 0x68).
   The exported netlists match the design data pin for pin (main 314 pins, power 140, jumper 26).
 - **PCB placement:** complete, all parts inside the product outlines; snap-off tabs carry the bench-only parts.
-- **PCB routing:** critical sections routed; the rest is left as ratsnest for you to finish in Pcbnew.
-  - Routed: RF chain and antenna feed, both crystals and their load caps, nRF52832 supply pins and decoupling,
-    exposed-pad via grids, most AFE supply/reference/VCAP/PGA decoupling and input filters, PMIC input/output caps
-    and the BUCK1 inductor loop, CH3 buffer feedback, ground pours on F/In1/B and supply pours on In2.
-  - Open: **main 103 connections, power 56** (buses, supply distribution, electrode leads from the solder pads,
-    and a few AFE-local links). DRC on the routed copper: 0 clearance/short errors; only courtyard-touch warnings in
-    the RF and decoupling clusters and small isolated pour islands.
+- **PCB routing:** autorouted on 6 layers (`tools/autoroute.py` + `tools/finish_route.py`, tidied by
+  `tools/tidy_route.py`), on top of the hand
+  routes for the RF chain, crystals, nRF52832 supply pins and exposed-pad via grids.
+  - **Power board: complete.** 0 unconnected, 0 DRC errors. L702 (BUCK2 inductor, DNP) moved to the left of U7 so
+    PM_SW2 routes. Warnings only: 5 courtyard touches in the decoupling clusters and 4 short stubs that carry a
+    connection.
+  - **Main board: 10 connections open**, 0 DRC errors. Getting here took a placement rework: 0201 small passives,
+    both AFEs rotated 90° so their SPI pins face the nRF52832, U1 moved 0.35 mm down to widen the strip above its
+    SPI pins, and CHG_DET / PMIC_INT / AFE_START / AFE_RESET / AFE_DRDY2 moved to other GPIOs (see the pin map).
+    Still open: AFE_START (U1 to U2), AFE_DRDY2 (U1 to U3), AFE_CS2 at U1, AFE_MOSI at U3 and TP2, RLD_INV
+    (U2 to U3), VDD_1V8 at U4 pins 5/8 and C502, and two small GND pour islands on B.Cu. Finish these in Pcbnew's
+    interactive router (shove mode).
+  - Tidied: the router's 0.05 mm grid steps are rewritten as straight and 45° runs (main 2012 → 973 track
+    segments, power 1081 → 508), with no change in DRC errors or open connections. What is left of the short
+    jogs (main 269, power 112, under 0.2 mm) is mostly fine-pitch pin escapes and the short stubs that tie GND
+    pour islands to ground. A final look in Pcbnew is still worth it before release, mainly to drop vias the
+    router added that hand routing would not need (no via on the signal nets was redundant in the strict
+    one-layer sense, so the tidy pass removed none).
   - Schematic ↔ PCB parity: 0 differences on all three projects.
 - **Fit:** both boards fit the product temple bay (from `fab/fit-check.txt`, KiCad 3D models):
 
@@ -74,17 +85,21 @@ KiCad 10 projects for the lab-testing batch of the EEG glasses: two rigid boards
 
 ### nRF52832 (QFN48) pin map, lab batch
 
-AFE SPI on P0.11–P0.20 (the package side facing the AFEs, away from the radio-sensitive pins P0.22–P0.31).
+AFE SPI on P0.12–P0.20 (the package side toward the AFEs, away from the radio-sensitive pins P0.22–P0.31); the
+slow AFE lines START, RESET and DRDY2 use P0.02–P0.04 on the side facing the AFEs (START and RESET, static
+levels, sit next to the 32.768 kHz crystal pin).
+CHG_DET and PMIC_INT use P0.25/P0.26 (pins 37/38, the corner nearest the flex connector J1): they are slow
+inputs, which Nordic allows on the radio-side pins, and it keeps them out of the routing between the chips.
 
 | Pin | Net | Use | Pin | Net | Use |
 |---|---|---|---|---|---|
-| P0.03 | CHG_DET | charger present (input) | P0.14 | AFE_SCK | SPIM SCK: register access ≤ 2 × fCLK (≈ 1 MHz on the 512 kHz internal clock), data reads faster |
-| P0.04 | PMIC_INT | nPM1300 GPIO0 IRQ | P0.15 | AFE_MOSI | SPIM MOSI |
+| P0.25 | CHG_DET | charger present (input) | P0.14 | AFE_SCK | SPIM SCK: register access ≤ 2 × fCLK (≈ 1 MHz on the 512 kHz internal clock), data reads faster |
+| P0.26 | PMIC_INT | nPM1300 GPIO0 IRQ | P0.15 | AFE_MOSI | SPIM MOSI |
 | P0.05 | IMU_INT1 | BMI270 INT1 | P0.16 | AFE_MISO | SPIM MISO (shared DOUT) |
 | P0.06 | I2C_SCL | TWIM (nPM1300 0x6B, BMI270 0x68) | P0.17 | AFE_DRDY | U2 DRDY → GPIOTE/PPI |
-| P0.07 | I2C_SDA | TWIM | P0.18 | AFE_DRDY2 | U3 DRDY (alignment check) |
-| P0.08 | DBG_GPIO | timing pin (tab TP7) | P0.19 | AFE_RESET | PWDN/RESET, both AFEs |
-| P0.11 | AFE_START | START, both AFEs | P0.20 | AFE_PWR_EN | AFE LDO enable request |
+| P0.07 | I2C_SDA | TWIM | P0.04 | AFE_DRDY2 | U3 DRDY (alignment check) |
+| P0.08 | DBG_GPIO | timing pin (tab TP7) | P0.03 | AFE_RESET | PWDN/RESET, both AFEs |
+| P0.02 | AFE_START | START, both AFEs | P0.20 | AFE_PWR_EN | AFE LDO enable request |
 | P0.12 | AFE_CS2 | U3 CS (GPIOTE) | P0.21 | NRESET | pin reset |
 | P0.13 | AFE_CS1 | U2 CS (GPIOTE) | XL1/XL2, XC1/XC2, ANT | crystals, antenna | |
 
@@ -92,7 +107,7 @@ AFE SPI on P0.11–P0.20 (the package side facing the AFEs, away from the radio-
 
 | Product (workbench) | Lab batch Rev A | Why |
 |---|---|---|
-| Rigid-flex HDI main board, nRF52832 WLCSP | Rigid 4-layer, nRF52832 **QFN48**, through vias only | Standard fab and assembly, quick turn |
+| Rigid-flex HDI main board, nRF52832 WLCSP | Rigid 6-layer 0.8 mm, nRF52832 **QFN48**, through vias only | Standard fab and assembly, quick turn |
 | Main board 38 × 7 mm | 37.5 × **9.0** mm (bay is 10.0 mm) | The 6 mm QFN48 needs the width; still fits the bay |
 | Hinge flex as part of the board | Separate **13-way 0.3 mm flex jumper** in Hirose FH26 connectors | 0.5 mm-pitch FPC connectors are wider than the board |
 | nRF52832 DC/DC (10 µH + 15 nH on DCC) | **Internal LDO** (DCC not connected, 1 µF on DEC4) | No room for the DC/DC loop next to the crystal and RF pins; ≈ +15 % MCU supply power at 1.8 V, so battery-life measurements read slightly pessimistic |
@@ -111,7 +126,7 @@ plus engineering judgement where the documents' figures were not readable:
 2. **nPM1300 capacitor-to-pin mapping:** values from Nordic's reference BOM (9 × 10 µF, 2.2 µF on VBUS,
    1 µF on VBUSOUT, 100 nF on VDDIO). Also confirm LDO1 output limits, the NTC type the cells use (10 k assumed),
    and whether SHPHLD presses raise a host event (the button only reaches the MCU through the PMIC).
-3. **Hirose FH26 orientation and FPC dimensions:** cable entry assumed from the board edge; jumper finger
+3. **Hirose FH26 FPC dimensions:** orientation confirmed (front flip, bottom contact, entry at the actuator); jumper finger
    size (0.17 × 1.6 mm), FPC width (4.5 mm) and contact thickness (0.20 mm with stiffener) need checking
    against the FH26 recommended FPC drawing. The path in the Rev B lab frame (`hardware/lab-frame`, built on the uploaded Wayfarer model) is about 178 mm
    connector to connector; the jumper is 195 mm to leave slack for the two hinge loops.
@@ -134,9 +149,9 @@ plus engineering judgement where the documents' figures were not readable:
 - R802 1 kΩ between the guard amplifier (U801B) and the lead shield, so cable capacitance cannot make it oscillate.
 
 Still open from the review (not changed):
-- **FH26 cable-entry side**: in KiCad's 3D model the flip actuator sits at the board's hinge edge. On a back-flip
-  connector the flex enters opposite the actuator, which would put the slot facing into the board. Check the Hirose
-  drawing; if so, rotate J1 and J711 by 180° (`place.py`, one number each) before routing.
+- ~~FH26 cable-entry side~~ **Resolved 2026-11-19:** Hirose lists the FH26 as a front-flip, bottom-contact
+  connector, so the flex enters on the actuator side. The actuator sits at the hinge edge, which is where the flex
+  comes from, so J1 and J711 stay as placed. The flex's copper fingers must face the board at both ends.
 - ADS1292R GPIO1/GPIO2 are left open and default to inputs: set them as outputs in firmware (GPIO register).
 - The cells need a 10 kΩ NTC on J713 pin 2, or fit RT701 with a fixed 10 kΩ; with the pin open the charger sees a
   cold cell and will not charge.
@@ -148,11 +163,18 @@ Still open from the review (not changed):
 
 ## Ordering notes
 
-- Stackup: 4-layer 0.8 mm (e.g. a 0.1 mm 1st-prepreg stack): F signal + parts, In1 solid GND, In2 supply
-  pours, B parts. RF feed is 0.2 mm coplanar over In1; recompute width for your fab's stack.
-- Rules used: 0.09 mm min track/space, 0.2 mm drilled vias on 0.35–0.4 mm pads, 0.2 mm copper to edge.
-  Vias in the crystal pads and exposed pads: order plugged/capped vias (via-in-pad) or tent them.
-- Assembly: both sides populated; 0.4 mm-pitch QFNs and X2SON 1 × 1 mm parts. Panelize the tabs as-is
+- Stackup: 6-layer 0.8 mm, through vias only: F signal + parts, In1 solid GND, In2 and In3 signals, In4 supply
+  pours on a GND background, B signal + parts. Electrode inputs (EEG class) stay on F, In2 or B, next to a GND
+  layer; RF stays on F/B. RF feed is 0.2 mm coplanar over In1; recompute width for your fab's stack (ask for
+  their 6-layer 0.8 mm build; the In1 dielectric sets the RF width).
+- Rules used: 0.09 mm min track/space, 0.2 mm drilled vias on 0.35–0.4 mm pads, 0.2 mm copper to edge, 0.2 mm
+  copper to hole, 0.25 mm hole to hole. Netclass clearances: Default and EEG 0.1 mm, RF 0.2 mm, Power 0.12 mm.
+  Vias in pads (crystal pads, exposed pads, and GND / supply pads of passives and ICs where the router dropped
+  straight to the plane): order filled and capped vias (IPC-4761 type VII). Tenting is not enough for these,
+  since solder would wick into the open drills.
+- Assembly: both sides populated; 0.4 mm-pitch QFNs, X2SON 1 × 1 mm parts and **0201 passives** on the main
+  board (decoupling, filter and pull-up parts, so the two-sided part field leaves room for through vias). Bulk and
+  LDO caps, VCAP1, the RF match and the 0R current links stay 0402. Panelize the tabs as-is
   (the perforation is part of the outline); route the panel rails to the tab ends.
 - After bring-up on the bench, snap the tab off along the perforation and file the nubs.
 
@@ -175,10 +197,32 @@ routes) with KiCad's own Python:
 "$LOCALAPPDATA/Programs/KiCad/10.0/bin/python.exe" tools/build.py
 ```
 
+Then route both boards and finish them (the router is a grid A* over F/In2/In3/B with negotiated rip-up; the
+finish pass removes leftover vias, ties every GND pour island to In1 and trims dead-end stubs, checking each step
+with kicad-cli DRC). A main-board route takes about an hour per round:
+
+```bash
+"$LOCALAPPDATA/Programs/KiCad/10.0/bin/python.exe" tools/autoroute.py power
+"$LOCALAPPDATA/Programs/KiCad/10.0/bin/python.exe" tools/finish_route.py power
+```
+
+Then tidy the copper (each run of track becomes the fewest straight / 45° segments that clear everything; any
+change that DRC flags is put back):
+
+```bash
+"$LOCALAPPDATA/Programs/KiCad/10.0/bin/python.exe" tools/tidy_route.py power
+"$LOCALAPPDATA/Programs/KiCad/10.0/bin/python.exe" tools/tidy_route.py main
+```
+
 ```bash
 "$LOCALAPPDATA/Programs/KiCad/10.0/bin/python.exe" tools/fab.py
+"$LOCALAPPDATA/Programs/KiCad/10.0/bin/python.exe" tools/render.py --3d
 ```
+
+Load and save boards only from their own folder (`main/`, `power/`): pcbnew writes the `.kicad_pro` next to the
+file it saves, and a board loaded from elsewhere saves KiCad's default rules over the real ones.
 
 `build.py` overwrites `main/`, `power/` and `jumper/`. Once you start routing and editing in KiCad, treat the
 KiCad files as the source and stop regenerating (or port your changes back into `design.py`/`place.py`).
-`tools/render.py <dir>` writes F/B/In2 SVG views for quick review.
+`tools/render.py <dir>` writes F/B/In2 SVG views for quick review; `tools/render.py --3d` writes the raytraced
+top, bottom and angled PNGs into `fab/<board>/renders/`.

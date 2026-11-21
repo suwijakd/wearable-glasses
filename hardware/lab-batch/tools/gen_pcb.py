@@ -59,7 +59,7 @@ class Builder:
         self.key = key
         self.cfg = place.BOARDS[key]
         self.b = pcbnew.BOARD()
-        self.b.SetCopperLayerCount(4)
+        self.b.SetCopperLayerCount(6)
         ds = self.b.GetDesignSettings()
         ds.SetBoardThickness(MM(0.8))
         self.nets = {}
@@ -72,7 +72,8 @@ class Builder:
                 if name.startswith('unconnected-'):
                     for node in find(net, 'node'):
                         self.nc_nets[(first(node, 'ref')[1], first(node, 'pin')[1])] = name
-        self.layers = {'F': pcbnew.F_Cu, 'In1': pcbnew.In1_Cu, 'In2': pcbnew.In2_Cu, 'B': pcbnew.B_Cu}
+        self.layers = {'F': pcbnew.F_Cu, 'In1': pcbnew.In1_Cu, 'In2': pcbnew.In2_Cu, 'In3': pcbnew.In3_Cu,
+                       'In4': pcbnew.In4_Cu, 'B': pcbnew.B_Cu}
 
     def net(self, name, raw=False):
         if name not in self.nets:
@@ -311,6 +312,20 @@ class Builder:
         self.via(net, vx, vy, 0.35, 0.2)
         return (vx, vy)
 
+    def stub(self, ref, num, length, w=0.15):
+        """Track straight out of the package from a pad, no via: gets a pin out from between two escape vias.
+        Returns the end point."""
+        (x, y), net, side, (hw, hh) = self.padinfo(ref, num)
+        cx, cy = self.center(ref)
+        dx, dy = x - cx, y - cy
+        if abs(dx) >= abs(dy):
+            ex, ey = x + (1 if dx > 0 else -1) * (hw + length), y
+        else:
+            ex, ey = x, y + (1 if dy > 0 else -1) * (hh + length)
+        self.track(net, [(x, y), (ex, ey)], side, w)
+        self.stubs = getattr(self, 'stubs', []) + [(round(ex, 3), round(ey, 3))]
+        return (ex, ey)
+
     def link(self, a, b, w=0.15, net=None, side=None):
         """Track between two pads ((ref, pad) tuples or points) on the side of the first pad."""
         pa = self.padinfo(*a) if isinstance(a[0], str) else (a, None, None, None)
@@ -391,10 +406,11 @@ class Builder:
         z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL)
         z.SetThermalReliefGap(MM(0.2))
         z.SetThermalReliefSpokeWidth(MM(0.2))
+        z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)   # no floating fill fragments between tracks
         self.b.Add(z)
         return z
 
-    def keepout(self, poly, layers=('F', 'In1', 'In2', 'B'), tracks=False, vias=True, pours=True, name=''):
+    def keepout(self, poly, layers=('F', 'In1', 'In2', 'In3', 'In4', 'B'), tracks=False, vias=True, pours=True, name=''):
         z = pcbnew.ZONE(self.b)
         z.SetIsRuleArea(True)
         ls = pcbnew.LSET()
@@ -418,12 +434,12 @@ class Builder:
         L, W, T = self.cfg['L'], self.cfg['W'], self.cfg['tab']
         X = L + T
         full = [(0, 0), (X, 0), (X, W), (0, W)]
-        for layer, net, prio in self.cfg.get('pours', [('F', 'GND', 0), ('In1', 'GND', 0), ('In2', 'GND', 0), ('B', 'GND', 0)]):
+        for layer, net, prio in self.cfg.get('pours', [('F', 'GND', 0), ('In1', 'GND', 0), ('In4', 'GND', 0), ('B', 'GND', 0)]):
             self.zone(net, layer, full, prio)
         for z in self.cfg.get('zones', []):
             self.zone(z['net'], z['layer'], z['poly'], z.get('prio', 1))
         for k in self.cfg.get('keepouts', []):
-            self.keepout(k['poly'], k.get('layers', ('F', 'In1', 'In2', 'B')), name=k.get('name', ''))
+            self.keepout(k['poly'], k.get('layers', ('F', 'In1', 'In2', 'In3', 'In4', 'B')), name=k.get('name', ''))
 
     def build(self):
         self.outline()

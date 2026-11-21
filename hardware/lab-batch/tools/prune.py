@@ -26,21 +26,27 @@ def violations(key):
     subprocess.run([CLI, 'pcb', 'drc', '--severity-all', '--format', 'json', '-o', out, os.path.join(ROOT, key, key + '.kicad_pcb')],
                    capture_output=True)
     d = json.load(open(out, encoding='utf-8'))
-    ids = set()
+    ids = {}
     for v in d.get('violations', []):
         if v['type'] in COPPER:
             for it in v['items']:
-                ids.add(it['uuid'])
+                ids.setdefault(it['uuid'], set()).add(v['type'])
     return ids
 
 
-def prune(key, rounds=8):
+def prune(key, rounds=8, keep=()):
+    """keep: end points (mm) of deliberate pin stubs (gen_pcb.Builder.stub); a stub flagged only as dangling stays."""
     path = os.path.join(ROOT, key, key + '.kicad_pcb')
     removed = 0
     for r in range(rounds):
         ids = violations(key)
         b = pcbnew.LoadBoard(path)
-        gone = [t for t in b.GetTracks() if t.m_Uuid.AsString() in ids]
+        def stub(t):
+            if ids[t.m_Uuid.AsString()] != {'track_dangling'} or t.Type() != pcbnew.PCB_TRACE_T:
+                return False
+            e = (round(pcbnew.ToMM(t.GetEndX()), 3), round(pcbnew.ToMM(t.GetEndY()), 3))
+            return any(abs(e[0] - x) < 0.002 and abs(e[1] - y) < 0.002 for x, y in keep)
+        gone = [t for t in b.GetTracks() if t.m_Uuid.AsString() in ids and not stub(t)]
         if not gone:
             break
         for t in gone:

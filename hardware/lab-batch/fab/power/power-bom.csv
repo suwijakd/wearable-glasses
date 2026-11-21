@@ -10,7 +10,7 @@
 "D704,D705,D801,D802","TPD1E05U06DPY","Package_SON:Texas_DPY0002A_0.6x1mm_P0.65mm","TPD1E05U06DPYR","","4",""
 "J704","Charge contacts","eeg_lab:WirePads_1x02_P1.27mm_D0.95_Drill0.5","","Leads to the magnetic contacts (+, -)","1",""
 "J705","USB-C (tab)","Connector_USB:USB_C_Receptacle_GCT_USB4125-xx-x_6P_TopMnt_Horizontal","GCT USB4125-GF-A","On the snap-off tab; CC1/CC2 use the nPM1300 internal Rd","1",""
-"J711","FH26-13S-0.3SHW","Connector_FFC-FPC:Hirose_FH26-13S-0.3SHW_2Rows-13Pins-1MP_P0.60mm_Horizontal","Hirose FH26W-13S-0.3SHW(60)","0.3 mm FPC, back-flip lock. Pinout mirror-symmetric (pin n = pin 14-n for supplies).","1",""
+"J711","FH26-13S-0.3SHW","Connector_FFC-FPC:Hirose_FH26-13S-0.3SHW_2Rows-13Pins-1MP_P0.60mm_Horizontal","Hirose FH26W-13S-0.3SHW(60)","0.3 mm FPC, front-flip lock, bottom contact (flex copper faces the board). Pinout mirror-symmetric (pin n = pin 14-n for supplies).","1",""
 "J712","Left electrodes","eeg_lab:WirePads_1x03_P1.27mm_D0.95_Drill0.5","","Temple L dome (CH3), driven shield, mastoid L (BIAS)","1",""
 "J713","Cell BT2","eeg_lab:WirePads_1x03_P1.27mm_D0.95_Drill0.5","","Left-temple cell with NTC","1",""
 "L701","2.2uH","Inductor_SMD:L_Cenker_CKCS201610","2016, Isat > 350 mA, DCR < 400 mOhm (e.g. Murata DFE201610E-2R2M)","","1",""
