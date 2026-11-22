@@ -89,7 +89,8 @@ datasheet SBAS502C):
 
 - **Channels:** CH1 nose L, CH2 nose R (U2), CH3 temple L (buffered, U3), CH4 temple R (U3); all INxN on REF
   (mastoid R). U2 is clock and RLD master (CLKSEL = 1, CLK_EN = 1 drives U3); U3 runs on U2's clock with its
-  RLD amp powered down and RLDINV tied to U2's. Unused IN3 and RLDIN pins tie to AVDD per TI.
+  RLD amp powered down and RLDINV tied to AVDD. Unused IN3 and RLDIN pins tie to AVDD per TI. START is tied low on
+  both AFEs (conversions start by SPI command); U3's DRDY goes to TP12 only.
 - **Analog supply:** a local 7 µVrms LDO from VBAT next to the AFEs, not the PMIC LDO across the flex.
   **Charge interlock in hardware:** CHG_DET (VBUSOUT divider) switches Q601, which pulls the LDO enable low
   whenever a charger is present, regardless of firmware.
@@ -208,7 +209,8 @@ Still open from the review (not changed):
   (default 32 mA), VBUS limit (default 100 mA), NTC type, and enable LDSW1 as a 3.0 V LDO for the CH3 buffer
   over I²C (0x6B).
 - AFEs: U2 CLKSEL tied high → set CLK_EN in CONFIG2 so U2 clocks U3; U3 CLKSEL tied low. Set RLDREF_INT = 1,
-  PDB_RLD = 1 on U2 and 0 on U3. ID register reads 0x73 on an ADS1292R. Raise AFE_PWR_EN only when
+  PDB_RLD = 1 on U2 and 0 on U3. ID register reads 0x73 on an ADS1292R. START pins are tied low: send the START
+  command (08h) to U2, then U3; read U2 on AFE_DRDY, then U3 (U3's DRDY is only on TP12). Raise AFE_PWR_EN only when
   CHG_DET is low; the hardware interlock enforces it anyway.
 
 ## Regenerating
