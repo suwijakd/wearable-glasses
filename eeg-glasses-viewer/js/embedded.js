@@ -633,7 +633,7 @@
       '- Charge interlock: Q601 forces the AFE LDO off while CHG_DET is high; firmware raises AFE_PWR_EN only when CHG_DET is low.\n' +
       '- PMIC: ' + P.part + ' at ' + hex(P.addr) + '. BUCK1 ' + num(P.buck1mV / 1000, 1) + ' V and BUCK2 off come from the VSET resistors; `pmic_init()` sets the ' + num(P.ntcOhm / 1000, 0) + ' kΩ NTC, charge current ' + pm.chargemA + ' mA (' + P.chargeC + ' C of ' + Math.round(pm.packmAh) + ' mAh, rounded down to 2 mA steps), VTERM ' + num(P.vtermMV / 1000, 2) + ' V, VBUS limit ' + P.vbusLimitmA + ' mA and LDSW1 as a ' + num(P.ldsw1mV / 1000, 1) + ' V LDO for the CH3 buffer. ' + L.i2c.filter((d) => d[0] !== 'PMIC').map((d) => d[2].split(',')[0] + ' at ' + hex(d[1])).join(', ') + '.\n' +
       '- Flash the SoftDevice, bootloader and app over the TC2030 tab before snapping it off; afterwards update over BLE DFU.\n' +
-      '- P0.18 (SWO) carries AFE_DRDY2: log over RTT, not SWO trace.\n\n';
+      '- START is tied low on both AFEs: start conversions with the START command (0x08), U2 then U3. U3 DRDY goes to TP12 only; read U3 right after U2 on AFE_DRDY (both run on U2 clock).\n\n';
   }
 
   M.codePack = function (app) {

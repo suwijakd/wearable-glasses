@@ -26,7 +26,7 @@
 "R401-R405,R601","10k","Resistor_SMD:R_0201_0603Metric","","CH3 arrives buffered from the power board","6",""
 "R603,R604","2.2k","Resistor_SMD:R_0201_0603Metric","","","2",""
 "U1","nRF52832-QFAA","Package_DFN_QFN:QFN-48-1EP_6x6mm_P0.4mm_EP4.6x4.6mm","nRF52832-QFAA-R","","1",""
-"U2,U3","ADS1292R","eeg_lab:TI_RSM0032B_VQFN-32-1EP_4x4mm_P0.4mm_EP2.8x2.8mm","ADS1292RIRSMT","CLKSEL=0: external clock from U2; PDB_RLD=0, RLDINV tied to U2,CLKSEL=1: internal osc, CLK_EN=1 drives AFE_CLK","2",""
+"U2,U3","ADS1292R","eeg_lab:TI_RSM0032B_VQFN-32-1EP_4x4mm_P0.4mm_EP2.8x2.8mm","ADS1292RIRSMT","CLKSEL=0: external clock from U2; START tied low (SPI START command); DRDY to TP12 only (read after U2 DRDY); PDB_RLD=0, RLDINV to AVDD (unused, per datasheet; RLD from CH1/CH2 common mode),CLKSEL=1: internal osc, CLK_EN=1 drives AFE_CLK; START tied low (SPI START command)","2",""
 "U4","BMI270","Package_LGA:Bosch_LGA-14_3x2.5mm_P0.5mm","BMI270","BMI160 symbol: same LGA-14 pin map as BMI270 (DS000-08 Table 22). I2C 0x68 (SDO=GND), CSB=VDDIO","1",""
 "U5","TPS7A2030PDQNR","Package_SON:Texas_X2SON-4_1x1mm_P0.65mm","TPS7A2030PDQNR","3.0 V, 7 uVrms, EN > 0.9 V on, internal 500k EN pull-down","1",""
 "X101","32MHz","Crystal:Crystal_SMD_2016-4Pin_2.0x1.6mm","2016 4-pad, 32 MHz, CL 8 pF, +-40 ppm total, ESR <= 60 ohm (e.g. Kyocera CX2016DB series)","","1",""

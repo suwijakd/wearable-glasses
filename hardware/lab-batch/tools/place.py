@@ -44,8 +44,8 @@ MAIN_FIXED = {
     'U5': (27.0, 1.6, 0, B),          # AFE LDO
     # snap-off tab
     'J5': (44.5, 3.2, 0, F),
-    'TP1': (39.6, 7.4, 0, F), 'TP2': (41.0, 7.4, 0, F), 'TP3': (42.4, 7.4, 0, F), 'TP4': (43.8, 7.4, 0, F),
-    'TP5': (45.2, 7.4, 0, F), 'TP6': (46.6, 7.4, 0, F), 'TP7': (48.0, 7.4, 0, F), 'TP8': (49.4, 7.4, 0, F),
+    'TP1': (39.6, 7.4, 0, F), 'TP2': (25.5, 1.5, 0, F), 'TP3': (42.4, 7.4, 0, F), 'TP4': (43.8, 7.4, 0, F),
+    'TP5': (45.2, 7.4, 0, F), 'TP6': (46.6, 7.4, 0, F), 'TP12': (33.05, 1.35, 0, F), 'TP7': (48.0, 7.4, 0, F), 'TP8': (49.4, 7.4, 0, F),
 }
 
 MAIN_AUTO = [
@@ -141,7 +141,6 @@ def main_pre(b):
         # the electrode inputs (pins 4, 6) sit between escape vias: a straight stub past the via row gets them out
         for pin in ('4', '6'):
             v[(u, pin)] = b.stub(u, pin, 0.85)
-    v[('U3', '28')] = b.stub('U3', '28', 0.85)   # RLD_INV (tied to U2), between the VCAP2 and AVDD escapes
 
 
 def main_post(b):

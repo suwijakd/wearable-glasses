@@ -16,7 +16,7 @@ KiCad 10 projects for the lab-testing batch of the EEG glasses: two rigid boards
 ## Status of Rev A
 
 - **Schematics:** complete. ERC: 0 errors; 1 accepted warning (BMI270 SDO strapped to GND for I²C address 0x68).
-  The exported netlists match the design data pin for pin (main 314 pins, power 140, jumper 26).
+  The exported netlists match the design data pin for pin (main 318 pins, power 140, jumper 26).
 - **PCB placement:** complete, all parts inside the product outlines; snap-off tabs carry the bench-only parts.
 - **PCB routing:** autorouted on 6 layers (`tools/autoroute.py` + `tools/finish_route.py`, tidied by
   `tools/tidy_route.py`), on top of the hand
@@ -24,12 +24,18 @@ KiCad 10 projects for the lab-testing batch of the EEG glasses: two rigid boards
   - **Power board: complete.** 0 unconnected, 0 DRC errors. L702 (BUCK2 inductor, DNP) moved to the left of U7 so
     PM_SW2 routes. Warnings only: 5 courtyard touches in the decoupling clusters and 4 short stubs that carry a
     connection.
-  - **Main board: 10 connections open**, 0 DRC errors. Getting here took a placement rework: 0201 small passives,
-    both AFEs rotated 90° so their SPI pins face the nRF52832, U1 moved 0.35 mm down to widen the strip above its
-    SPI pins, and CHG_DET / PMIC_INT / AFE_START / AFE_RESET / AFE_DRDY2 moved to other GPIOs (see the pin map).
-    Still open: AFE_START (U1 to U2), AFE_DRDY2 (U1 to U3), AFE_CS2 at U1, AFE_MOSI at U3 and TP2, RLD_INV
-    (U2 to U3), VDD_1V8 at U4 pins 5/8 and C502, and two small GND pour islands on B.Cu. Finish these in Pcbnew's
-    interactive router (shove mode).
+  - **Main board: 4 connections open**, 0 DRC errors. Getting here took a placement rework (0201 small passives,
+    both AFEs rotated 90° so their SPI pins face the nRF52832, U1 moved 0.35 mm down, slow MCU lines moved to other
+    GPIOs), the simpler AFE control wiring below, and `tools/push_route.py`, which pushed other traces aside to
+    ground C405 (REF input filter cap; its GND pad sat on an isolated pour patch) and to join BMI270 VDD (U4 pin 5)
+    and its decoupling cap C502 to the 1.8 V network. Still open, to finish in Pcbnew's interactive router
+    (shove mode):
+    - AFE_CS2: U1 pin 15 (P0.12) to the CS2 copper at U3 (via at 31.70, 1.40), about 16 mm along the top strip.
+    - AFE_MOSI: U3 pin 19 to the MOSI stub at U2 / TP2 (25.5, 1.5), about 6 mm between the two AFEs.
+    - IMU_INT1: U1 pin 7 (P0.05) to U4 pin 4, under 2 mm, but the VDD_1V8 fix took the via spots in that corner.
+    - D404 pad 2 (E_CH4 ESD diode) to GND: its pad sits on a pour patch with no via; a via next to it pushes SWDCLK.
+    No automatic route exists for any of them as the board stands: each needs neighbouring traces moved by hand.
+    If CS2 stays hard, P0.02 and P0.04 (pins 4 and 6, on U1's side facing the AFEs) are now free for it.
   - Tidied: the router's 0.05 mm grid steps are rewritten as straight and 45° runs (main 2012 → 973 track
     segments, power 1081 → 508), with no change in DRC errors or open connections. What is left of the short
     jogs (main 269, power 112, under 0.2 mm) is mostly fine-pitch pin escapes and the short stubs that tie GND
@@ -49,6 +55,22 @@ KiCad 10 projects for the lab-testing batch of the EEG glasses: two rigid boards
   taller than the real part, so the depth figure is conservative. Raytraced views: `fab/<board>/renders/`. To see the boards in the
   frame, import `fab/main/main.glb` / `fab/power/power.glb` in the workbench 3D view (Import → part EC-01 / EC-08,
   Overlay). Board origin (0, 0) is the hinge end, top edge.
+
+### AFE control wiring (changed in Rev A routing)
+
+To free routing lanes between the nRF52832 and the AFEs, the AFE control lines were simplified (ADS1292R
+datasheet SBAS502C):
+- **START:** tied to GND on both AFEs (U2.16, U3.16). Conversions start with the SPI START command (08h), sent to
+  U2 then U3 ("Tie the START pin low to control conversions by command", section 8.5.2.4). The datasheet's own
+  multi-device sync uses a shared START pin; with commands the two AFEs start about 10 µs apart. Both run on U2's
+  clock (AFE_CLK), so that offset stays fixed, which is negligible against a 2 to 4 ms sample period.
+- **DRDY2:** U3's DRDY goes to test pad TP12 only. Firmware reads U2 on AFE_DRDY, then U3; reading U2's 72 bits
+  takes longer than the start offset. Check on a scope at bring-up (TP6 vs TP12, BU-L-05).
+- **RLDINV of U3:** tied to AVDD, the datasheet's rule for an unused RLDINV. The RLD amplifier on U2 now takes its
+  common-mode estimate from CH1/CH2 only. On a head-worn montage the common mode is close to the same at every
+  electrode, so the bias drive changes little; check CMRR and mains pickup on CH3/CH4 at bring-up (BU-L-05b).
+- **TP2 (MOSI test pad):** moved from the tab to next to U2 (25.5, 1.5).
+- P0.02 and P0.04 are now spare.
 
 ## Architecture
 
@@ -86,8 +108,9 @@ KiCad 10 projects for the lab-testing batch of the EEG glasses: two rigid boards
 ### nRF52832 (QFN48) pin map, lab batch
 
 AFE SPI on P0.12–P0.20 (the package side toward the AFEs, away from the radio-sensitive pins P0.22–P0.31); the
-slow AFE lines START, RESET and DRDY2 use P0.02–P0.04 on the side facing the AFEs (START and RESET, static
-levels, sit next to the 32.768 kHz crystal pin).
+slow AFE_RESET line uses P0.03 on the side facing the AFEs (a static level next to the 32.768 kHz crystal pin).
+Both AFEs have START tied low and are started with the SPI START command (0x08), U2 then U3; U3's DRDY goes to TP12
+only, since U3 runs on U2's clock and is read right after U2 on AFE_DRDY. That frees P0.02 and P0.04.
 CHG_DET and PMIC_INT use P0.25/P0.26 (pins 37/38, the corner nearest the flex connector J1): they are slow
 inputs, which Nordic allows on the radio-side pins, and it keeps them out of the routing between the chips.
 
@@ -97,9 +120,9 @@ inputs, which Nordic allows on the radio-side pins, and it keeps them out of the
 | P0.26 | PMIC_INT | nPM1300 GPIO0 IRQ | P0.15 | AFE_MOSI | SPIM MOSI |
 | P0.05 | IMU_INT1 | BMI270 INT1 | P0.16 | AFE_MISO | SPIM MISO (shared DOUT) |
 | P0.06 | I2C_SCL | TWIM (nPM1300 0x6B, BMI270 0x68) | P0.17 | AFE_DRDY | U2 DRDY → GPIOTE/PPI |
-| P0.07 | I2C_SDA | TWIM | P0.04 | AFE_DRDY2 | U3 DRDY (alignment check) |
+| P0.07 | I2C_SDA | TWIM | P0.04 | spare | (was AFE_DRDY2) |
 | P0.08 | DBG_GPIO | timing pin (tab TP7) | P0.03 | AFE_RESET | PWDN/RESET, both AFEs |
-| P0.02 | AFE_START | START, both AFEs | P0.20 | AFE_PWR_EN | AFE LDO enable request |
+| P0.02 | spare | (was AFE_START), AIN0 | P0.20 | AFE_PWR_EN | AFE LDO enable request |
 | P0.12 | AFE_CS2 | U3 CS (GPIOTE) | P0.21 | NRESET | pin reset |
 | P0.13 | AFE_CS1 | U2 CS (GPIOTE) | XL1/XL2, XC1/XC2, ANT | crystals, antenna | |
 
@@ -205,6 +228,17 @@ with kicad-cli DRC). A main-board route takes about an hour per round:
 "$LOCALAPPDATA/Programs/KiCad/10.0/bin/python.exe" tools/autoroute.py power
 "$LOCALAPPDATA/Programs/KiCad/10.0/bin/python.exe" tools/finish_route.py power
 ```
+
+After a schematic change in `design.py` on a routed board, do not rebuild: regenerate the schematic and netlist
+(`gen_sch.write_board`, `check_netlist.netlist`), then `tools/sync_pcb.py main` sets every pad's net, places new
+parts at their `place.py` position and removes copper that no longer belongs, like Pcbnew's "Update PCB from
+schematic".
+
+For connections the grid router cannot finish, `tools/push_route.py main` routes each one through other nets' traces
+at a cost, removes only the traces it collides with and re-routes them, keeping the result only if DRC improves.
+Its ground mode (`push_route.ground`) ties a GND pad on an isolated pour patch to the In1 plane the same way. `push_route.to_net` joins a pad
+that sits alone to the nearest copper of its own net. `tools/group_route.py` rips up a group of nets (a bus) and
+re-routes them together; on this board it did not help, because the AFE bus is walled in by other nets.
 
 Then tidy the copper (each run of track becomes the fewest straight / 45° segments that clear everything; any
 change that DRC flags is put back):

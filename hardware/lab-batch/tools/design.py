@@ -70,7 +70,7 @@ def jumper_conn(ref, block, reverse=False):
 
 # ---------------------------------------------------------------- main board (right temple)
 MCU_PINS = {
-    1: 'DEC1', 2: 'XL1', 3: 'XL2', 4: 'AFE_START', 5: 'AFE_RESET', 6: 'AFE_DRDY2', 7: 'IMU_INT1', 8: 'I2C_SCL', 9: 'I2C_SDA',
+    1: 'DEC1', 2: 'XL1', 3: 'XL2', 4: None, 5: 'AFE_RESET', 6: None, 7: 'IMU_INT1', 8: 'I2C_SCL', 9: 'I2C_SDA',
     10: 'DBG_GPIO', 11: None, 12: None, 13: 'VDD_NRF',
     14: None, 15: 'AFE_CS2', 16: 'AFE_CS1', 17: 'AFE_SCK', 18: 'AFE_MOSI', 19: 'AFE_MISO', 20: 'AFE_DRDY',
     21: None, 22: None, 23: 'AFE_PWR_EN', 24: 'NRESET', 25: 'SWDCLK', 26: 'SWDIO',
@@ -79,11 +79,13 @@ MCU_PINS = {
     48: 'VDD_NRF', 49: 'GND'}
 
 
-def afe_pins(p, inp1, inp2, cs, drdy, clksel, rldout):
+def afe_pins(p, inp1, inp2, cs, drdy, clksel, rldout, rldinv):
+    # START (16) is tied low on both AFEs: conversions start with the SPI START command (U2 then U3, both on U2's
+    # clock), which frees the START line and the second DRDY line on the MCU.
     return {1: p + 'PGA1N', 2: p + 'PGA1P', 3: 'AIN_REF', 4: inp1, 5: 'AIN_REF', 6: inp2, 7: p + 'PGA2N', 8: p + 'PGA2P',
-            9: p + 'VREFP', 10: 'GND', 11: p + 'VCAP1', 12: 'AVDD', 13: 'GND', 14: clksel, 15: 'AFE_RESET', 16: 'AFE_START',
+            9: p + 'VREFP', 10: 'GND', 11: p + 'VCAP1', 12: 'AVDD', 13: 'GND', 14: clksel, 15: 'AFE_RESET', 16: 'GND',
             17: 'AFE_CLK', 18: cs, 19: 'AFE_MOSI', 20: 'AFE_SCK', 21: 'AFE_MISO', 22: drdy, 23: 'VDD_1V8', 24: 'GND',
-            25: None, 26: None, 27: p + 'VCAP2', 28: 'RLD_INV', 29: 'AVDD', 30: rldout, 31: 'AVDD', 32: 'AVDD', 33: 'GND'}
+            25: None, 26: None, 27: p + 'VCAP2', 28: rldinv, 29: 'AVDD', 30: rldout, 31: 'AVDD', 32: 'AVDD', 33: 'GND'}
 
 
 def afe_caps(n0, p, block):
@@ -124,16 +126,16 @@ MAIN = [
          mpn='Johanson 2450AT18A100E', block='MCU and radio', note='Pad 2 is NC (mechanical). Keep-out drawn on all layers.'),
     # AFE A: CH1, CH2, master clock, RLD
     Part('U2', 'eeg_lab:ADS1292R', 'ADS1292R', 'eeg_lab:TI_RSM0032B_VQFN-32-1EP_4x4mm_P0.4mm_EP2.8x2.8mm',
-         afe_pins('U2_', 'AIN_CH1', 'AIN_CH2', 'AFE_CS1', 'AFE_DRDY', 'VDD_1V8', 'RLD_OUT'),
-         mpn='ADS1292RIRSMT', block='AFE A (CH1 CH2, clock + RLD master)', note='CLKSEL=1: internal osc, CLK_EN=1 drives AFE_CLK'),
+         afe_pins('U2_', 'AIN_CH1', 'AIN_CH2', 'AFE_CS1', 'AFE_DRDY', 'VDD_1V8', 'RLD_OUT', 'RLD_INV'),
+         mpn='ADS1292RIRSMT', block='AFE A (CH1 CH2, clock + RLD master)', note='CLKSEL=1: internal osc, CLK_EN=1 drives AFE_CLK; START tied low (SPI START command)'),
 ] + afe_caps(200, 'U2_', 'AFE A (CH1 CH2, clock + RLD master)') + [
     R('R201', '1M', 'RLD_OUT', 'RLD_INV', block='AFE A (CH1 CH2, clock + RLD master)', note='RLD feedback (TI typical)'),
     C('C211', '1.5nF', 'RLD_OUT', 'RLD_INV', block='AFE A (CH1 CH2, clock + RLD master)', mpn='C0G'),
     R('R202', '100k', 'RLD_OUT', 'EEG_BIAS', block='AFE A (CH1 CH2, clock + RLD master)', note='Limits BIAS electrode current to < 30 uA under a fault'),
     # AFE B: CH3, CH4, slave clock, RLD amp powered down
     Part('U3', 'eeg_lab:ADS1292R', 'ADS1292R', 'eeg_lab:TI_RSM0032B_VQFN-32-1EP_4x4mm_P0.4mm_EP2.8x2.8mm',
-         afe_pins('U3_', 'AIN_CH3', 'AIN_CH4', 'AFE_CS2', 'AFE_DRDY2', 'GND', None),
-         mpn='ADS1292RIRSMT', block='AFE B (CH3 CH4, clock + RLD slave)', note='CLKSEL=0: external clock from U2; PDB_RLD=0, RLDINV tied to U2'),
+         afe_pins('U3_', 'AIN_CH3', 'AIN_CH4', 'AFE_CS2', 'AFE_DRDY2', 'GND', None, 'AVDD'),
+         mpn='ADS1292RIRSMT', block='AFE B (CH3 CH4, clock + RLD slave)', note='CLKSEL=0: external clock from U2; START tied low (SPI START command); DRDY to TP12 only (read after U2 DRDY); PDB_RLD=0, RLDINV to AVDD (unused, per datasheet; RLD from CH1/CH2 common mode)'),
 ] + afe_caps(300, 'U3_', 'AFE B (CH3 CH4, clock + RLD slave)') + [
     # Electrode inputs: TVS at the pad, 10 k series, 4.7 nF C0G to ground
     TVS('D401', 'E_CH1', block='Electrode inputs'), R('R401', '10k', 'E_CH1', 'AIN_CH1', block='Electrode inputs'),
@@ -183,6 +185,7 @@ MAIN = [
     TP('TP4', 'AFE_CS1', 'Connectors and test'), TP('TP5', 'AFE_CS2', 'Connectors and test'), TP('TP6', 'AFE_DRDY', 'Connectors and test'),
     TP('TP7', 'DBG_GPIO', 'Connectors and test'), TP('TP8', 'GND', 'Connectors and test'),
     TP('TP9', 'VBAT', 'Connectors and test'), TP('TP10', 'AVDD', 'Connectors and test'), TP('TP11', 'VDD_1V8', 'Connectors and test'),
+    TP('TP12', 'AFE_DRDY2', 'Connectors and test'),
     TP('TP13', 'SWDIO', 'Connectors and test'), TP('TP14', 'SWDCLK', 'Connectors and test'), TP('TP15', 'NRESET', 'Connectors and test'),
     FLAG('#FLG101', 'GND', 'Connectors and test'), FLAG('#FLG102', 'VBAT', 'Connectors and test'),
     FLAG('#FLG103', 'VDD_1V8', 'Connectors and test'), FLAG('#FLG104', 'VDD_NRF', 'Connectors and test'),

@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "D:\\biomed-projects\\wearable-glasses\\hardware\\lab-batch\\main\\main.kicad_sch")
-		(date "2026-11-21T18:13:11")
+		(date "2026-11-21T23:28:35")
 		(tool "Eeschema 10.0.5")
 		(sheet
 			(number "1")
@@ -4950,6 +4950,60 @@
 			)
 		)
 		(comp
+			(ref "TP12")
+			(value "AFE_DRDY2")
+			(footprint "eeg_lab:TestPoint_Pad_D0.8mm_Compact")
+			(description "test point")
+			(fields
+				(field
+					(name "Footprint") "eeg_lab:TestPoint_Pad_D0.8mm_Compact")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "test point")
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "Sheetname")
+				(value "main")
+			)
+			(property
+				(name "Sheetfile")
+				(value "main.kicad_sch")
+			)
+			(property
+				(name "exclude_from_bom")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "2f90a03d-b8eb-5eba-bb2b-431122452d2b")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "TP13")
 			(value "SWDIO")
 			(footprint "eeg_lab:TestPoint_Pad_D0.8mm_Compact")
@@ -5322,7 +5376,7 @@
 				(field
 					(name "MPN") "ADS1292RIRSMT")
 				(field
-					(name "Note") "CLKSEL=1: internal osc, CLK_EN=1 drives AFE_CLK")
+					(name "Note") "CLKSEL=1: internal osc, CLK_EN=1 drives AFE_CLK; START tied low (SPI START command)")
 				(field
 					(name "Footprint") "eeg_lab:TI_RSM0032B_VQFN-32-1EP_4x4mm_P0.4mm_EP2.8x2.8mm")
 				(field
@@ -5341,7 +5395,7 @@
 			)
 			(property
 				(name "Note")
-				(value "CLKSEL=1: internal osc, CLK_EN=1 drives AFE_CLK")
+				(value "CLKSEL=1: internal osc, CLK_EN=1 drives AFE_CLK; START tied low (SPI START command)")
 			)
 			(property
 				(name "Sheetname")
@@ -5473,7 +5527,7 @@
 				(field
 					(name "MPN") "ADS1292RIRSMT")
 				(field
-					(name "Note") "CLKSEL=0: external clock from U2; PDB_RLD=0, RLDINV tied to U2")
+					(name "Note") "CLKSEL=0: external clock from U2; START tied low (SPI START command); DRDY to TP12 only (read after U2 DRDY); PDB_RLD=0, RLDINV to AVDD (unused, per datasheet; RLD from CH1/CH2 common mode)")
 				(field
 					(name "Footprint") "eeg_lab:TI_RSM0032B_VQFN-32-1EP_4x4mm_P0.4mm_EP2.8x2.8mm")
 				(field
@@ -5492,7 +5546,7 @@
 			)
 			(property
 				(name "Note")
-				(value "CLKSEL=0: external clock from U2; PDB_RLD=0, RLDINV tied to U2")
+				(value "CLKSEL=0: external clock from U2; START tied low (SPI START command); DRDY to TP12 only (read after U2 DRDY); PDB_RLD=0, RLDINV to AVDD (unused, per datasheet; RLD from CH1/CH2 common mode)")
 			)
 			(property
 				(name "Sheetname")
@@ -7189,10 +7243,10 @@
 			(name "/AFE_DRDY2")
 			(class "Default")
 			(node
-				(ref "U1")
-				(pin "6")
-				(pinfunction "P0.04/AIN2_6")
-				(pintype "bidirectional")
+				(ref "TP12")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
 			)
 			(node
 				(ref "U3")
@@ -7329,29 +7383,6 @@
 		)
 		(net
 			(code "11")
-			(name "/AFE_START")
-			(class "Default")
-			(node
-				(ref "U1")
-				(pin "4")
-				(pinfunction "P0.02/AIN0_4")
-				(pintype "bidirectional")
-			)
-			(node
-				(ref "U2")
-				(pin "16")
-				(pinfunction "START_16")
-				(pintype "input")
-			)
-			(node
-				(ref "U3")
-				(pin "16")
-				(pinfunction "START_16")
-				(pintype "input")
-			)
-		)
-		(net
-			(code "12")
 			(name "/AIN_CH1")
 			(class "EEG")
 			(node
@@ -7372,7 +7403,7 @@
 			)
 		)
 		(net
-			(code "13")
+			(code "12")
 			(name "/AIN_CH2")
 			(class "EEG")
 			(node
@@ -7393,7 +7424,7 @@
 			)
 		)
 		(net
-			(code "14")
+			(code "13")
 			(name "/AIN_CH3")
 			(class "EEG")
 			(node
@@ -7414,7 +7445,7 @@
 			)
 		)
 		(net
-			(code "15")
+			(code "14")
 			(name "/AIN_CH4")
 			(class "EEG")
 			(node
@@ -7435,7 +7466,7 @@
 			)
 		)
 		(net
-			(code "16")
+			(code "15")
 			(name "/AIN_REF")
 			(class "EEG")
 			(node
@@ -7474,7 +7505,7 @@
 			)
 		)
 		(net
-			(code "17")
+			(code "16")
 			(name "/ANT_PIN")
 			(class "RF")
 			(node
@@ -7491,7 +7522,7 @@
 			)
 		)
 		(net
-			(code "18")
+			(code "17")
 			(name "/AVDD")
 			(class "Power")
 			(node
@@ -7557,6 +7588,12 @@
 			)
 			(node
 				(ref "U3")
+				(pin "28")
+				(pinfunction "RLDINV_28")
+				(pintype "input")
+			)
+			(node
+				(ref "U3")
 				(pin "29")
 				(pinfunction "RLDIN/RLDREF_29")
 				(pintype "input")
@@ -7575,7 +7612,7 @@
 			)
 		)
 		(net
-			(code "19")
+			(code "18")
 			(name "/AVDD_LDO")
 			(class "Power")
 			(node
@@ -7596,7 +7633,7 @@
 			)
 		)
 		(net
-			(code "20")
+			(code "19")
 			(name "/CHG_DET")
 			(class "Default")
 			(node
@@ -7624,7 +7661,7 @@
 			)
 		)
 		(net
-			(code "21")
+			(code "20")
 			(name "/DBG_GPIO")
 			(class "Default")
 			(node
@@ -7641,7 +7678,7 @@
 			)
 		)
 		(net
-			(code "22")
+			(code "21")
 			(name "/DEC1")
 			(class "Default")
 			(node
@@ -7657,7 +7694,7 @@
 			)
 		)
 		(net
-			(code "23")
+			(code "22")
 			(name "/DEC2")
 			(class "Default")
 			(node
@@ -7673,7 +7710,7 @@
 			)
 		)
 		(net
-			(code "24")
+			(code "23")
 			(name "/DEC3")
 			(class "Default")
 			(node
@@ -7689,7 +7726,7 @@
 			)
 		)
 		(net
-			(code "25")
+			(code "24")
 			(name "/DEC4")
 			(class "Power")
 			(node
@@ -7705,7 +7742,7 @@
 			)
 		)
 		(net
-			(code "26")
+			(code "25")
 			(name "/EEG_BIAS")
 			(class "EEG")
 			(node
@@ -7721,7 +7758,7 @@
 			)
 		)
 		(net
-			(code "27")
+			(code "26")
 			(name "/EEG_CH3")
 			(class "EEG")
 			(node
@@ -7737,7 +7774,7 @@
 			)
 		)
 		(net
-			(code "28")
+			(code "27")
 			(name "/E_CH1")
 			(class "EEG")
 			(node
@@ -7759,7 +7796,7 @@
 			)
 		)
 		(net
-			(code "29")
+			(code "28")
 			(name "/E_CH2")
 			(class "EEG")
 			(node
@@ -7781,7 +7818,7 @@
 			)
 		)
 		(net
-			(code "30")
+			(code "29")
 			(name "/E_CH4")
 			(class "EEG")
 			(node
@@ -7803,7 +7840,7 @@
 			)
 		)
 		(net
-			(code "31")
+			(code "30")
 			(name "/E_REF")
 			(class "EEG")
 			(node
@@ -7825,7 +7862,7 @@
 			)
 		)
 		(net
-			(code "32")
+			(code "31")
 			(name "/GND")
 			(class "Default")
 			(node
@@ -8154,6 +8191,12 @@
 			)
 			(node
 				(ref "U2")
+				(pin "16")
+				(pinfunction "START_16")
+				(pintype "input")
+			)
+			(node
+				(ref "U2")
 				(pin "24")
 				(pinfunction "DGND_24")
 				(pintype "power_in")
@@ -8180,6 +8223,12 @@
 				(ref "U3")
 				(pin "14")
 				(pinfunction "CLKSEL_14")
+				(pintype "input")
+			)
+			(node
+				(ref "U3")
+				(pin "16")
+				(pinfunction "START_16")
 				(pintype "input")
 			)
 			(node
@@ -8238,7 +8287,7 @@
 			)
 		)
 		(net
-			(code "33")
+			(code "32")
 			(name "/I2C_SCL")
 			(class "Default")
 			(node
@@ -8266,7 +8315,7 @@
 			)
 		)
 		(net
-			(code "34")
+			(code "33")
 			(name "/I2C_SDA")
 			(class "Default")
 			(node
@@ -8294,7 +8343,7 @@
 			)
 		)
 		(net
-			(code "35")
+			(code "34")
 			(name "/IMU_INT1")
 			(class "Default")
 			(node
@@ -8311,7 +8360,7 @@
 			)
 		)
 		(net
-			(code "36")
+			(code "35")
 			(name "/LDO_EN")
 			(class "Default")
 			(node
@@ -8333,7 +8382,7 @@
 			)
 		)
 		(net
-			(code "37")
+			(code "36")
 			(name "/NRESET")
 			(class "Default")
 			(node
@@ -8356,7 +8405,7 @@
 			)
 		)
 		(net
-			(code "38")
+			(code "37")
 			(name "/PMIC_INT")
 			(class "Default")
 			(node
@@ -8373,7 +8422,7 @@
 			)
 		)
 		(net
-			(code "39")
+			(code "38")
 			(name "/RF_50")
 			(class "RF")
 			(node
@@ -8399,7 +8448,7 @@
 			)
 		)
 		(net
-			(code "40")
+			(code "39")
 			(name "/RF_FEED")
 			(class "RF")
 			(node
@@ -8420,7 +8469,7 @@
 			)
 		)
 		(net
-			(code "41")
+			(code "40")
 			(name "/RLD_INV")
 			(class "EEG")
 			(node
@@ -8439,15 +8488,9 @@
 				(pinfunction "RLDINV_28")
 				(pintype "input")
 			)
-			(node
-				(ref "U3")
-				(pin "28")
-				(pinfunction "RLDINV_28")
-				(pintype "input")
-			)
 		)
 		(net
-			(code "42")
+			(code "41")
 			(name "/RLD_OUT")
 			(class "EEG")
 			(node
@@ -8473,7 +8516,7 @@
 			)
 		)
 		(net
-			(code "43")
+			(code "42")
 			(name "/SWDCLK")
 			(class "Default")
 			(node
@@ -8496,7 +8539,7 @@
 			)
 		)
 		(net
-			(code "44")
+			(code "43")
 			(name "/SWDIO")
 			(class "Default")
 			(node
@@ -8519,7 +8562,7 @@
 			)
 		)
 		(net
-			(code "45")
+			(code "44")
 			(name "/U2_PGA1N")
 			(class "Default")
 			(node
@@ -8535,7 +8578,7 @@
 			)
 		)
 		(net
-			(code "46")
+			(code "45")
 			(name "/U2_PGA1P")
 			(class "Default")
 			(node
@@ -8551,7 +8594,7 @@
 			)
 		)
 		(net
-			(code "47")
+			(code "46")
 			(name "/U2_PGA2N")
 			(class "Default")
 			(node
@@ -8567,7 +8610,7 @@
 			)
 		)
 		(net
-			(code "48")
+			(code "47")
 			(name "/U2_PGA2P")
 			(class "Default")
 			(node
@@ -8583,7 +8626,7 @@
 			)
 		)
 		(net
-			(code "49")
+			(code "48")
 			(name "/U2_VCAP1")
 			(class "Default")
 			(node
@@ -8599,7 +8642,7 @@
 			)
 		)
 		(net
-			(code "50")
+			(code "49")
 			(name "/U2_VCAP2")
 			(class "Default")
 			(node
@@ -8615,7 +8658,7 @@
 			)
 		)
 		(net
-			(code "51")
+			(code "50")
 			(name "/U2_VREFP")
 			(class "Default")
 			(node
@@ -8636,7 +8679,7 @@
 			)
 		)
 		(net
-			(code "52")
+			(code "51")
 			(name "/U3_PGA1N")
 			(class "Default")
 			(node
@@ -8652,7 +8695,7 @@
 			)
 		)
 		(net
-			(code "53")
+			(code "52")
 			(name "/U3_PGA1P")
 			(class "Default")
 			(node
@@ -8668,7 +8711,7 @@
 			)
 		)
 		(net
-			(code "54")
+			(code "53")
 			(name "/U3_PGA2N")
 			(class "Default")
 			(node
@@ -8684,7 +8727,7 @@
 			)
 		)
 		(net
-			(code "55")
+			(code "54")
 			(name "/U3_PGA2P")
 			(class "Default")
 			(node
@@ -8700,7 +8743,7 @@
 			)
 		)
 		(net
-			(code "56")
+			(code "55")
 			(name "/U3_VCAP1")
 			(class "Default")
 			(node
@@ -8716,7 +8759,7 @@
 			)
 		)
 		(net
-			(code "57")
+			(code "56")
 			(name "/U3_VCAP2")
 			(class "Default")
 			(node
@@ -8732,7 +8775,7 @@
 			)
 		)
 		(net
-			(code "58")
+			(code "57")
 			(name "/U3_VREFP")
 			(class "Default")
 			(node
@@ -8753,7 +8796,7 @@
 			)
 		)
 		(net
-			(code "59")
+			(code "58")
 			(name "/VBAT")
 			(class "Power")
 			(node
@@ -8798,7 +8841,7 @@
 			)
 		)
 		(net
-			(code "60")
+			(code "59")
 			(name "/VDD_1V8")
 			(class "Power")
 			(node
@@ -8913,7 +8956,7 @@
 			)
 		)
 		(net
-			(code "61")
+			(code "60")
 			(name "/VDD_NRF")
 			(class "Power")
 			(node
@@ -8956,7 +8999,7 @@
 			)
 		)
 		(net
-			(code "62")
+			(code "61")
 			(name "/XC1")
 			(class "Default")
 			(node
@@ -8978,7 +9021,7 @@
 			)
 		)
 		(net
-			(code "63")
+			(code "62")
 			(name "/XC2")
 			(class "Default")
 			(node
@@ -9000,7 +9043,7 @@
 			)
 		)
 		(net
-			(code "64")
+			(code "63")
 			(name "/XL1")
 			(class "Default")
 			(node
@@ -9022,7 +9065,7 @@
 			)
 		)
 		(net
-			(code "65")
+			(code "64")
 			(name "/XL2")
 			(class "Default")
 			(node
@@ -9044,7 +9087,7 @@
 			)
 		)
 		(net
-			(code "66")
+			(code "65")
 			(name "unconnected-(AE101-PCB_Trace-Pad2)")
 			(class "Default")
 			(node
@@ -9055,7 +9098,7 @@
 			)
 		)
 		(net
-			(code "67")
+			(code "66")
 			(name "unconnected-(J5-SWO-Pad6)")
 			(class "Default")
 			(node
@@ -9066,7 +9109,7 @@
 			)
 		)
 		(net
-			(code "68")
+			(code "67")
 			(name "unconnected-(U1-DCC-Pad47)")
 			(class "Default")
 			(node
@@ -9077,7 +9120,7 @@
 			)
 		)
 		(net
-			(code "69")
+			(code "68")
 			(name "unconnected-(U1-NC-Pad44)")
 			(class "Default")
 			(node
@@ -9088,7 +9131,7 @@
 			)
 		)
 		(net
-			(code "70")
+			(code "69")
 			(name "unconnected-(U1-NFC1{slash}P0.09-Pad11)")
 			(class "Default")
 			(node
@@ -9099,7 +9142,7 @@
 			)
 		)
 		(net
-			(code "71")
+			(code "70")
 			(name "unconnected-(U1-NFC2{slash}P0.10-Pad12)")
 			(class "Default")
 			(node
@@ -9110,7 +9153,29 @@
 			)
 		)
 		(net
+			(code "71")
+			(name "unconnected-(U1-P0.02{slash}AIN0-Pad4)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "4")
+				(pinfunction "P0.02/AIN0_4")
+				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
 			(code "72")
+			(name "unconnected-(U1-P0.04{slash}AIN2-Pad6)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "6")
+				(pinfunction "P0.04/AIN2_6")
+				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
+			(code "73")
 			(name "unconnected-(U1-P0.11-Pad14)")
 			(class "Default")
 			(node
@@ -9121,7 +9186,7 @@
 			)
 		)
 		(net
-			(code "73")
+			(code "74")
 			(name "unconnected-(U1-P0.18{slash}SWO-Pad21)")
 			(class "Default")
 			(node
@@ -9132,7 +9197,7 @@
 			)
 		)
 		(net
-			(code "74")
+			(code "75")
 			(name "unconnected-(U1-P0.19-Pad22)")
 			(class "Default")
 			(node
@@ -9143,7 +9208,7 @@
 			)
 		)
 		(net
-			(code "75")
+			(code "76")
 			(name "unconnected-(U1-P0.22-Pad27)")
 			(class "Default")
 			(node
@@ -9154,7 +9219,7 @@
 			)
 		)
 		(net
-			(code "76")
+			(code "77")
 			(name "unconnected-(U1-P0.23-Pad28)")
 			(class "Default")
 			(node
@@ -9165,7 +9230,7 @@
 			)
 		)
 		(net
-			(code "77")
+			(code "78")
 			(name "unconnected-(U1-P0.24-Pad29)")
 			(class "Default")
 			(node
@@ -9176,7 +9241,7 @@
 			)
 		)
 		(net
-			(code "78")
+			(code "79")
 			(name "unconnected-(U1-P0.27-Pad39)")
 			(class "Default")
 			(node
@@ -9187,7 +9252,7 @@
 			)
 		)
 		(net
-			(code "79")
+			(code "80")
 			(name "unconnected-(U1-P0.28{slash}AIN4-Pad40)")
 			(class "Default")
 			(node
@@ -9198,7 +9263,7 @@
 			)
 		)
 		(net
-			(code "80")
+			(code "81")
 			(name "unconnected-(U1-P0.29{slash}AIN5-Pad41)")
 			(class "Default")
 			(node
@@ -9209,7 +9274,7 @@
 			)
 		)
 		(net
-			(code "81")
+			(code "82")
 			(name "unconnected-(U1-P0.30{slash}AIN6-Pad42)")
 			(class "Default")
 			(node
@@ -9220,7 +9285,7 @@
 			)
 		)
 		(net
-			(code "82")
+			(code "83")
 			(name "unconnected-(U1-P0.31{slash}AIN7-Pad43)")
 			(class "Default")
 			(node
@@ -9231,7 +9296,7 @@
 			)
 		)
 		(net
-			(code "83")
+			(code "84")
 			(name "unconnected-(U2-GPIO1{slash}RCLK1-Pad26)")
 			(class "Default")
 			(node
@@ -9242,7 +9307,7 @@
 			)
 		)
 		(net
-			(code "84")
+			(code "85")
 			(name "unconnected-(U2-GPIO2{slash}RCLK2-Pad25)")
 			(class "Default")
 			(node
@@ -9253,7 +9318,7 @@
 			)
 		)
 		(net
-			(code "85")
+			(code "86")
 			(name "unconnected-(U3-GPIO1{slash}RCLK1-Pad26)")
 			(class "Default")
 			(node
@@ -9264,7 +9329,7 @@
 			)
 		)
 		(net
-			(code "86")
+			(code "87")
 			(name "unconnected-(U3-GPIO2{slash}RCLK2-Pad25)")
 			(class "Default")
 			(node
@@ -9275,7 +9340,7 @@
 			)
 		)
 		(net
-			(code "87")
+			(code "88")
 			(name "unconnected-(U3-RLDOUT-Pad30)")
 			(class "Default")
 			(node
@@ -9286,7 +9351,7 @@
 			)
 		)
 		(net
-			(code "88")
+			(code "89")
 			(name "unconnected-(U4-ASCx-Pad3)")
 			(class "Default")
 			(node
@@ -9297,7 +9362,7 @@
 			)
 		)
 		(net
-			(code "89")
+			(code "90")
 			(name "unconnected-(U4-ASDx-Pad2)")
 			(class "Default")
 			(node
@@ -9308,7 +9373,7 @@
 			)
 		)
 		(net
-			(code "90")
+			(code "91")
 			(name "unconnected-(U4-INT2-Pad9)")
 			(class "Default")
 			(node
@@ -9319,7 +9384,7 @@
 			)
 		)
 		(net
-			(code "91")
+			(code "92")
 			(name "unconnected-(U4-OCSB-Pad10)")
 			(class "Default")
 			(node
@@ -9330,7 +9395,7 @@
 			)
 		)
 		(net
-			(code "92")
+			(code "93")
 			(name "unconnected-(U4-OSDO-Pad11)")
 			(class "Default")
 			(node
