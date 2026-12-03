@@ -433,7 +433,7 @@
       { id: 'FR-01', name: 'Frame front', cat: 'frame', sub: 'Chassis', group: 'front', side: 'C', qty: 1, mass: 7.6, cost: 1.3,
         material: 'TR90 (thermoplastic nylon), black', process: 'Injection molded, 2-cavity; molded flex channel, pad mounts and hinge-insert bosses',
         supplier: 'TR90 eyewear molder (TBD)', status: 'concept',
-        desc: 'One-piece Wayfarer-style front from the uploaded design (nutty-upload/glasses_*.step), shown as bundled CAD: a wrapped brow line, molded nose pads and endpieces that sweep back to the hinge knuckles. The flex runs in a shallow channel on the brow’s rear face. TR90 is light (1.14 g/cm³) and opticians can heat-adjust it. Remove the CAD in the import panel to see the parametric front.',
+        desc: 'One-piece Wayfarer-style front from the uploaded design (hardware/source-cad/wayfarer_glasses_print.step), shown as bundled CAD: a wrapped brow line, molded nose pads and endpieces that sweep back to the hinge knuckles. The flex runs in a shallow channel on the brow’s rear face. TR90 is light (1.14 g/cm³) and opticians can heat-adjust it. Remove the CAD in the import panel to see the parametric front.',
         specs: { 'Eye size (A)': '{A} mm', 'Bridge (DBL)': '{DBL} mm', 'Rim face (side)': '{rimW} mm', 'Front depth': '{rimD} mm', 'Face-form wrap': '{wrap}°', 'Min wall': '1.2 mm', 'Draft': '≥ 1°' },
         explode: {} },
       { id: 'OP-01', name: 'Lens L', cat: 'optics', sub: 'Lens', group: 'front', side: 'L', qty: 1, mass: 2.8, cost: 0.6,

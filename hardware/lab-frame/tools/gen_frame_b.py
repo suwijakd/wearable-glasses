@@ -1,4 +1,4 @@
-"""Printable lab frame Rev B, built on the uploaded Wayfarer-style model (nutty-upload/glasses_*.step).
+"""Printable lab frame Rev B, built on the uploaded Wayfarer-style model (hardware/source-cad/wayfarer_glasses_print.step).
 
 The outer surface of every part is the uploaded design. Changes, all on the head side or inside:
   temples   thickened on the inner (head) side and, near the hinge and at the cell's rear end only, scaled up in

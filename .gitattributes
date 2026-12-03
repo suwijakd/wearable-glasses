@@ -3,3 +3,7 @@
 *.glb binary
 *.ply binary
 *.png binary
+*.step binary
+*.pdf binary
+*.zip binary
+*.dll binary

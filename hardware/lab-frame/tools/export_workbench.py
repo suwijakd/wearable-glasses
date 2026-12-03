@@ -127,7 +127,7 @@ if __name__ == '__main__':
         c = np.array([(pz[:, 0].min() + pz[:, 0].max()) / 2, (pz[:, 1].min() + pz[:, 1].max()) / 2, z, 1.0])
         tipc.append([round(float(x), 2) for x in Mt @ c])
     manifest = {
-        'source': 'nutty-upload/glasses_*.step via hardware/lab-frame/tools/export_workbench.py',
+        'source': 'hardware/source-cad/wayfarer_glasses_print.step via hardware/lab-frame/tools/export_workbench.py',
         'variant': 'product', 'tiltDeg': round(t0, 2), 'pinX': PIN[0], 'koff': KOFF,
         'templePin': [round(float(pin_t[0]), 3), round(float(pin_t[1]), 3), round(float(pin_t[2]), 3)],
         'innerSag': round(sag, 2), 'tipCentreLocal': tipc, 'parts': files,

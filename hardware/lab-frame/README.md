@@ -1,7 +1,7 @@
 # Lab frame (3D-printable), Rev B
 
 A printable glasses frame for the lab-batch boards (`../lab-batch`), two pouch cells, the flex jumper and six dry
-electrodes. Rev B is built on the uploaded Wayfarer-style design (`nutty-upload/glasses_ไฟล์ปริ้น.step`). The outer surface of
+electrodes. Rev B is built on the uploaded Wayfarer-style design (`hardware/source-cad/wayfarer_glasses_print.step`; see that folder's README). The outer surface of
 every part is that design. Everything added for the electronics sits on the head side or inside.
 
 ![assembly](renders/assembly.png)
@@ -25,7 +25,7 @@ wide, and the cell is 3.8 mm thick, so the electronics do not fit as drawn. The 
 
 ![pockets](renders/temple_left_pockets.png)
 
-*Left temple, inner side with the cover removed: power-board envelope (orange) and cell (blue) in their pockets.*
+*Left temple seen from the head side with the inner cover removed: the power-board pocket next to the hinge (right), the cell pocket behind it, the charge-contact and LED holes through the outer wall.*
 
 ## Parts (`stl/`)
 
@@ -88,7 +88,7 @@ is symmetric, so nothing is lost.
 pip's `--target` install leaves out gmsh's DLL: copy `gmsh-4.15.dll` from the wheel into `tools/.pylib`.
 
 ```bash
-"$LOCALAPPDATA/Programs/KiCad/10.0/bin/python.exe" tools/step_bodies.py "../../nutty-upload/glasses_ไฟล์ปริ้น.step" upload-bodies
+"$LOCALAPPDATA/Programs/KiCad/10.0/bin/python.exe" tools/step_bodies.py "../source-cad/wayfarer_glasses_print.step" upload-bodies
 ```
 
 ```bash
@@ -104,3 +104,5 @@ pip's `--target` install leaves out gmsh's DLL: copy `gmsh-4.15.dll` from the wh
 - `gen_frame_b.py` writes `stl/`.
 - `export_workbench.py` writes the product CAD the workbench loads (`../../eeg-glasses-viewer/cad/`).
 - `gen_frame.py` is the superseded rectangular Rev A. It is kept for its helpers, and its STLs are in git history.
+- `render_stl.py` makes the README renders from the STLs (numpy only; the commands are in its docstring). Rerun it
+  after `gen_frame_b.py` so the pictures match the parts.

@@ -161,6 +161,16 @@ plus engineering judgement where the documents' figures were not readable:
 6. **TVS leakage (TPD1E05U06):** with dry-electrode impedance in the MΩ range, nA of leakage becomes mV of
    offset; within the AFE input range, but measure it.
 7. **EVQ-P7A side button:** plunger should protrude past the lower board edge; check against the frame.
+8. **Flipped flex defeats the charge interlock.** The mirror-symmetric jumper pinout keeps the supplies safe when
+   the flex goes in reversed, but it swaps PMIC_INT (pin 5) and CHG_DET (pin 9). Q601's gate then sees the PMIC
+   interrupt line instead of the charger divider, so the AFE LDO is no longer forced off while charging. Decide
+   before ordering: key the flex (asymmetric stiffener or a marked end), or move CHG_DET to a pin whose mirror is
+   a supply or GND. Until then, firmware keeps AFE_PWR_EN low whenever the PMIC does not answer on I²C.
+9. **nPM1300 register addresses** in the lab-b `pmic_init.c` table (workbench, `data/embedded.js`,
+   `labBatch.fw.pmic`) were written from Nordic's driver register map, not the Product Specification. Check every
+   address, above all the two interrupt-enable entries marked "check offset".
+10. **CHG_DET level:** the VBUSOUT divider gives up to about 1.97 V at VBUS 5.5 V on a GPIO powered from 1.8 V. That
+    is inside the nRF52832's VDD + 0.3 V limit but above VDD; consider a lower divider ratio.
 
 ## Rev A review changes (2026-11-12)
 
@@ -260,5 +270,6 @@ file it saves, and a board loaded from elsewhere saves KiCad's default rules ove
 
 `build.py` overwrites `main/`, `power/` and `jumper/`. Once you start routing and editing in KiCad, treat the
 KiCad files as the source and stop regenerating (or port your changes back into `design.py`/`place.py`).
-`tools/render.py <dir>` writes F/B/In2 SVG views for quick review; `tools/render.py --3d` writes the raytraced
+`tools/freeroute.py` (a Freerouting wrapper) is kept for reference only: Freerouting misreads these boards' pours and
+via-in-pad and reports hundreds of false violations, so do not use it here. `tools/render.py <dir>` writes F/B/In2 SVG views for quick review; `tools/render.py --3d` writes the raytraced
 top, bottom and angled PNGs into `fab/<board>/renders/`.

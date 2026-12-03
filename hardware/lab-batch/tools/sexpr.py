@@ -1,7 +1,21 @@
 """Minimal S-expression reader/writer for KiCad files (symbols, footprints)."""
+import os
 import re
+import sys
 
-KICAD = 'C:/Users/nutty/AppData/Local/Programs/KiCad/10.0'
+
+def _kicad_dir():
+    """KiCad 10 install folder: $KICAD_DIR if set, else the install whose python runs this script, else the default
+    per-user install (%LOCALAPPDATA%/Programs/KiCad/10.0)."""
+    if os.environ.get('KICAD_DIR'):
+        return os.environ['KICAD_DIR'].replace('\\', '/')
+    bindir = os.path.dirname(os.path.abspath(sys.executable))
+    if any(os.path.exists(os.path.join(bindir, c)) for c in ('kicad-cli.exe', 'kicad-cli')):
+        return os.path.dirname(bindir).replace('\\', '/')
+    return os.path.join(os.environ.get('LOCALAPPDATA', ''), 'Programs', 'KiCad', '10.0').replace('\\', '/')
+
+
+KICAD = _kicad_dir()
 SYMDIR = KICAD + '/share/kicad/symbols/'
 FPDIR = KICAD + '/share/kicad/footprints/'
 

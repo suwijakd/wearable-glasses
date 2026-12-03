@@ -7,7 +7,15 @@ dimensions and engineering checks, plus BOM, power budget, an embedded-systems s
 
 ## Open it
 
-Double-click `index.html` (Chrome or Edge). No build step and no local server needed.
+Double-click `index.html` (Chrome or Edge). No build step is needed. Opened as a file, the product view shows the
+parametric frame; to see the bundled Wayfarer CAD (`cad/`), serve the folder instead:
+
+```bash
+python -m http.server 8766 --directory eeg-glasses-viewer
+```
+
+and open http://localhost:8766/. The published copy is at https://claude.ai/artifact/1UjUGNJLtXf7xe1TjvpW9j
+(private to its owner until shared).
 The 3D view loads three.js from cdn.jsdelivr.net, so it needs an internet connection;
 the document pages work offline.
 

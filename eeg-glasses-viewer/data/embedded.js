@@ -67,7 +67,7 @@
     },
     compact: {
       name: 'Compact 2-ch AFE (ADS1292-class)',
-      vref: 2.42, vrefAlt: 4.033, bits: 24, maxSclkMHz: 8, spiMode: 1, idExpect: { 2: '0x73 (ADS1292) / 0x53 (ADS1292R) — check' },
+      vref: 2.42, vrefAlt: 4.033, bits: 24, maxSclkMHz: 8, spiMode: 1, idExpect: { 2: '0x73 (ADS1292R) / 0x53 (ADS1292); datasheet SBAS502C Table 17' },
       rates: [125, 250, 500, 1000, 2000, 4000, 8000], rateCode: { 125: 0, 250: 1, 500: 2, 1000: 3, 2000: 4, 4000: 5, 8000: 6 },
       gains: [1, 2, 3, 4, 6, 8, 12], gainCode: { 6: 0, 1: 1, 2: 2, 3: 3, 4: 4, 8: 5, 12: 6 },
       muxes: [['normal', 0, 'Normal electrode input'], ['shorted', 1, 'Input shorted (noise test)'], ['rldmeas', 2, 'RLD measure'], ['mvdd', 3, 'MVDD / 2'], ['temp', 4, 'Temperature sensor'], ['test', 5, 'Test signal']],
