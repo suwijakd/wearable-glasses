@@ -379,7 +379,7 @@
         content: 'nPM1300 QFN32, charge input with reverse protection, OPA2333 CH3 buffer + guard, side button, RGB status',
         fit: '36.25 × 9.00 × 3.43 mm (bay 38.9 × 10.04 × 4.4)', open: 0 },
       { id: 'jumper', name: 'Front flex jumper', size: '4.5 × 195 mm', stack: '1L polyimide + PI stiffeners',
-        content: '13 conductors at 0.3 mm pitch into Hirose FH26 on both boards; mirror-symmetric pinout, J1 reversed because the main board mounts rotated 180° in the right temple', fit: 'Lab frame Rev B path ≈ 178 mm connector to connector; 195 mm leaves hinge slack', open: 0 }
+        content: '13 conductors at 0.3 mm pitch into Hirose FH26 on both boards; fail-safe pinout (a mirrored fold leaves the main board unpowered with the AFE held off), J1 reversed because the main board mounts rotated 180° in the right temple', fit: 'Lab frame Rev B path ≈ 178 mm connector to connector; 195 mm leaves hinge slack', open: 0 }
     ],
     deviations: [
       'nRF52832 QFN48 on a rigid 6-layer board instead of WLCSP on rigid-flex',
@@ -406,10 +406,13 @@
       pmic: { part: 'nPM1300', addr: 0x6B, buck1mV: 1800, ldsw1mV: 3000, chargeC: 0.5, chargeMinmA: 32, chargeMaxmA: 800, vtermMV: 4200, vbusLimitmA: 500, ntcOhm: 10000,
         /* pmic_init() writes, in order: [16-bit register (base << 8 | offset), value or token, name, note].
            Tokens are filled at generation: iset_msb / iset_lsb (charge current in 2 mA steps), vterm, vbus.
-           Addresses follow the nPM1300 Product Specification register map as used by Nordic's drivers;
-           verify every one against the PS revision you build with. */
+           Every address and encoding was checked on 2026-12-16 against Nordic's Zephyr drivers (main branch):
+           drivers/sensor/nordic/npm13xx_charger, drivers/regulator/regulator_npm13xx.c, drivers/gpio/gpio_npm13xx.c,
+           drivers/mfd/mfd_npm13xx.c and dts/bindings/sensor/nordic,npm13xx-charger-common.yaml (thermistor enum:
+           0 = none, 1 = 10 k, 2 = 47 k, 3 = 100 k). The two entries added that day carry the driver's names, not the PS's. */
         init: [
           [0x050A, 0x01, 'ADCNTCRSEL', '10 kΩ NTC on cell BT2 (J713.2)'],
+          [0x050C, 0x01, 'ADC TASK_AUTO', 'Automatic NTC and die temperature measurement while charging'],
           [0x0305, 0x01, 'BCHGENABLECLR', 'Stop charging while the charger is configured'],
           [0x0308, 'iset_msb', 'BCHGISETMSB', 'Charge current, upper bits'],
           [0x0309, 'iset_lsb', 'BCHGISETLSB', 'Charge current, LSB'],
@@ -420,8 +423,9 @@
           [0x080C, 0x14, 'LDSW1VOUTSEL', '3.0 V = 1.0 V + 20 × 0.1 V'],
           [0x0800, 0x01, 'TASKLDSW1SET', 'Enable VDD_3V0B for the CH3 buffer U801'],
           [0x0600, 0x05, 'GPIOMODE0', 'GPIO0 = interrupt output (PMIC_INT)'],
-          [0x0018, 0x03, 'INTENEVENTSVBUSIN0SET', 'Interrupt on VBUS detected / removed (check offset)'],
-          [0x0014, 0x01, 'INTENEVENTSSHPHLDSET', 'Interrupt on SW701 press: the button reaches the MCU only through the PMIC (check offset)'],
+          [0x0018, 0x03, 'INTENEVENTSVBUSIN0SET', 'Interrupt on VBUS detected (bit 0) / removed (bit 1)'],
+          [0x0014, 0x01, 'INTENEVENTSSHPHLDSET', 'Interrupt on SW701 press: the button reaches the MCU only through the PMIC'],
+          [0x0300, 0x01, 'CHGR ERR_CLR', 'Clear charger errors before enabling, as Nordic\'s driver does'],
           [0x0304, 0x01, 'BCHGENABLESET', 'Enable charging']
         ] },
       pins: [
@@ -473,9 +477,9 @@
         { id: 'lab_b-selftest', type: 'Debug', defs: ['DEBUG', 'SELFTEST=1', 'NRF_LOG_ENABLED=1'], opt: '-Og -g3', what: 'Bench: AFE IDs, test signal, shorted-input noise, charge interlock, PMIC rails → RTT report' }
       ],
       bringup: [
-        { id: 'BU-L-01', text: 'Rails: VDD_1V8 (nPM1300 BUCK1) 1.8 V ± 3 %; AVDD 3.0 V only with AFE_PWR_EN high and no charger; VDD_3V0B 3.0 V after pmic_init()' },
+        { id: 'BU-L-01', text: 'Rails: VDD_1V8 (nPM1300 BUCK1) 1.8 V ± 3 % on both boards (none on the main board with the flex fitted = its fold path mirrors the pin order; the fail-safe pinout then holds the AFE off); AVDD 3.0 V only with AFE_PWR_EN high and no charger; VDD_3V0B 3.0 V after pmic_init()' },
         { id: 'BU-L-02', text: 'SWD over the TC2030 tab; MBR + S132 + bootloader + app; RTT log; NRF_POWER->DCDCEN reads 0 (LDO mode)' },
-        { id: 'BU-L-03', text: 'I²C: nPM1300 ACKs at 0x6B, BMI270 at 0x68. No PMIC ACK → flex jumper missing or mirrored' },
+        { id: 'BU-L-03', text: 'I²C: nPM1300 ACKs at 0x6B, BMI270 at 0x68. No PMIC ACK → flex jumper missing or not seated' },
         { id: 'BU-L-04', text: 'Both ADS1292R IDs read 0x73 with register access at 1 MHz SCLK; register readback matches the generated table' },
         { id: 'BU-L-05', text: 'U3 runs on U2 CLK (CLK_EN on U2). START command to U2 then U3; on a scope, U3 DRDY (TP12) falls within 10 µs of U2 DRDY (TP6) and the offset stays constant over 1 h (no sample slips)' },
         { id: 'BU-L-05b', text: 'RLD from CH1/CH2 only (U3 RLDINV to AVDD): CMRR and 50/60 Hz pickup on CH3/CH4 within a few dB of CH1/CH2 with the BIAS electrode on' },
@@ -491,11 +495,11 @@
         ['E_CH1', 'EEG_IN', 'J2.1 (nose pad L lead)', 'D401 → R401 10 kΩ → AIN_CH1 → U2.IN1P (C401 100 pF)', 'Wire to the main board'],
         ['E_CH2', 'EEG_IN', 'J2.2 (nose pad R lead)', 'D402 → R402 → AIN_CH2 → U2.IN2P', 'Wire to the main board'],
         ['E_CH3', 'EEG_IN', 'J712.1 (temple L dome)', 'D801 → R801 10 kΩ → U801A.IN+', 'Power board'],
-        ['EEG_CH3', 'EEG_IN', 'U801A.OUT (buffered)', 'J711.8 → flex → J1.8 → R403 → AIN_CH3 → U3.IN1P', 'Flex jumper pin 8'],
+        ['EEG_CH3', 'EEG_IN', 'U801A.OUT (buffered)', 'J711.8 → flex → J1.6 → R403 → AIN_CH3 → U3.IN1P', 'Flex jumper pin 8'],
         ['CH3_GUARD', 'AE_SUPPLY', 'U801B.OUT', 'J712.2 (lead shield)', 'Power board'],
         ['E_CH4', 'EEG_IN', 'J3.1 (temple R dome)', 'D404 → R404 → AIN_CH4 → U3.IN2P', 'Main board'],
         ['E_REF', 'EEG_IN', 'J3.2 (mastoid R)', 'D405 → R405 → AIN_REF → U2.IN1N/IN2N, U3.IN1N/IN2N', 'Main board'],
-        ['EEG_BIAS', 'BIAS', 'U2.RLDOUT → R202 100 kΩ', 'J1.6 → flex → J711.6 → J712.3 (mastoid L), D802', 'Flex jumper pin 6'],
+        ['EEG_BIAS', 'BIAS', 'U2.RLDOUT → R202 100 kΩ', 'J1.8 → flex → J711.6 → J712.3 (mastoid L), D802', 'Flex jumper pin 6'],
         ['RLD_INV', 'BIAS', 'U2.RLDINV (R201 1 MΩ ∥ C211 1.5 nF to RLDOUT)', '— (U3.RLDINV to AVDD, unused)', 'Main board'],
         ['AFE_CLK', 'GPIO', 'U2.CLK (CLKSEL = 1, CLK_EN = 1)', 'U3.CLK (CLKSEL = 0)', 'Main board'],
         ['AFE_SCK', 'SPI_FAST', 'U1.P0.14', 'U2.SCLK, U3.SCLK, TP1', 'Main board'],
@@ -510,14 +514,14 @@
         ['LDO_EN', 'GPIO', 'R601', 'U5.EN; Q601 pulls it low while CHG_DET is high', 'Main board'],
         ['AVDD', 'AFE_PWR', 'U5 TPS7A2030 OUT (3.0 V) → R606 0R', 'U2/U3 AVDD', 'Main board'],
         ['VDD_3V0B', 'AFE_PWR', 'U7 LDSW1 (3.0 V LDO, enabled by firmware)', 'U801 V+', 'Power board'],
-        ['VDD_1V8', 'POWER', 'U7 BUCK1 (VSET1 47 kΩ → 1.8 V)', 'J711.3/11 → flex → J1.3/11 → U2/U3 DVDD, U4, I²C pull-ups, R607 → VDD_NRF', 'Flex jumper pins 3, 11'],
+        ['VDD_1V8', 'POWER', 'U7 BUCK1 (VSET1 47 kΩ → 1.8 V)', 'J711.11 → flex → J1.3 → U2/U3 DVDD, U4, I²C pull-ups, R607 → VDD_NRF', 'Flex jumper pin 11'],
         ['VDD_NRF', 'POWER', 'R607 0R (current link)', 'U1 VDD (pins 13, 36, 48)', 'Main board'],
         ['VBAT', 'POWER', 'BT1 (J4) ∥ BT2 (J713)', 'U7.VBAT, U5.IN', 'Flex jumper pins 2, 12'],
         ['VBUS', 'POWER', 'J704 contacts → Q701, J705 USB-C (tab)', 'U7.VBUS', 'Power board'],
-        ['CHG_DET', 'GPIO', 'U7.VBUSOUT → R704 / R705 divider', 'J711.9 → flex → J1.9 → U1.P0.25, Q601.G (R602 1 MΩ)', 'Flex jumper pin 9'],
-        ['PMIC_INT', 'GPIO', 'U7.GPIO0', 'J711.5 → flex → J1.5 → U1.P0.26', 'Flex jumper pin 5'],
-        ['I2C_SCL', 'I2C', 'U1.P0.06', 'U4.SCL, R603; J1.4 → flex → U7.SCL', 'Flex jumper pin 4'],
-        ['I2C_SDA', 'I2C', 'U1.P0.07', 'U4.SDA, R604; J1.10 → flex → U7.SDA', 'Flex jumper pin 10'],
+        ['CHG_DET', 'GPIO', 'U7.VBUSOUT → R704 / R705 divider', 'J711.3 → flex → J1.11 → U1.P0.25, Q601.G (R602 1 MΩ)', 'Flex jumper pin 3, opposite VDD_1V8 so a mirrored fold fails safe'],
+        ['PMIC_INT', 'GPIO', 'U7.GPIO0', 'J711.5 → flex → J1.9 → U1.P0.26', 'Flex jumper pin 5'],
+        ['I2C_SCL', 'I2C', 'U1.P0.06', 'U4.SCL, R603; J1.10 → flex → J711.4 → U7.SCL', 'Flex jumper pin 4'],
+        ['I2C_SDA', 'I2C', 'U1.P0.07', 'U4.SDA, R604; J1.4 → flex → J711.10 → U7.SDA', 'Flex jumper pin 10'],
         ['IMU_INT1', 'GPIO', 'U4.INT1', 'U1.P0.05', 'Main board'],
         ['DBG_GPIO', 'GPIO', 'U1.P0.08', 'TP7 (tab)', 'Main board'],
         ['RF_50 / RF_FEED', 'RF_50R', 'U1.ANT → L103 / C112', 'Pi match C113 / R101 / C114 → AE101', 'Main board'],

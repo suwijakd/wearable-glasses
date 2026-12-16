@@ -82,7 +82,8 @@ MAIN_KEEPOUTS = [dict(name='ANT keep-out', poly=[(3.9, 0.0), (9.3, 0.0), (9.3, 3
 MAIN_ZONES = [
     dict(net='VDD_NRF', layer='In4', poly=[(9.4, 0.4), (17.6, 0.4), (17.6, 8.6), (9.4, 8.6)], prio=2),
     dict(net='AVDD', layer='In4', poly=[(20.6, 0.4), (33.4, 0.4), (33.4, 8.6), (20.6, 8.6)], prio=2),
-    dict(net='VDD_1V8', layer='In4', poly=[(0.4, 3.4), (9.2, 3.4), (9.2, 8.6), (0.4, 8.6)], prio=1),
+    # (2026-12-16) the In4 VDD_1V8 pour at x 0.4-9.2 was removed: its only via fed J1 pin 11, which now carries
+    # CHG_DET (fail-safe jumper pinout); the parts there take 1.8 V by track and In4 falls back to GND.
     dict(net='VDD_1V8', layer='In4', poly=[(17.8, 0.4), (20.4, 0.4), (20.4, 8.6), (17.8, 8.6)], prio=1),
     dict(net='VBAT', layer='In4', poly=[(33.6, 0.4), (37.2, 0.4), (37.2, 8.6), (33.6, 8.6)], prio=1),
 ]

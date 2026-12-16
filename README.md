@@ -6,7 +6,7 @@ the adopted industrial design, and an engineering workbench that models the prod
 
 ![Lab frame Rev B](hardware/lab-frame/renders/assembly.png)
 
-## Where the project stands (2026-12-03)
+## Where the project stands (2026-12-16)
 
 The **lab batch** (Proto-B: product-sized boards in a printed frame) is close to ordering.
 
@@ -28,6 +28,7 @@ next steps, with figures.
 | [`hardware/lab-batch/`](hardware/lab-batch/) | Lab batch Rev A electronics: main board (right temple), power board (left temple), 13-way flex jumper. KiCad 10 projects, fab outputs, Python tools that generate, route and check the boards | [README](hardware/lab-batch/README.md) |
 | [`hardware/lab-frame/`](hardware/lab-frame/) | 3D-printable lab frame Rev B: STLs, renders, the generator built on the source design | [README](hardware/lab-frame/README.md) |
 | [`hardware/source-cad/`](hardware/source-cad/) | The adopted Wayfarer-style industrial design (STEP and STL), read-only input | [README](hardware/source-cad/README.md) |
+| [`reports/`](reports/), [`research_notes/`](research_notes/) | Literature review on EEG electrode sites for a stress wearable (2026-12-08): recommends the brow as the main EEG site | [Report](reports/EEG%20electrode%20sites%20for%20stress%20wearables.md) |
 | [`eeg-glasses-viewer/`](eeg-glasses-viewer/) | Engineering workbench: parametric 3D model of Proto-A and the product, BOM, power budget, embedded electronics and firmware (with a code-pack generator, including the lab-b target), montage, requirements, roadmap | [README](eeg-glasses-viewer/README.md) |
 
 ## Quick start
@@ -43,11 +44,13 @@ next steps, with figures.
 
 ## Next steps
 
-1. Finish the main board's 4 open connections in Pcbnew ([table](docs/HANDOFF.md#routing-the-4-open-connections)).
-2. Resolve the flipped-flex charge-interlock issue and work through the
-   [pre-order checks](hardware/lab-batch/README.md#before-you-order-things-to-verify).
-3. Fab DFM review (6-layer 0.8 mm, filled and capped via-in-pad, 0201 assembly), then order boards, flex and frame.
-4. Bring-up and lab tests; then decide the product AFE.
+1. Decide the electrode montage: the [literature review](reports/EEG%20electrode%20sites%20for%20stress%20wearables.md)
+   recommends the brow as the main site, and the lab boards are wired for nose pads and temples.
+2. Check the flex fold path on a printed frame; the jumper pinout already fails safe if it mirrors.
+3. Finish the main board's open connections in Pcbnew ([table](docs/HANDOFF.md#routing-the-4-open-connections)), then
+   the [pre-order checks](hardware/lab-batch/README.md#before-you-order-things-to-verify).
+4. Fab DFM review (6-layer 0.8 mm, filled and capped via-in-pad, 0201 assembly), then order boards, flex and frame.
+5. Bring-up and lab tests; then decide the product AFE.
 
 ## Conventions
 

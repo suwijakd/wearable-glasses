@@ -5,6 +5,9 @@ detail; the READMEs describe the current state.
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-16 | Fail-safe jumper pinout: CHG_DET on pin 3 opposite VDD_1V8 (11), PMIC_INT on 5 opposite the unused pin 9 | A flex whose fold mirrors the pin order could have swapped CHG_DET and PMIC_INT and defeated the charge interlock; now it leaves the main board unpowered with the AFE held off. |
+| 2026-12-16 | R705 49.9 kΩ (was 56 kΩ); nPM1300 start-up table checked against Nordic's drivers, error clear and automatic temperature measurement added | Keep CHG_DET below the 1.8 V GPIO supply; follow the vendor driver's charger start-up. |
+| 2026-12-08 | Literature review on electrode sites: brow (Fp1/Fp2) recommended as the main EEG site (a recommendation, not yet a team decision) | Frontal alpha suppression is the one stress marker that holds up in meta-analysis. |
 | 2026-12-03 | Source industrial design moved to `hardware/source-cad` with ASCII file names; KiCad location detected instead of hard-coded | So the repository works on another engineer's machine. |
 | 2026-11-22 | Simpler AFE control wiring: START tied low on both ADS1292R (start by SPI command 08h, U2 then U3), U3's DRDY to TP12 only, U3's RLDINV to AVDD, TP2 moved next to U2 | Freed routing lanes between the MCU and the AFEs. Each change follows the ADS1292R datasheet (SBAS502C); see [HANDOFF.md](HANDOFF.md#afe-control-wiring-changed-2026-11-22). |
 | 2026-11-21 | 6-layer 0.8 mm stackup, via-in-pad (filled and capped) on GND and supplies, 0201 passives | Neither 9 mm wide board could be routed on 4 layers. |

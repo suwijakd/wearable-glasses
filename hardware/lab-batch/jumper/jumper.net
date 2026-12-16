@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "D:\\biomed-projects\\wearable-glasses\\hardware\\lab-batch\\jumper\\jumper.kicad_sch")
-		(date "2026-11-17T21:55:47")
+		(date "2026-12-16T18:49:03")
 		(tool "Eeschema 10.0.5")
 		(sheet
 			(number "1")
@@ -12,7 +12,7 @@
 				(title "EEG glasses lab batch - front flex jumper")
 				(company "Wearable EEG glasses - lab batch (Proto-B)")
 				(rev "A")
-				(date "2026-11-17")
+				(date "2026-12-16")
 				(source "jumper.kicad_sch")
 				(comment
 					(number "1")
@@ -353,14 +353,14 @@
 			(class "Default")
 			(node
 				(ref "J1")
-				(pin "9")
-				(pinfunction "Pin_9_9")
+				(pin "3")
+				(pinfunction "Pin_3_3")
 				(pintype "passive")
 			)
 			(node
 				(ref "J2")
-				(pin "5")
-				(pinfunction "Pin_5_5")
+				(pin "11")
+				(pinfunction "Pin_11_11")
 				(pintype "passive")
 			)
 		)
@@ -400,6 +400,23 @@
 		)
 		(net
 			(code "4")
+			(name "/FLEX_SPARE")
+			(class "Default")
+			(node
+				(ref "J1")
+				(pin "9")
+				(pinfunction "Pin_9_9")
+				(pintype "passive")
+			)
+			(node
+				(ref "J2")
+				(pin "5")
+				(pinfunction "Pin_5_5")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "5")
 			(name "/GND")
 			(class "Default")
 			(node
@@ -440,7 +457,7 @@
 			)
 		)
 		(net
-			(code "5")
+			(code "6")
 			(name "/I2C_SCL")
 			(class "Default")
 			(node
@@ -457,7 +474,7 @@
 			)
 		)
 		(net
-			(code "6")
+			(code "7")
 			(name "/I2C_SDA")
 			(class "Default")
 			(node
@@ -474,7 +491,7 @@
 			)
 		)
 		(net
-			(code "7")
+			(code "8")
 			(name "/PMIC_INT")
 			(class "Default")
 			(node
@@ -491,7 +508,7 @@
 			)
 		)
 		(net
-			(code "8")
+			(code "9")
 			(name "/VBAT")
 			(class "Default")
 			(node
@@ -520,23 +537,11 @@
 			)
 		)
 		(net
-			(code "9")
+			(code "10")
 			(name "/VDD_1V8")
 			(class "Default")
 			(node
 				(ref "J1")
-				(pin "11")
-				(pinfunction "Pin_11_11")
-				(pintype "passive")
-			)
-			(node
-				(ref "J1")
-				(pin "3")
-				(pinfunction "Pin_3_3")
-				(pintype "passive")
-			)
-			(node
-				(ref "J2")
 				(pin "11")
 				(pinfunction "Pin_11_11")
 				(pintype "passive")

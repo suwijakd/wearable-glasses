@@ -98,13 +98,17 @@ datasheet SBAS502C):
   power board mounts that way in the left temple; the main board mounts in the right temple rotated 180° in its
   plane (antenna edge down), so J1 carries the table below in reverse pin order (J1 pin n = J711 pin 14−n).
   Both connectors sit on the board centre line so the flex runs level across the brow.
-- **Jumper pinout (J711 pin order)** is mirror-symmetric, so a flipped flex cannot short the supplies: they sit
-  on pins n and 14−n; swapped signal pairs (SCL/SDA, INT/CHG_DET, BIAS/CH3) are harmless and can be detected
-  in firmware.
+- **Jumper pinout (J711 pin order)** is chosen to fail safe. Whether flex finger n meets connector pin n or 14−n at
+  the far end is set by how the flex folds through the two hinges (the flex is single-sided, so it cannot simply be
+  plugged in reversed), and J1's reversed order assumes one answer. If the real path gives the other: GND and VBAT
+  still line up (mirror pairs); CHG_DET (3) lands on the main board's 1.8 V pin and VDD_1V8 (11) on its CHG_DET pin,
+  so the main board stays unpowered with Q601 holding the AFE supply off, which is safe and obvious at bring-up;
+  PMIC_INT (5) meets the unused conductor (9); SCL/SDA and BIAS/CH3 swap harmlessly. J1 on the main board carries
+  the same nets in reverse order (J1 pin n = J711 pin 14−n).
 
   | Pin | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
   |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-  | Net | GND | VBAT | VDD_1V8 | I2C_SCL | PMIC_INT | EEG_BIAS | GND | EEG_CH3 | CHG_DET | I2C_SDA | VDD_1V8 | VBAT | GND |
+  | Net | GND | VBAT | CHG_DET | I2C_SCL | PMIC_INT | EEG_BIAS | GND | EEG_CH3 | (unused) | I2C_SDA | VDD_1V8 | VBAT | GND |
 
 ### nRF52832 (QFN48) pin map, lab batch
 
@@ -161,16 +165,18 @@ plus engineering judgement where the documents' figures were not readable:
 6. **TVS leakage (TPD1E05U06):** with dry-electrode impedance in the MΩ range, nA of leakage becomes mV of
    offset; within the AFE input range, but measure it.
 7. **EVQ-P7A side button:** plunger should protrude past the lower board edge; check against the frame.
-8. **Flipped flex defeats the charge interlock.** The mirror-symmetric jumper pinout keeps the supplies safe when
-   the flex goes in reversed, but it swaps PMIC_INT (pin 5) and CHG_DET (pin 9). Q601's gate then sees the PMIC
-   interrupt line instead of the charger divider, so the AFE LDO is no longer forced off while charging. Decide
-   before ordering: key the flex (asymmetric stiffener or a marked end), or move CHG_DET to a pin whose mirror is
-   a supply or GND. Until then, firmware keeps AFE_PWR_EN low whenever the PMIC does not answer on I²C.
-9. **nPM1300 register addresses** in the lab-b `pmic_init.c` table (workbench, `data/embedded.js`,
-   `labBatch.fw.pmic`) were written from Nordic's driver register map, not the Product Specification. Check every
-   address, above all the two interrupt-enable entries marked "check offset".
-10. **CHG_DET level:** the VBUSOUT divider gives up to about 1.97 V at VBUS 5.5 V on a GPIO powered from 1.8 V. That
-    is inside the nRF52832's VDD + 0.3 V limit but above VDD; consider a lower divider ratio.
+8. ~~**Flex fold parity and the charge interlock**~~ **Fixed 2026-12-16** by a fail-safe jumper pinout (see "Jumper
+   pinout" above): a flex whose fold path mirrors the pin order now leaves the main board unpowered with the AFE
+   supply held off, instead of swapping CHG_DET and PMIC_INT. Still worth a paper-strip check of the fold path on the
+   printed frame before ordering the flex, so the first boards come up on the first try.
+9. ~~**nPM1300 register addresses**~~ **Checked 2026-12-16** against Nordic's Zephyr drivers (charger, regulator, GPIO,
+   interrupt) and the charger's devicetree binding: every address and encoding in the lab-b `pmic_init.c` table
+   matches, including the two interrupt-enable entries. Two writes the driver makes were added: clear charger errors
+   (0x0300) before enabling, and automatic temperature measurement while charging (0x050C).
+10. ~~**CHG_DET level**~~ **Changed 2026-12-16:** R705 is now 49.9 kΩ (was 56 kΩ). With R602 (1 MΩ, main board) in
+    parallel, CHG_DET is 1.29 V at VBUS 4.0 V and 1.77 V at 5.5 V, so it never exceeds the nRF52832's 1.8 V supply.
+    The low end stays above the nRF52832's VIH (0.7 × 1.8 = 1.26 V) and well above Q601's worst-case 1.0 V
+    threshold, so the hardware interlock is unaffected. Value change only, same footprint.
 
 ## Rev A review changes (2026-11-12)
 

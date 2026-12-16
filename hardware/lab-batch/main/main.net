@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "D:\\biomed-projects\\wearable-glasses\\hardware\\lab-batch\\main\\main.kicad_sch")
-		(date "2026-11-21T23:28:35")
+		(date "2026-12-16T19:01:23")
 		(tool "Eeschema 10.0.5")
 		(sheet
 			(number "1")
@@ -12,7 +12,7 @@
 				(title "EEG glasses lab batch - main board (right temple)")
 				(company "Wearable EEG glasses - lab batch (Proto-B)")
 				(rev "A")
-				(date "2026-11-21")
+				(date "2026-12-16")
 				(source "main.kicad_sch")
 				(comment
 					(number "1")
@@ -7638,8 +7638,8 @@
 			(class "Default")
 			(node
 				(ref "J1")
-				(pin "5")
-				(pinfunction "Pin_5_5")
+				(pin "11")
+				(pinfunction "Pin_11_11")
 				(pintype "passive")
 			)
 			(node
@@ -8881,12 +8881,6 @@
 			)
 			(node
 				(ref "J1")
-				(pin "11")
-				(pinfunction "Pin_11_11")
-				(pintype "passive")
-			)
-			(node
-				(ref "J1")
 				(pin "3")
 				(pinfunction "Pin_3_3")
 				(pintype "passive")
@@ -9099,6 +9093,17 @@
 		)
 		(net
 			(code "66")
+			(name "unconnected-(J1-Pin_5-Pad5)")
+			(class "Default")
+			(node
+				(ref "J1")
+				(pin "5")
+				(pinfunction "Pin_5_5")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "67")
 			(name "unconnected-(J5-SWO-Pad6)")
 			(class "Default")
 			(node
@@ -9109,7 +9114,7 @@
 			)
 		)
 		(net
-			(code "67")
+			(code "68")
 			(name "unconnected-(U1-DCC-Pad47)")
 			(class "Default")
 			(node
@@ -9120,7 +9125,7 @@
 			)
 		)
 		(net
-			(code "68")
+			(code "69")
 			(name "unconnected-(U1-NC-Pad44)")
 			(class "Default")
 			(node
@@ -9131,7 +9136,7 @@
 			)
 		)
 		(net
-			(code "69")
+			(code "70")
 			(name "unconnected-(U1-NFC1{slash}P0.09-Pad11)")
 			(class "Default")
 			(node
@@ -9142,7 +9147,7 @@
 			)
 		)
 		(net
-			(code "70")
+			(code "71")
 			(name "unconnected-(U1-NFC2{slash}P0.10-Pad12)")
 			(class "Default")
 			(node
@@ -9153,7 +9158,7 @@
 			)
 		)
 		(net
-			(code "71")
+			(code "72")
 			(name "unconnected-(U1-P0.02{slash}AIN0-Pad4)")
 			(class "Default")
 			(node
@@ -9164,7 +9169,7 @@
 			)
 		)
 		(net
-			(code "72")
+			(code "73")
 			(name "unconnected-(U1-P0.04{slash}AIN2-Pad6)")
 			(class "Default")
 			(node
@@ -9175,7 +9180,7 @@
 			)
 		)
 		(net
-			(code "73")
+			(code "74")
 			(name "unconnected-(U1-P0.11-Pad14)")
 			(class "Default")
 			(node
@@ -9186,7 +9191,7 @@
 			)
 		)
 		(net
-			(code "74")
+			(code "75")
 			(name "unconnected-(U1-P0.18{slash}SWO-Pad21)")
 			(class "Default")
 			(node
@@ -9197,7 +9202,7 @@
 			)
 		)
 		(net
-			(code "75")
+			(code "76")
 			(name "unconnected-(U1-P0.19-Pad22)")
 			(class "Default")
 			(node
@@ -9208,7 +9213,7 @@
 			)
 		)
 		(net
-			(code "76")
+			(code "77")
 			(name "unconnected-(U1-P0.22-Pad27)")
 			(class "Default")
 			(node
@@ -9219,7 +9224,7 @@
 			)
 		)
 		(net
-			(code "77")
+			(code "78")
 			(name "unconnected-(U1-P0.23-Pad28)")
 			(class "Default")
 			(node
@@ -9230,7 +9235,7 @@
 			)
 		)
 		(net
-			(code "78")
+			(code "79")
 			(name "unconnected-(U1-P0.24-Pad29)")
 			(class "Default")
 			(node
@@ -9241,7 +9246,7 @@
 			)
 		)
 		(net
-			(code "79")
+			(code "80")
 			(name "unconnected-(U1-P0.27-Pad39)")
 			(class "Default")
 			(node
@@ -9252,7 +9257,7 @@
 			)
 		)
 		(net
-			(code "80")
+			(code "81")
 			(name "unconnected-(U1-P0.28{slash}AIN4-Pad40)")
 			(class "Default")
 			(node
@@ -9263,7 +9268,7 @@
 			)
 		)
 		(net
-			(code "81")
+			(code "82")
 			(name "unconnected-(U1-P0.29{slash}AIN5-Pad41)")
 			(class "Default")
 			(node
@@ -9274,7 +9279,7 @@
 			)
 		)
 		(net
-			(code "82")
+			(code "83")
 			(name "unconnected-(U1-P0.30{slash}AIN6-Pad42)")
 			(class "Default")
 			(node
@@ -9285,7 +9290,7 @@
 			)
 		)
 		(net
-			(code "83")
+			(code "84")
 			(name "unconnected-(U1-P0.31{slash}AIN7-Pad43)")
 			(class "Default")
 			(node
@@ -9296,7 +9301,7 @@
 			)
 		)
 		(net
-			(code "84")
+			(code "85")
 			(name "unconnected-(U2-GPIO1{slash}RCLK1-Pad26)")
 			(class "Default")
 			(node
@@ -9307,7 +9312,7 @@
 			)
 		)
 		(net
-			(code "85")
+			(code "86")
 			(name "unconnected-(U2-GPIO2{slash}RCLK2-Pad25)")
 			(class "Default")
 			(node
@@ -9318,7 +9323,7 @@
 			)
 		)
 		(net
-			(code "86")
+			(code "87")
 			(name "unconnected-(U3-GPIO1{slash}RCLK1-Pad26)")
 			(class "Default")
 			(node
@@ -9329,7 +9334,7 @@
 			)
 		)
 		(net
-			(code "87")
+			(code "88")
 			(name "unconnected-(U3-GPIO2{slash}RCLK2-Pad25)")
 			(class "Default")
 			(node
@@ -9340,7 +9345,7 @@
 			)
 		)
 		(net
-			(code "88")
+			(code "89")
 			(name "unconnected-(U3-RLDOUT-Pad30)")
 			(class "Default")
 			(node
@@ -9351,7 +9356,7 @@
 			)
 		)
 		(net
-			(code "89")
+			(code "90")
 			(name "unconnected-(U4-ASCx-Pad3)")
 			(class "Default")
 			(node
@@ -9362,7 +9367,7 @@
 			)
 		)
 		(net
-			(code "90")
+			(code "91")
 			(name "unconnected-(U4-ASDx-Pad2)")
 			(class "Default")
 			(node
@@ -9373,7 +9378,7 @@
 			)
 		)
 		(net
-			(code "91")
+			(code "92")
 			(name "unconnected-(U4-INT2-Pad9)")
 			(class "Default")
 			(node
@@ -9384,7 +9389,7 @@
 			)
 		)
 		(net
-			(code "92")
+			(code "93")
 			(name "unconnected-(U4-OCSB-Pad10)")
 			(class "Default")
 			(node
@@ -9395,7 +9400,7 @@
 			)
 		)
 		(net
-			(code "93")
+			(code "94")
 			(name "unconnected-(U4-OSDO-Pad11)")
 			(class "Default")
 			(node

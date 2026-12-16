@@ -51,10 +51,18 @@ def FLAG(ref, net, block):
     return Part(ref, 'power:PWR_FLAG', 'PWR_FLAG', '', {1: net}, block=block)
 
 
-# 13-way jumper pinout, mirror-symmetric so either cable contact orientation is safe:
-# pins n and 14-n carry the same supply, and mirrored signal pairs are harmless if swapped.
-JUMPER = {1: 'GND', 2: 'VBAT', 3: 'VDD_1V8', 4: 'I2C_SCL', 5: 'PMIC_INT', 6: 'EEG_BIAS', 7: 'GND',
-          8: 'EEG_CH3', 9: 'CHG_DET', 10: 'I2C_SDA', 11: 'VDD_1V8', 12: 'VBAT', 13: 'GND'}
+# 13-way jumper pinout (J711 pin order). Whether finger n meets connector pin n or 14-n at the far end depends on
+# how the flex folds through the hinges; J1's reversed order (jumper_conn) assumes one answer. The pinout is chosen
+# to fail safe if the real path gives the other:
+#   - GND (1/13, 7) and VBAT (2/12) sit on mirror pairs, so the supplies line up either way;
+#   - CHG_DET (3) sits opposite VDD_1V8 (11): a wrong fold puts 1.8 V on the main board's CHG_DET, so Q601 holds the
+#     AFE supply off, and leaves the main board's 1.8 V rail unpowered, which is obvious at bring-up;
+#   - PMIC_INT (5) sits opposite the unused conductor (9); SCL/SDA (4/10) and BIAS/CH3 (6/8) swap harmlessly.
+# Changed 2026-12-16 (was VDD_1V8 on 3 and 11 and CHG_DET on 9, where a wrong fold swapped CHG_DET and PMIC_INT and
+# defeated the charge interlock). PMIC_INT and the remaining VDD_1V8 pin keep their old positions.
+JUMPER = {1: 'GND', 2: 'VBAT', 3: 'CHG_DET', 4: 'I2C_SCL', 5: 'PMIC_INT', 6: 'EEG_BIAS', 7: 'GND',
+          8: 'EEG_CH3', 9: None, 10: 'I2C_SDA', 11: 'VDD_1V8', 12: 'VBAT', 13: 'GND'}
+JUMPER_FLEX = {k: (v or 'FLEX_SPARE') for k, v in JUMPER.items()}   # on the flex itself the unused conductor is a net
 FH26 = 'Connector_FFC-FPC:Hirose_FH26-13S-0.3SHW_2Rows-13Pins-1MP_P0.60mm_Horizontal'
 
 
@@ -240,8 +248,8 @@ POWER = [
     Part('Q701', 'Transistor_FET:DMG2301L', 'DMG2301L', 'Package_TO_SOT_SMD:SOT-23', {1: 'Q701_G', 2: 'VBUS', 3: 'CHG_IN'},
          mpn='DMG2301L-7', block='Charge input', note='Reverse-polarity protection on the contacts'),
     R('R703', '100k', 'Q701_G', 'GND', block='Charge input'),
-    R('R704', '100k', 'VBUSOUT', 'CHG_DET', block='Charge input', note='CHG_DET = 1.44 to 1.97 V for VBUS 4.0 to 5.5 V'),
-    R('R705', '56k', 'CHG_DET', 'GND', block='Charge input'),
+    R('R704', '100k', 'VBUSOUT', 'CHG_DET', block='Charge input', note='With R705 and R602 (1M, main board): CHG_DET = 1.29 to 1.77 V for VBUS 4.0 to 5.5 V, below the 1.8 V GPIO supply'),
+    R('R705', '49.9k', 'CHG_DET', 'GND', block='Charge input', mpn='1%'),
     Part('J705', 'Connector:USB_C_Receptacle_PowerOnly_6P', 'USB-C (tab)', 'Connector_USB:USB_C_Receptacle_GCT_USB4125-xx-x_6P_TopMnt_Horizontal',
          {'A5': 'USB_CC1', 'A9': 'VBUS', 'A12': 'GND', 'B5': 'USB_CC2', 'B9': 'VBUS', 'B12': 'GND', 'SH': 'GND'},
          mpn='GCT USB4125-GF-A', block='Charge input', note='On the snap-off tab; CC1/CC2 use the nPM1300 internal Rd'),
@@ -269,9 +277,9 @@ POWER = [
 ]
 
 JUMPER_PARTS = [
-    Part('J1', 'Connector_Generic:Conn_01x13', 'Fingers end A', 'eeg_lab:FPC_Fingers_1x13_P0.3mm', dict(JUMPER), block='Flex jumper',
+    Part('J1', 'Connector_Generic:Conn_01x13', 'Fingers end A', 'eeg_lab:FPC_Fingers_1x13_P0.3mm', dict(JUMPER_FLEX), block='Flex jumper',
          note='Plugs into J711 (power board, left temple): finger k = J711 pin k'),
-    Part('J2', 'Connector_Generic:Conn_01x13', 'Fingers end B', 'eeg_lab:FPC_Fingers_1x13_P0.3mm', {k: JUMPER[14 - k] for k in JUMPER},
+    Part('J2', 'Connector_Generic:Conn_01x13', 'Fingers end B', 'eeg_lab:FPC_Fingers_1x13_P0.3mm', {k: JUMPER_FLEX[14 - k] for k in JUMPER_FLEX},
          block='Flex jumper', note='Plugs into J1 (main board, right temple, mounted rotated 180 deg). Finger k = J1 pin k = conductor 14-k of end A'),
 ]
 

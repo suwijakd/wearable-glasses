@@ -1,7 +1,7 @@
 """Front flex jumper between the boards: 13 conductors at 0.3 mm pitch, contact fingers at both ends.
 
 Single conductor layer (F.Cu) on polyimide, coverlay everywhere except the fingers, PI stiffener at both ends.
-The pinout is mirror-symmetric (design.JUMPER), so finger n at one end meets connector pin n or 14-n at the other
+The pinout is chosen to fail safe (design.JUMPER), so finger n at one end meets connector pin n or 14-n at the other
 depending on how the flex is folded through the hinges; either way the supplies line up.
 
 Length: LENGTH_MM below. Measure the path on the lab frame (board front -> hinge -> brow -> hinge -> board front)
@@ -72,7 +72,7 @@ def build():
                 fl.SetLayer(pcbnew.F_Fab)
         for pd in fp.Pads():
             k = int(pd.GetNumber())
-            n = design.JUMPER[k] if ref == 'J1' else design.JUMPER[14 - k]  # straight traces join finger k to 14-k
+            n = design.JUMPER_FLEX[k] if ref == 'J1' else design.JUMPER_FLEX[14 - k]  # straight traces join finger k to 14-k
             pd.SetNet(net(n))
             p = pd.GetPosition()
             pads[(ref, int(pd.GetNumber()))] = (pcbnew.ToMM(p.x), pcbnew.ToMM(p.y))
@@ -83,7 +83,7 @@ def build():
         t.SetEnd(V(*c))
         t.SetWidth(MM(0.15))
         t.SetLayer(pcbnew.F_Cu)
-        t.SetNet(net(design.JUMPER[k]))
+        t.SetNet(net(design.JUMPER_FLEX[k]))
         b.Add(t)
     for x, txt in ((8.0, 'EEG lab jumper 13x0.3 | pin 1 side'), (L - 40.0, 'L = %g mm | fold here for hinge loops' % L)):
         t = pcbnew.PCB_TEXT(b)

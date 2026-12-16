@@ -23,7 +23,8 @@ pcbnew, MM = ar.pcbnew, ar.MM
 KEEP = fr.KEEP
 
 
-def sync(key, log=print):
+def sync(key, log=print, tidy=True):
+    """tidy=False skips prune/trim, keeping old route ends so a moved pin can be re-joined to them."""
     path = os.path.join(ar.ROOT, key, key + '.kicad_pcb')
     bld = gen_pcb.Builder(key)            # for nets, no-connect names and part placement only
     b = pcbnew.LoadBoard(path)
@@ -57,7 +58,11 @@ def sync(key, log=print):
         if fp.GetValue() != p.value:
             fp.SetValue(p.value)
         for fname, val in (('MPN', p.mpn), ('Note', p.note)):
-            if val and fp.GetFieldText(fname) != val:
+            try:
+                cur = fp.GetFieldText(fname)
+            except KeyError:              # the footprint has no such field yet
+                cur = None
+            if val and cur != val:
                 fp.SetField(fname, val)
                 log('  %s: %s field updated' % (p.ref, fname))
         for pad in fp.Pads():
@@ -78,11 +83,12 @@ def sync(key, log=print):
         if t.GetNetCode() not in used:
             kill.append(t)
             continue
-        pts = [t.GetPosition()] if t.Type() == pcbnew.PCB_VIA_T else [t.GetStart(), t.GetEnd()]
+        layers = [t.GetLayer()] if t.Type() != pcbnew.PCB_VIA_T else [pcbnew.F_Cu, pcbnew.B_Cu]
         for pd in pads:
-            if pd.GetNetCode() == t.GetNetCode() or not any(pd.IsOnLayer(L) for L in ([t.GetLayer()] if t.Type() != pcbnew.PCB_VIA_T else [pcbnew.F_Cu, pcbnew.B_Cu])):
+            if pd.GetNetCode() == t.GetNetCode():
                 continue
-            if any(pd.HitTest(q) for q in pts) or (t.Type() != pcbnew.PCB_VIA_T and pd.HitTest(t.GetStart())):
+            # copper overlap, not just an end point inside the pad: a track often ends beside a pad it covers
+            if any(pd.IsOnLayer(L) and pd.GetEffectiveShape(L).Collide(t.GetEffectiveShape(L), 0) for L in layers):
                 kill.append(t)
                 break
     for t in kill:
@@ -91,8 +97,9 @@ def sync(key, log=print):
     log('  %d pad nets changed, %d tracks/vias removed' % (changed, len(kill)))
     pcbnew.ZONE_FILLER(b).Fill(b.Zones())
     b.Save(path)
-    fr.prune(key, log=lambda m: log('  ' + m))
-    fr.trim(key, log=lambda m: log('  ' + m))
+    if tidy:
+        fr.prune(key, log=lambda m: log('  ' + m))
+        fr.trim(key, log=lambda m: log('  ' + m))
     return ar.Board(key).drc()
 
 

@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "D:\\biomed-projects\\wearable-glasses\\hardware\\lab-batch\\power\\power.kicad_sch")
-		(date "2026-11-20T22:28:21")
+		(date "2026-12-16T19:01:24")
 		(tool "Eeschema 10.0.5")
 		(sheet
 			(number "1")
@@ -12,7 +12,7 @@
 				(title "EEG glasses lab batch - power board (left temple)")
 				(company "Wearable EEG glasses - lab batch (Proto-B)")
 				(rev "A")
-				(date "2026-11-20")
+				(date "2026-12-16")
 				(source "power.kicad_sch")
 				(comment
 					(number "1")
@@ -1897,7 +1897,7 @@
 			(description "Resistor")
 			(fields
 				(field
-					(name "Note") "CHG_DET = 1.44 to 1.97 V for VBUS 4.0 to 5.5 V")
+					(name "Note") "With R705 and R602 (1M, main board): CHG_DET = 1.29 to 1.77 V for VBUS 4.0 to 5.5 V, below the 1.8 V GPIO supply")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
@@ -1913,7 +1913,7 @@
 			)
 			(property
 				(name "Note")
-				(value "CHG_DET = 1.44 to 1.97 V for VBUS 4.0 to 5.5 V")
+				(value "With R705 and R602 (1M, main board): CHG_DET = 1.29 to 1.77 V for VBUS 4.0 to 5.5 V, below the 1.8 V GPIO supply")
 			)
 			(property
 				(name "Sheetname")
@@ -1952,10 +1952,12 @@
 		)
 		(comp
 			(ref "R705")
-			(value "56k")
+			(value "49.9k")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(description "Resistor")
 			(fields
+				(field
+					(name "MPN") "1%")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
@@ -1968,6 +1970,10 @@
 				(lib "Device")
 				(part "R")
 				(description "Resistor")
+			)
+			(property
+				(name "MPN")
+				(value "1%")
 			)
 			(property
 				(name "Sheetname")
@@ -3925,8 +3931,8 @@
 			(class "Default")
 			(node
 				(ref "J711")
-				(pin "9")
-				(pinfunction "Pin_9_9")
+				(pin "3")
+				(pinfunction "Pin_3_3")
 				(pintype "passive")
 			)
 			(node
@@ -4640,12 +4646,6 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "J711")
-				(pin "3")
-				(pinfunction "Pin_3_3")
-				(pintype "passive")
-			)
-			(node
 				(ref "L701")
 				(pin "2")
 				(pinfunction "2_2")
@@ -4805,6 +4805,17 @@
 		)
 		(net
 			(code "32")
+			(name "unconnected-(J711-Pin_9-Pad9)")
+			(class "Default")
+			(node
+				(ref "J711")
+				(pin "9")
+				(pinfunction "Pin_9_9")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "33")
 			(name "unconnected-(U7-GPIO1-Pad8)")
 			(class "Default")
 			(node
@@ -4815,7 +4826,7 @@
 			)
 		)
 		(net
-			(code "33")
+			(code "34")
 			(name "unconnected-(U7-GPIO2-Pad9)")
 			(class "Default")
 			(node
@@ -4826,7 +4837,7 @@
 			)
 		)
 		(net
-			(code "34")
+			(code "35")
 			(name "unconnected-(U7-GPIO3-Pad10)")
 			(class "Default")
 			(node
@@ -4837,7 +4848,7 @@
 			)
 		)
 		(net
-			(code "35")
+			(code "36")
 			(name "unconnected-(U7-GPIO4-Pad11)")
 			(class "Default")
 			(node
@@ -4848,7 +4859,7 @@
 			)
 		)
 		(net
-			(code "36")
+			(code "37")
 			(name "unconnected-(U7-LSOUT2{slash}VOUTLDO2-Pad31)")
 			(class "Default")
 			(node

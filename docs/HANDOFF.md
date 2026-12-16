@@ -1,6 +1,6 @@
 # Engineering handoff
 
-As of 2026-12-03. The lab batch (Proto-B) is close to ordering: the power board is fully routed, the main board has
+As of 2026-12-16. The lab batch (Proto-B) is close to ordering: the power board is fully routed, the main board has
 4 connections left to finish by hand in Pcbnew, and the 3D-printable lab frame fits both boards with about 1 mm to
 spare each way. Nothing has been built, flashed or ordered yet.
 
@@ -45,7 +45,7 @@ left mastoid.
 | --- | --- | --- |
 | Main (right temple) | 37.5 × 9.0, plus 13 mm snap-off SWD tab | nRF52832 QFN48, 2× ADS1292R (4 EEG channels), BMI270 IMU, TPS7A2030 AFE LDO, charge interlock, electrode input protection |
 | Power (left temple) | 36.0 × 9.0, plus 13 mm snap-off USB-C tab | nPM1300 PMIC and charger, reverse-polarity charge input, OPA2333 CH3 buffer and guard, side button, RGB LED |
-| Flex jumper | 4.5 × 195 | 13 conductors: VBAT, 1.8 V, I²C, PMIC_INT, CHG_DET, CH3, BIAS. Mirror-symmetric pinout. |
+| Flex jumper | 4.5 × 195 | 13 conductors: VBAT, 1.8 V, I²C, PMIC_INT, CHG_DET, CH3, BIAS. Fail-safe pinout (CHG_DET opposite 1.8 V). |
 
 Build choices:
 
@@ -141,27 +141,34 @@ Bring-up runs through checks BU-L-01 to BU-L-12 plus BU-L-05b in the workbench.
 
 | # | Issue | Area | What to do |
 | --- | --- | --- | --- |
-| 1 | A flex inserted reversed swaps PMIC_INT and CHG_DET, so the charge interlock gate sees the wrong line. | Hardware | Key the flex or move CHG_DET to a pin whose mirror is a supply or GND, before ordering. |
-| 2 | 4 main-board connections open. | PCB | Finish in Pcbnew (table above). |
-| 3 | nPM1300 register addresses in `pmic_init.c` written from Nordic's driver map, not the Product Specification. | Firmware | Check every address, above all the two marked "check offset". |
-| 4 | CHG_DET reaches about 1.97 V at VBUS 5.5 V on a 1.8 V GPIO (inside VDD + 0.3 V, above VDD). | Hardware | Consider a lower divider ratio. |
-| 5 | FH26 FPC dimensions (finger size, width, stiffener thickness) not checked against Hirose's drawing. | Flex | Check before ordering the jumper. |
-| 6 | Antenna pi network fitted 0R/DNP. | RF | Tune on a head phantom (BU-D-08). |
-| 7 | Only CH1/CH2 feed the RLD common mode. | Analog | Measure CMRR on CH3/CH4 at bring-up (BU-L-05b). |
-| 8 | The workbench's temple splay, bend-behind-ear and frame-width fit still use the schematic head even with a head scan loaded. | Workbench | Optional follow-up. |
+| 1 | **Montage.** The electrode-site literature review ([report](../reports/EEG%20electrode%20sites%20for%20stress%20wearables.md), 2026-12-08) recommends the brow (Fp1/Fp2) as the main EEG site, the nose pads for EOG/ECG, the temples for cross-head alpha and a jaw-EMG index, and a symmetric reference. The lab boards are wired for nose pads + temples against the right mastoid. | System | Team decision before ordering: it changes the electrode inputs, the frame's electrode cups and possibly the main-board placement. |
+| 2 | Flex fold path not yet checked on a printed frame. Since 2026-12-16 the pinout fails safe if it mirrors (the main board stays unpowered with the AFE held off), so this only affects whether the first boards power up. | Flex | Paper-strip check on the printed frame before ordering the flex. |
+| 3 | 4 main-board connections open. | PCB | Finish in Pcbnew (table above), after 1 and 2. |
+| 4 | FH26 FPC dimensions (finger size, width, stiffener thickness) not checked against Hirose's drawing. | Flex | Check before ordering the jumper. |
+| 5 | Antenna pi network fitted 0R/DNP. | RF | Tune on a head phantom (BU-D-08). |
+| 6 | Only CH1/CH2 feed the RLD common mode. | Analog | Measure CMRR on CH3/CH4 at bring-up (BU-L-05b). |
+| 7 | The workbench's temple splay, bend-behind-ear and frame-width fit still use the schematic head even with a head scan loaded. | Workbench | Optional follow-up. |
+
+Resolved on 2026-12-16: the jumper pinout now fails safe (CHG_DET on pin 3 opposite VDD_1V8 on pin 11, PMIC_INT on
+pin 5 opposite the unused pin 9; the In4 1.8 V pour by the main-board connector, left without a feed, was removed);
+the nPM1300 start-up register table matches Nordic's drivers (two driver writes added), and
+R705 became 49.9 kΩ so CHG_DET stays below the nRF52832's 1.8 V supply (1.29–1.77 V over VBUS 4.0–5.5 V).
 
 The full pre-order list is in the [lab-batch README](../hardware/lab-batch/README.md#before-you-order-things-to-verify).
 
 ## Next steps
 
-1. Finish the 4 main-board connections in Pcbnew; DRC 0 open, 0 errors, parity 0; run the tidy pass.
-2. Resolve open issue 1 (flex keying) and work through the README's "Before you order" list.
-3. Fab DFM review: confirm the 6-layer 0.8 mm stackup, filled and capped via-in-pad, and 0201 assembly with the
+1. Decide the montage (open issue 1). If it changes, update `design.py`, regenerate the schematics, sync the boards
+   and re-place the affected inputs before any more routing.
+2. Check the flex fold path on a printed frame (open issue 2); the pinout already fails safe.
+3. Finish the main-board connections in Pcbnew; DRC 0 open, 0 errors, parity 0; run the tidy pass.
+4. Work through the README's "Before you order" list.
+5. Fab DFM review: confirm the 6-layer 0.8 mm stackup, filled and capped via-in-pad, and 0201 assembly with the
    chosen fab and assembler.
-4. Order boards with assembly and the flex jumper; print the lab frame in SLA or MJF.
-5. Bring-up: BU-L-01 to BU-L-12 and BU-L-05b.
-6. Lab tests: shorted-input noise, CMRR, dry-electrode recordings on the montage, battery life.
-7. Decide the product AFE with the bring-up data.
+6. Order boards with assembly and the flex jumper; print the lab frame in SLA or MJF.
+7. Bring-up: BU-L-01 to BU-L-12 and BU-L-05b.
+8. Lab tests: shorted-input noise, CMRR, dry-electrode recordings on the montage, battery life.
+9. Decide the product AFE with the bring-up data.
 
 ## Where things are outside this repository
 
